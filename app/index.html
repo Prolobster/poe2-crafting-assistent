@@ -174,7 +174,7 @@ ul.plain li:last-child{border:0}
 .msg.u{align-self:flex-end;background:#3a2a16;color:#f2e6d3}
 .msg.a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
 .msg.a strong{color:var(--gold)}
-.chat form{display:flex;gap:8px;margin-top:8px}
+.chat form{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.chat form textarea{flex:1 1 240px}
 .chat textarea{min-height:48px;height:48px;font-family:Inter,sans-serif;font-size:16px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 /* compare */
@@ -218,8 +218,8 @@ th{color:var(--gold);font-weight:600}
 .lbtn{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;font:500 14px Inter,sans-serif;color:var(--ink)}
 .foot{padding-bottom:40px;color:var(--mute);font-size:14px}.foot summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}.foot p{max-width:75ch}
 .vc{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px;background:linear-gradient(180deg,rgba(200,161,101,.06),transparent)}
-#vcMic[aria-pressed=true]{border-color:#d55;color:#f88}
-#vcMic::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px}
+button.mic[aria-pressed=true]{border-color:#d55;color:#f88}
+button.mic::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px}
 .mkl{list-style:none;padding:0;margin:6px 0}.mkl li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
 .mkl .g{padding:4px 10px;font-size:13px;min-height:30px}
 @media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr)}}
@@ -284,7 +284,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <h2>Item</h2>
 <div class="mode" role="tablist"><button class="g" data-m="paste" aria-pressed="true">Einfügen</button><button class="g" data-m="build" aria-pressed="false">Selbst zusammenstellen</button></div>
 <div id="mPaste">
-<div class="pasterow"><button id="pasteBtn" class="g">Einfügen</button><span class="small" id="pasteHint">Strg+Alt+C im Spiel, dann hier klicken oder irgendwo auf der Seite Strg+V drücken. Englischer oder deutscher Client.</span></div>
+<div class="pasterow"><button id="pasteBtn" class="g">Einfügen</button><button id="pasteVoice" class="g mic" type="button">Per Sprache beschreiben</button><span class="small" id="pasteHint">Strg+Alt+C im Spiel, dann hier klicken oder irgendwo auf der Seite Strg+V drücken. Englischer oder deutscher Client.</span></div>
 <textarea id="itxt" spellcheck="false" aria-label="Item-Text"></textarea>
 </div>
 <div id="mBuild" hidden>
@@ -292,7 +292,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <div class="vc" id="vcBox">
 <label for="vcTxt" class="small">Item beschreiben oder einsprechen, die KI stellt es unten zusammen. Beispiel: „Gemini Bow, Item-Level 82, rare, 150 % erhöhter physischer Schaden, plus 3 auf Projektil-Fertigkeiten, 12 % Angriffsgeschwindigkeit“</label>
 <textarea id="vcTxt" spellcheck="false" style="min-height:70px" placeholder="Was für ein Item hast du?"></textarea>
-<div class="row"><button class="g" id="vcMic" type="button" aria-pressed="false" hidden>Sprechen</button><button class="b" id="vcGo" type="button">Mit KI ausfüllen</button></div>
+<div class="row"><button class="g mic" id="vcMic" type="button" aria-pressed="false">Sprechen</button><button class="b" id="vcGo" type="button">Mit KI ausfüllen</button></div>
 <p class="small" id="vcState"></p>
 </div>
 <div class="form2" id="bkHead">
@@ -330,8 +330,9 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <div class="log" id="log" aria-live="polite"></div>
 <form id="chatf">
 <textarea id="q" placeholder="Frag z. B.: Lohnt sich ein Fracturing Orb?" aria-label="Frage an den Berater"></textarea>
-<button class="b" id="send">Senden</button>
+<button class="g mic" id="chatMic" type="button" aria-pressed="false" title="Frage per Sprache eingeben">Sprechen</button><button class="b" id="send">Senden</button>
 </form>
+<p class="small" id="chatHint" hidden></p>
 <p class="small" id="aiState">Der Berater bekommt das aktuelle Item, deine gespeicherten Items und die Datenbasis dieser Seite mitgeschickt.</p>
 </div>
 </div>
@@ -1710,18 +1711,25 @@ function initExtras(){
 
 /* ===== Spracheingabe für den Baukasten ===== */
 let dictP=null;const dictr=()=>dictP??=(window.claude?.use?window.claude.use('dictation'):Promise.resolve(null));
-let dictD=null,dictBase='',dictAuto=false;
-function micLabel(on){$('#vcMic').textContent=on?T('Stopp'):T('Sprechen');$('#vcMic').setAttribute('aria-pressed',String(on))}
-dictr().then(d=>{dictD=d;if(!d)return;$('#vcMic').hidden=aiOff();micLabel(false);
-  d.onPartial(({text})=>{$('#vcTxt').value=(dictBase+' '+text).trim()});
-  d.onFinal(({text})=>{dictBase=(dictBase+' '+text).trim();$('#vcTxt').value=dictBase});
-  d.onState(({state:st,reason})=>{const on=st==='listening';micLabel(on);if(on)$('#vcState').textContent=T('Ich höre zu … sag Basis, Item-Level und Mods. Danach auf Stopp drücken.');
-    else if(dictAuto&&$('#vcTxt').value.trim()&&/stopped/.test(reason||'')){dictAuto=false;vcFill()}});
+let dictD=null,dictT=null;
+const MICS={vc:{btn:'#vcMic',el:'#vcTxt',st:'#vcState',listen:'Ich höre zu … sag Basis, Item-Level und Mods. Danach auf Stopp drücken.',done:()=>vcFill()},
+  chat:{btn:'#chatMic',el:'#q',st:'#chatHint',listen:'Ich höre zu … stell deine Frage. Danach auf Stopp drücken und Senden.',done:null}};
+function micLabel(k,on){const b=$(MICS[k].btn);if(!b)return;b.textContent=on?T('Stopp'):T('Sprechen');b.setAttribute('aria-pressed',String(on))}
+function micHelp(k){const st=$(MICS[k].st);st.hidden=false;st.textContent=T('Die eingebaute Spracheingabe gibt es nur in Chrome oder Edge und im Hauptfenster der Claude-Desktop-App, und nur für Nutzer derselben Organisation wie die App. Geht überall: ins Textfeld klicken und die Diktierfunktion deines Systems nutzen, unter Windows Windows-Taste + H, am Mac zweimal die Fn-Taste, am Handy das Mikrofon auf der Tastatur.')}
+dictr().then(d=>{dictD=d;if(!d)return;
+  d.onPartial(({text})=>{if(dictT)$(MICS[dictT.k].el).value=(dictT.base+' '+text).trim()});
+  d.onFinal(({text})=>{if(!dictT)return;dictT.base=(dictT.base+' '+text).trim();$(MICS[dictT.k].el).value=dictT.base});
+  d.onState(({state:st,reason})=>{const on=st==='listening';if(!dictT)return;const k=dictT.k;micLabel(k,on);
+    if(on){const e=$(MICS[k].st);e.hidden=false;e.textContent=T(MICS[k].listen)}
+    else{const t=dictT;dictT=null;if(k==='chat')$('#chatHint').hidden=true;if(t.auto&&MICS[k].done&&$(MICS[k].el).value.trim()&&/stopped/.test(reason||''))MICS[k].done();else if(k==='chat')$('#q').focus()}});
 }).catch(()=>{});
-$('#vcMic').addEventListener('click',()=>{if(!dictD)return;
-  if($('#vcMic').getAttribute('aria-pressed')==='true'){dictAuto=true;dictD.stop().catch(()=>{});return}
-  dictBase=$('#vcTxt').value.trim();dictAuto=false;
-  dictD.start().catch(e=>{$('#vcState').textContent=e?.code==='not_granted'?T('Mikrofon nicht erlaubt. Du kannst die Beschreibung auch tippen.'):T('Spracheingabe konnte nicht starten. Tippe die Beschreibung oder versuch es nochmal.')});
+$('#pasteVoice').addEventListener('click',()=>{document.querySelector('.mode [data-m="build"]').click();$('#vcBox').scrollIntoView({block:'center'});$('#vcMic').click()});
+for(const k of Object.keys(MICS))$(MICS[k].btn).addEventListener('click',()=>{
+  if(!dictD){micHelp(k);return}
+  if(dictT&&dictT.k===k){dictT.auto=true;dictD.stop().catch(()=>{});return}
+  if(dictT){dictD.stop().catch(()=>{});micLabel(dictT.k,false)}
+  dictT={k,base:$(MICS[k].el).value.trim(),auto:false};
+  dictD.start().catch(e=>{const st=$(MICS[k].st);st.hidden=false;dictT=null;micLabel(k,false);st.textContent=e?.code==='not_granted'?T('Mikrofon nicht erlaubt. Du kannst auch tippen.'):T('Spracheingabe konnte nicht starten. Tippe oder versuch es nochmal.')});
 });
 $('#vcGo').addEventListener('click',()=>vcFill());
 function rangesOf(tx){return [...tx.matchAll(/\((-?[\d.]+)-(-?[\d.]+)\)/g)].map(m=>[+m[1],+m[2]])}
@@ -1881,7 +1889,7 @@ function aiShowStat(){const st=$('#aiStat');
   st.className='aistat '+(aiAvail?'ok':'no');st.textContent=aiAvail?T('KI in dieser Ansicht: verfügbar'):T('KI in dieser Ansicht: nicht verfügbar');$('#aiHow').hidden=aiAvail}
 aiProbe.then(aiShowStat);
 function aiOpen(){aiShowStat();$('#aiOvl').hidden=false;$('#aiOn').focus()}
-function aiSet(v){store.set('poe2craft.ai',v);$('#aiOvl').hidden=true;if(dictD)$('#vcMic').hidden=v==='off';$('#aiBtn').focus()}
+function aiSet(v){store.set('poe2craft.ai',v);$('#aiOvl').hidden=true;$('#aiBtn').focus()}
 $('#aiOn').addEventListener('click',()=>aiSet('on'));$('#aiOff').addEventListener('click',()=>aiSet('off'));
 $('#aiBtn').addEventListener('click',aiOpen);
 $('#aiOvl').addEventListener('keydown',e=>{if(e.key==='Escape')aiSet(store.get('poe2craft.ai','')||'on')});
