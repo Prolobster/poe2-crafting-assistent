@@ -203,6 +203,7 @@ th{color:var(--gold);font-weight:600}
 .mrow .vals{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
 .mrow .vals input{width:90px}
 .eq{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0;background:var(--panel2)}.eq h3{margin-top:0}.eq.good{border-color:var(--good)}.eq.bad{border-color:var(--bad)}.eq.warn{border-color:#c9a640}
+.adv .advs{margin:8px 0;padding-top:6px;border-top:1px dashed var(--line)}.adv .advs:first-of-type{border-top:0}.adv ul.plain li{margin:4px 0}#advAIOut{white-space:pre-wrap;margin-top:8px;padding:8px;border-left:3px solid var(--line)}
 .eqv{font:700 20px Inter,sans-serif;margin-bottom:4px}.eq.good .eqv{color:var(--good)}.eq.bad .eqv{color:var(--bad)}.eq.warn .eqv{color:#c9a640}
 .plain li.warn{color:#c9a640}
 .onb{border-color:var(--gold)}
@@ -1227,7 +1228,7 @@ function renderResult(){
   <h3>${T('Passt es zu {0}?',esc(state.build.name))}</h3>
   ${[['Präfixe',e.fitP],['Suffixe',e.fitS]].concat(e.fitU.fit+e.fitU.ok+e.fitU.no?[['Ohne Präfix/Suffix-Info',e.fitU]]:[]).map(([n,f])=>`<div class="small">${T(n)}</div><div class="fitrow"><div class="good"><b>${f.fit}</b>${T('passt')}</div><div style="color:#c9a640"><b>${f.ok}</b>${T('okay')}</div><div class="bad"><b>${f.no}</b>${T('passt nicht')}</div></div>`).join('')}
   <div class="small">${it.mods.filter(m=>['p','s','?'].includes(m.a)&&m.r!=='no').map(m=>esc(T(m.k))+' ('+T(m.r==='fit'?'passt':'okay')+')').join(', ')||T('Kein Mod passt zu den Prioritäten.')}</div>
-  ${eqHTML(it)}<h3>${T('Nächste Schritte')}</h3><ul class="plain">${e.tips.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
+  ${advHTML(it,e)}${eqHTML(it)}<h3>${T('Nächste Schritte')}</h3><ul class="plain">${e.tips.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
   if(typeof renderOnb==='function')try{renderOnb()}catch{}
 }
 
@@ -1854,6 +1855,61 @@ function eqHTML(it){try{
   return `<div class="eq ${V[0]}"><h3>${T('Vergleich mit deiner Ausrüstung')}</h3><div class="eqv">${esc(T(V[1]))}</div><p class="small">${esc(T('Verglichen mit angelegt ({0}): {1}',sn,c.old.name||''))}</p><ul class="plain">${c.reasons.map(([cl,t])=>`<li class="${cl}">${esc(t)}</li>`).join('')}</ul>${c.verdict!=='down'?btn:''}</div>`}catch(e){return''}}
 function equipCur(k){if(!state.cur)return;{const old=state.gear[k];undoPush(T('Als angelegt gespeichert'),()=>{if(old)state.gear[k]=old;else delete state.gear[k];store.set('poe2craft.gear',state.gear);renderResult();renderOnb();if(typeof renderGear==='function')renderGear()})}state.gear[k]={txt:state.cur.raw};store.set('poe2craft.gear',state.gear);renderResult();renderOnb()}
 $('#result').addEventListener('click',e=>{const b=e.target.closest('[data-equip]');if(b)equipCur(b.dataset.equip)});
+/* ===== Bessere Mods: was statt schwacher Mods anstreben ===== */
+state.advAI={};
+function advPool(it){const c=MD&&classOf(it.slot);if(!c)return null;let b=null;const nm=(it.base||'').toLowerCase();
+  c.b.forEach(x=>{if(nm.includes(x[0].toLowerCase())&&(!b||x[0].length>b[0].length))b=x});
+  const ids=b?MD.pools[b[4]]:[...new Set(c.b.flatMap(x=>MD.pools[x[4]]))];
+  const xs=b&&MD.xpools&&b[6]!=null?MD.xpools[b[6]]||[]:[];
+  return {base:b,groups:ids.map(i=>MD.groups[i]).filter(g=>!g.l.includes(' / ')),x:xs.map(i=>MD.groups[i])}}
+function advTargets(it){const P=advPool(it);if(!P)return null;
+  const p=state.build.slots[it.slot]||state.build.slots.other||{fit:[],ok:[]};
+  const have=new Set(it.mods.filter(m=>['p','s','?'].includes(m.a)).map(m=>m.k).filter(Boolean));const il=it.ilvl||100;const out={p:[],s:[]};
+  for(const [lab,fit] of [...p.fit.map(x=>[x,1]),...p.ok.map(x=>[x,0])]){
+    if(have.has(lab))continue;const d=MODS.find(m=>m.k===lab);if(!d)continue;const mini=/diener|minion|begleiter|companion/i.test(lab);
+    for(const side of ['p','s']){if(out[side].some(o=>o.lab===lab))continue;
+      let best=null;
+      P.groups.filter(g=>g.t===side&&(mini||!/^(minions?|allies|companions?)\b/i.test(g.l))&&d.re.test(g.l.replace(/#/g,'1'))).forEach(g=>{
+        const n=g.tiers.filter(t=>t[1]<=il).length;if(!n)return;
+        const tier=tierNo(g,n-1);if(!best||tier<best.tier)best={g,tier,txt:g.tiers[n-1][2],need:g.tiers[g.tiers.length-1][1]}});
+      if(!best)continue;
+      const xg=P.x.filter(g=>g.t===side&&d.re.test(g.l.replace(/#/g,'1')));
+      out[side].push({lab,fit,...best,ess:xg.some(g=>g.x==='ess'),des:xg.some(g=>g.x==='des')})}}
+  out.p=out.p.slice(0,4);out.s=out.s.slice(0,4);return out}
+function advHTML(it,e){try{
+  if(!it||!MD||it.rarity==='unique')return'';
+  const tg=advTargets(it);if(!tg)return'';
+  const ex=it.mods.filter(m=>['p','s','?'].includes(m.a));const weak=ex.filter(m=>m.r==='no');
+  const open={p:e.openP,s:e.openS};
+  const li=o=>`<li class="${o.fit?'good':''}"><b>${esc(T(o.lab))}</b> <span class="mute">(${esc(T(o.fit?'passt':'okay'))})</span><br><span class="small">${esc(o.txt)} · T${o.tier}${o.tier>1?' · '+esc(T('beste Stufe ab ilvl {0}',o.need)):''}${o.ess?' · '+esc(T('per Essenz garantiert')):''}${o.des?' · '+esc(T('auch als entweihter Mod')):''}</span></li>`;
+  const blocks=[];
+  for(const [side,name] of [['p','Präfix'],['s','Suffix']]){
+    const w=weak.filter(m=>m.a===side||(m.a==='?'&&(MODS.find(x=>x.k===m.k)?.a||side)===side));
+    if(!w.length&&!open[side])continue;
+    const head=[w.length?T('Schwach für {0}: {1}',state.build.name,w.map(m=>m.t).join('; ')):'',open[side]?T('{0} frei: {1}',T(name),open[side]):''].filter(Boolean);
+    blocks.push(`<div class="advs"><div class="small"><b>${esc(T(name))}</b> · ${head.map(esc).join(' · ')}</div>${tg[side].length?`<div class="small">${esc(T('Laut Build stattdessen anstreben (auf dieser Basis möglich):'))}</div><ul class="plain">${tg[side].map(li).join('')}</ul>`:`<p class="small mute">${esc(T('Dein Build-Profil nennt für diesen Slot keine weiteren {0}-Ziele, die auf dieser Basis rollen können.',T(name)))}</p>`}</div>`)}
+  if(!blocks.length)return'';
+  let how='';
+  if(it.corrupted)how=T('Korrumpiert: hier lässt sich nichts mehr ändern. Such ein Ersatz-Item mit diesen Mods im Handel.');
+  else if(it.rarity==='rare')how=T('Weg dahin: Omen of Sinistral (Präfix) oder Dextral (Suffix) Annulment mit einem Orb of Annulment entfernt einen schwachen Mod der Seite. Danach füllt ein Exalted Orb mit dem passenden Exaltation-Omen den Platz neu. Welcher Mod kommt, bleibt Zufall.');
+  else if(it.rarity==='magic')how=T('Weg dahin: Eine Essenz mit dem gewünschten Mod macht daraus ein Rare mit garantiertem Mod, sonst Regal Orb und dann Exalted Orbs.');
+  else how=T('Weg dahin: Eine Essenz garantiert einen Mod, sonst Transmutation, Augmentation und Regal Orb.');
+  const ai=state.advAI[it.raw];const aiOk=!aiOff();
+  return `<div class="eq adv"><h3>${esc(T('Was stattdessen?'))}</h3>${blocks.join('')}<p class="small">${esc(how)}</p>
+  <div class="row">${aiOk?`<button class="g" id="advAIBtn" type="button">${esc(T(ai?'KI-Erklärung neu erstellen':'KI kurz erklären lassen'))}</button>`:''}<button class="g" id="advTrade" type="button">${esc(T('Im Handel nach diesen Mods suchen'))}</button></div>
+  <div id="advAIOut" class="small"${ai?'':' hidden'}>${ai?esc(ai):''}</div></div>`}catch(err){return''}}
+async function advAsk(){const it=state.cur;if(!it)return;const out=$('#advAIOut'),btn=$('#advAIBtn');out.hidden=false;out.textContent=T('Denke nach …');if(btn)btn.disabled=true;
+  try{const s=await sampler();if(!s){out.textContent=aiMsg();return}
+    const tg=advTargets(it)||{p:[],s:[]};const weak=it.mods.filter(m=>['p','s','?'].includes(m.a)&&m.r==='no').map(m=>m.t);
+    const q=`Erkläre kurz (höchstens 6 Sätze, ohne Aufzählungszeichen-Orgie) für das AKTUELLE ITEM: 1) warum diese Mods für den Build schwach sind: ${JSON.stringify(weak)}; 2) welche Mods laut Build-Guide stattdessen auf diesen Slot gehören und warum sie dem Build helfen. Nutze nur diese, sie können auf der Basis rollen: ${JSON.stringify({praefix:tg.p.map(o=>o.txt),suffix:tg.s.map(o=>o.txt)})}; 3) den einfachsten Weg dahin mit wenig Aufwand oder ob sich ein Ersatz-Item mehr lohnt.`;
+    const r=await s([{role:'user',content:context()+'\n\nFRAGE:\n'+q}],{cache:false,onText:({text})=>{out.textContent=text}});
+    state.advAI[it.raw]=r.text;out.textContent=r.text;if(btn)btn.textContent=T('KI-Erklärung neu erstellen');
+  }catch(err){out.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Fehler:')+' '+(err?.message||'?')}
+  finally{if(btn)btn.disabled=false}}
+$('#result').addEventListener('click',e=>{
+  if(e.target.closest('#advAIBtn'))advAsk();
+  else if(e.target.closest('#advTrade')){const it=state.cur;if(!it)return;const sel=$('#trSlot');if([...sel.options].some(o=>o.value===it.slot))sel.value=it.slot;
+    renderTrade();const tb=document.querySelector('nav [data-v="trade"]');if(tb)tb.click()}});
 /* Onboarding */
 state.onbSkip=new Set();
 function onbOn(){const v=store.get('poe2craft.onb','');return v==='active'||(v===''&&!Object.keys(state.gear).length)}
