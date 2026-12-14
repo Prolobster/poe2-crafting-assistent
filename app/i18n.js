@@ -505,5 +505,9 @@ window.I18N_ROWS=[
 ["Link kopiert.", "Link copied.", "Enlace copiado.", "Lien copié.", "链接已复制。"],
 ["Geteiltes Item geöffnet: {0}", "Shared item opened: {0}", "Objeto compartido abierto: {0}", "Objet partagé ouvert : {0}", "已打开分享的物品：{0}"],
 ["Der geteilte Link ist unvollständig oder beschädigt.", "The shared link is incomplete or broken.", "El enlace compartido está incompleto o dañado.", "Le lien partagé est incomplet ou endommagé.", "分享的链接不完整或已损坏。"],
-["Füge zuerst ein Item ein.", "Paste an item first.", "Pega primero un objeto.", "Colle d'abord un objet.", "请先粘贴一个物品。"]
+["Füge zuerst ein Item ein.", "Paste an item first.", "Pega primero un objeto.", "Colle d'abord un objet.", "请先粘贴一个物品。"],
+["Begriffe erklären: an", "Explain terms: on", "Explicar términos: sí", "Expliquer les termes : oui", "术语解释：开"],
+["Begriffe erklären: aus", "Explain terms: off", "Explicar términos: no", "Expliquer les termes : non", "术语解释：关"],
+["Begriffe von A bis Z", "Terms from A to Z", "Términos de la A a la Z", "Termes de A à Z", "术语表"],
+["Für Einsteiger: Gepunktet unterstrichene Wörter in der ganzen App erklären sich beim Antippen oder Drüberfahren. Abschalten kannst du das oben mit „Begriffe erklären“.", "For beginners: words with a dotted underline anywhere in the app explain themselves when you tap or hover them. You can turn this off at the top with “Explain terms”.", "Para principiantes: las palabras con subrayado punteado en toda la app se explican al tocarlas o pasar el ratón. Puedes desactivarlo arriba con «Explicar términos».", "Pour débutants : les mots soulignés en pointillés dans toute l'appli s'expliquent au toucher ou au survol. Tu peux désactiver cela en haut avec « Expliquer les termes ».", "新手提示：应用中带虚线下划线的词，点按或悬停即可看到解释。可在顶部“术语解释”中关闭。"]
 ];

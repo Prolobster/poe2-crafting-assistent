@@ -224,6 +224,12 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
+abbr.tip{background:none;font:inherit;color:inherit;text-decoration:underline dotted var(--gold);text-underline-offset:3px;cursor:help;border:0}
+abbr.tip:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:2px}
+#tipPop{position:fixed;z-index:70;background:#241c14;border:1px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.6)}
+#tipPop b{display:block;color:var(--gold);margin-bottom:3px}#tipPop[hidden]{display:none}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:10px 0 0}
+.gloss .gl{border:1px solid var(--line);border-radius:6px;padding:8px 10px}.gloss dt{color:var(--gold);font-weight:600}.gloss dd{margin:2px 0 0;font-size:14px;color:var(--mute)}
 /* Handy */
 select,input,textarea{max-width:100%}
 @media(max-width:600px){
@@ -249,7 +255,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><h1>Crafting-Assistent</h1><label class="lang">Sprache · Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="zh">简体中文</option></select><span>KI-übersetzt</span><button class="g aibtn" id="aiBtn" type="button">KI-Einstellungen</button></label></div>
+<div class="top"><h1>Crafting-Assistent</h1><label class="lang">Sprache · Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="zh">简体中文</option></select><span>KI-übersetzt</span><button class="g aibtn" id="aiBtn" type="button">KI-Einstellungen</button><button class="g aibtn" id="tipsBtn" type="button" aria-pressed="true">Begriffe erklären: an</button></label></div>
 <p>Item im Spiel mit Strg+Alt+C kopieren (zeigt Präfix, Suffix und Tier), hier einfügen, bewerten lassen und den nächsten Crafting-Schritt planen. Bewertet wird gegen deinen Build: <strong id="bname"></strong>. <span id="dbstand"></span></p>
 <nav role="tablist">
 <button role="tab" data-v="analyse" aria-selected="true">Analyse &amp; Chat</button>
@@ -494,6 +500,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 </section>
 
 <section class="view" id="v-wissen">
+<div class="box" id="glossBox" style="margin-bottom:18px"><h2>Begriffe von A bis Z</h2><p class="small">Für Einsteiger: Gepunktet unterstrichene Wörter in der ganzen App erklären sich beim Antippen oder Drüberfahren. Abschalten kannst du das oben mit „Begriffe erklären“.</p><dl class="gloss" id="glossList"></dl></div>
 <div class="box" id="wissenTr" hidden style="margin-bottom:18px"><p class="small">Die Inhalte dieser Seite werden von der Datenbasis auf Deutsch geliefert und bei Bedarf mit KI übersetzt.</p><button class="b" id="wissenTrBtn">Mit KI übersetzen</button> <span class="small" id="wissenTrState"></span></div>
 <div class="box"><h2>Was sich in 1.0 am Crafting geändert hat</h2><ul class="plain" id="patchList"></ul><p class="small" id="patchSrc"></p></div>
 <div class="grid" style="margin-top:18px">
@@ -1030,6 +1037,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 </script>
 
 <script src="i18n.js"></script>
+<script src="gloss.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1220,7 +1228,7 @@ let LG=store.get('poe2craft.lang',null)||((navigator.language||'de').slice(0,2) 
 function T(s,...a){let r=(LG!=='de'&&DICT[LG]&&DICT[LG][s])||s;return a.length?r.replace(/\{(\d)\}/g,(m,i)=>a[i]):r}
 const NUM=x=>LG==='de'||LG==='es'||LG==='fr'?String(x).replace('.',','):String(x);
 const STAT=[],STATA=[];
-{const skip='script,style,textarea,select:not(.st),#result,#shareState,#histList,#toastTxt,#histN,#log,#savedList,#cmpSummary,#cmpOut,#patchList,#patchSrc,#tCur,#tOmen,#tEss,#tBone,#boneSteps,#paths,#bnotes,#bslots,#bkP,#bkS,#cOut1,#cOut2,#cOut2l,#cOut3,#dbstand,#bname,#onb,#blSel,#blState,#pfState,#mkItem,#mkOut,#mkBuy,#vcState,#bkInfo,#bkSrc,#bstate,#bkState,#wissenTrState,#langSel';
+{const skip='script,style,textarea,select:not(.st),#result,#glossList,#tipsBtn,#shareState,#histList,#toastTxt,#histN,#log,#savedList,#cmpSummary,#cmpOut,#patchList,#patchSrc,#tCur,#tOmen,#tEss,#tBone,#boneSteps,#paths,#bnotes,#bslots,#bkP,#bkS,#cOut1,#cOut2,#cOut2l,#cOut3,#dbstand,#bname,#onb,#blSel,#blState,#pfState,#mkItem,#mkOut,#mkBuy,#vcState,#bkInfo,#bkSrc,#bstate,#bkState,#wissenTrState,#langSel';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.trim()&&!n.parentElement.closest(skip))STAT.push([n,n.nodeValue])}
  for(const el of document.querySelectorAll('[placeholder],[aria-label],[data-q],[title]'))for(const a of ['placeholder','aria-label','data-q','title'])if(el.hasAttribute(a)&&!el.closest('#result,#bslots,#bkP,#bkS'))STATA.push([el,a,el.getAttribute(a)]);}
 function applyStatic(){document.documentElement.lang=LG==='zh'?'zh-Hans':LG;for(const [n,o] of STAT){const t=o.trim();n.nodeValue=o.replace(t,T(t))}for(const [el,a,o] of STATA)el.setAttribute(a,T(o));$('#dbstand').textContent=T('Datenbasis: Version {0}, Stand {1}.',DB.meta.version,DB.meta.stand.split('-').reverse().join('.'))}
@@ -1748,7 +1756,7 @@ $('#blDel').addEventListener('click',()=>{const i=+$('#blSel').value;const b=sta
 renderLib();
 
 /* ===== Profil: Code, Datei, Claude-Konto ===== */
-const PF_KEYS=['saved','build','builds','gear','gearx','targets','charms','lf','league','market','lang','ai','hist'];
+const PF_KEYS=['saved','build','builds','gear','gearx','targets','charms','lf','league','market','lang','ai','hist','tips'];
 function pfCollect(){const d={};for(const k of PF_KEYS){try{const v=localStorage.getItem('poe2craft.'+k);if(v!=null)d[k]=JSON.parse(v)}catch{}}return {v:1,app:'poe2craft',t:new Date().toISOString().slice(0,10),d}}
 const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s)};
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -1922,6 +1930,50 @@ async function shareOpen(){const m=location.hash.match(/^#i=([zr][A-Za-z0-9_-]+)
   try{const t=await shareDec(m[1]);if(t&&takeItem(t)){$('#pasteHint').textContent=T('Geteiltes Item geöffnet: {0}',(state.cur&&(state.cur.name||state.cur.base))||'');history.replaceState(null,'',location.pathname+location.search)}}catch(e){$('#pasteHint').textContent=T('Der geteilte Link ist unvollständig oder beschädigt.')}}
 shareOpen();addEventListener('hashchange',shareOpen);
 
+/* Einsteiger-Tipps */
+const GL=window.GLOSS||[];const LI={de:0,en:1,es:2,fr:3,zh:4};
+const TIP_SKIP='script,style,textarea,input,select,option,button,a,code,pre,h1,h2,h3,h4,dt,nav,abbr,#glossBox,.tip,#tipPop,#itxt,#shareTxt,.toast,[contenteditable],summary,.chip,.slot';
+const TIP_BOX='.box,.ovbox,header,footer,.view,#onb';
+let tipsOn=store.get('poe2craft.tips','on')!=='off';
+const TIP_ALIAS=[];for(const g of GL)for(const a of g.a)TIP_ALIAS.push([a,g]);
+TIP_ALIAS.sort((x,y)=>y[0].length-x[0].length);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const cjk=a=>/[　-鿿]/.test(a);
+const TIP_RE=new RegExp(TIP_ALIAS.map(([a])=>cjk(a)?reEsc(a):'(?<![\\p{L}\\d-])'+reEsc(a)+'(?![\\p{L}\\d])').join('|'),'giu');
+const TIP_MAP=new Map(TIP_ALIAS.map(([a,g])=>[a.toLowerCase(),g]));
+let tipBusy=false,tipQ=0;
+function tipsScan(){if(!tipsOn||tipBusy)return;tipBusy=true;try{
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const todo=[];let n;
+  while(n=w.nextNode()){const p=n.parentElement;if(!p||!n.nodeValue.trim()||p.closest(TIP_SKIP)||p.closest('[hidden]'))continue;TIP_RE.lastIndex=0;if(TIP_RE.test(n.nodeValue))todo.push(n)}
+  for(const node of todo){const box=node.parentElement.closest(TIP_BOX)||document.body;const s=node.nodeValue;const used=new Set(),picks=[];const re=new RegExp(TIP_RE.source,'giu');let m;
+    while(m=re.exec(s)){const g=TIP_MAP.get(m[0].toLowerCase());if(!g||used.has(g.k)||box.querySelector('abbr.tip[data-k="'+g.k+'"]'))continue;used.add(g.k);picks.push([m.index,m[0].length,g])}
+    for(const [i,l,g] of picks.reverse()){const rest=node.splitText(i);rest.splitText(l);const ab=document.createElement('abbr');ab.className='tip';ab.dataset.k=g.k;ab.tabIndex=0;rest.replaceWith(ab);ab.appendChild(rest)}
+  }}finally{tipBusy=false}}
+function tipsClear(){const all=[...document.querySelectorAll('abbr.tip')].reverse();for(const ab of all){const prev=ab.previousSibling,next=ab.nextSibling;const t=ab.textContent;
+  if(prev&&prev.nodeType===3){prev.nodeValue+=t+(next&&next.nodeType===3?next.nodeValue:'');if(next&&next.nodeType===3)next.remove();ab.remove()}else ab.replaceWith(document.createTextNode(t))}tipHide()}
+const tipObs=new MutationObserver(ms=>{if(tipBusy||ms.every(x=>x.target===tipPop||tipPop.contains(x.target)))return;clearTimeout(tipQ);tipQ=setTimeout(tipsScan,120)});
+tipObs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+const tipPop=document.createElement('div');tipPop.id='tipPop';tipPop.setAttribute('role','tooltip');tipPop.hidden=true;document.body.appendChild(tipPop);
+let tipCur=null;
+function tipShow(ab){const g=GL.find(x=>x.k===ab.dataset.k);if(!g)return;const i=LI[LG]??0;tipCur=ab;
+  tipPop.innerHTML='<b>'+esc(g.n[i]||g.n[0])+'</b><span>'+esc(g.t[i]||g.t[0])+'</span>';tipPop.hidden=false;
+  const r=ab.getBoundingClientRect(),W=document.documentElement.clientWidth,pw=Math.min(300,W-16);tipPop.style.width=pw+'px';
+  const left=Math.max(8,Math.min(W-pw-8,r.left+r.width/2-pw/2));tipPop.style.left=left+'px';
+  const h=tipPop.offsetHeight;const top=r.top-h-8>8?r.top-h-8:r.bottom+8;tipPop.style.top=top+'px'}
+function tipHide(){tipPop.hidden=true;tipCur=null}
+document.addEventListener('mouseover',e=>{const ab=e.target.closest&&e.target.closest('abbr.tip');if(ab&&ab!==tipCur)tipShow(ab)});
+document.addEventListener('mouseout',e=>{const ab=e.target.closest&&e.target.closest('abbr.tip');if(ab&&!(e.relatedTarget&&ab.contains(e.relatedTarget)))tipHide()});
+document.addEventListener('focusin',e=>{const ab=e.target.closest&&e.target.closest('abbr.tip');if(ab)tipShow(ab)});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('abbr.tip'))tipHide()});
+document.addEventListener('click',e=>{const ab=e.target.closest&&e.target.closest('abbr.tip');if(ab){e.preventDefault();tipShow(ab);return}if(!e.target.closest('#tipPop'))tipHide()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
+addEventListener('scroll',()=>{if(tipCur)tipHide()},{passive:true});
+function tipsBtn(){$('#tipsBtn').textContent=tipsOn?T('Begriffe erklären: an'):T('Begriffe erklären: aus');$('#tipsBtn').setAttribute('aria-pressed',tipsOn)}
+$('#tipsBtn').addEventListener('click',()=>{tipsOn=!tipsOn;store.set('poe2craft.tips',tipsOn?'on':'off');if(tipsOn)tipsScan();else tipsClear();tipsBtn()});
+function renderGloss(){const i=LI[LG]??0;const L=GL.slice().sort((a,b)=>(a.n[i]||a.n[0]).localeCompare(b.n[i]||b.n[0],LG));
+  $('#glossList').innerHTML=L.map(g=>`<div class="gl"><dt>${esc(g.n[i]||g.n[0])}</dt><dd>${esc(g.t[i]||g.t[0])}</dd></div>`).join('')}
+renderGloss();tipsBtn();tipsScan();
+
 /* chat */
 const log=$('#log');
 function addMsg(role,text){const d=document.createElement('div');d.className='msg '+(role==='user'?'u':'a');d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
@@ -1967,7 +2019,7 @@ async function ask(q){
 $('#chatf').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value;$('#q').value='';ask(q)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatf').requestSubmit()}});
 $('#chips').addEventListener('click',e=>{const q=e.target.dataset.q;if(q)ask(q)});
-function setLang(l,user){LG=l;store.set('poe2craft.lang',l);$('#langSel').value=l;applyStatic();if(typeof renderLib==='function')renderLib();fillSlotSel();renderResult();renderSaved();calc();renderBuild();renderWissen();renderGear();if(MD){initExtras();const c=$('#bkCls').value;$('#bkCls').innerHTML=MD.classes.map((c,i)=>`<option value="${i}">${esc(T(c.de))}</option>`).join('');$('#bkCls').value=c;const b=$('#bkBase').value;fillRowsKeep(b)}if(state.chat.length===0)hello.textContent=T('Hallo! Füg links ein Item ein und frag mich, ob es gut ist oder wie du es weiter craftest. Ich rechne mit den Daten dieser Seite und sage dir, wo Zahlen nur geschätzt sind.');if(user&&l!=='de')translateDB()}
+function setLang(l,user){LG=l;store.set('poe2craft.lang',l);$('#langSel').value=l;if(typeof tipsClear==='function')tipsClear();applyStatic();if(typeof renderGloss==='function'){renderGloss();tipsBtn()}if(typeof renderLib==='function')renderLib();fillSlotSel();renderResult();renderSaved();calc();renderBuild();renderWissen();renderGear();if(MD){initExtras();const c=$('#bkCls').value;$('#bkCls').innerHTML=MD.classes.map((c,i)=>`<option value="${i}">${esc(T(c.de))}</option>`).join('');$('#bkCls').value=c;const b=$('#bkBase').value;fillRowsKeep(b)}if(state.chat.length===0)hello.textContent=T('Hallo! Füg links ein Item ein und frag mich, ob es gut ist oder wie du es weiter craftest. Ich rechne mit den Daten dieser Seite und sage dir, wo Zahlen nur geschätzt sind.');if(user&&l!=='de')translateDB()}
 function fillRowsKeep(b){const rows=JSON.parse(JSON.stringify(bk.rows));fillBases();$('#bkBase').value=b;bk.rows=rows;fillRows()}
 $('#langSel').addEventListener('change',e=>setLang(e.target.value,true));
 $('#wissenTrBtn').addEventListener('click',translateDB);
