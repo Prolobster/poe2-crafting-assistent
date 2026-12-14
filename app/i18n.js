@@ -478,5 +478,18 @@ window.I18N_ROWS=[
 ["Item-Text", "Item text", "Texto del objeto", "Texte de l'objet", "物品文本"],
 ["Item übernommen: {0}", "Item taken over: {0}", "Objeto cargado: {0}", "Objet repris : {0}", "已读取物品：{0}"],
 ["Das sieht nicht nach einem Item aus. Kopiere es im Spiel mit Strg+Alt+C.", "That doesn't look like an item. Copy it in game with Ctrl+Alt+C.", "Eso no parece un objeto. Cópialo en el juego con Ctrl+Alt+C.", "Ça ne ressemble pas à un objet. Copie-le en jeu avec Ctrl+Alt+C.", "这看起来不像物品。请在游戏中用 Ctrl+Alt+C 复制。"],
-["Der Browser erlaubt hier kein direktes Lesen. Drück jetzt Strg+V (am Handy: lange tippen, Einfügen).", "The browser doesn't allow reading the clipboard directly here. Press Ctrl+V now (on a phone: long-press, Paste).", "El navegador no permite leer el portapapeles aquí. Pulsa ahora Ctrl+V (en el móvil: mantén pulsado, Pegar).", "Le navigateur n'autorise pas la lecture directe ici. Appuie maintenant sur Ctrl+V (sur mobile : appui long, Coller).", "浏览器不允许在此直接读取剪贴板。请现在按 Ctrl+V（手机上：长按后选择粘贴）。"]
+["Der Browser erlaubt hier kein direktes Lesen. Drück jetzt Strg+V (am Handy: lange tippen, Einfügen).", "The browser doesn't allow reading the clipboard directly here. Press Ctrl+V now (on a phone: long-press, Paste).", "El navegador no permite leer el portapapeles aquí. Pulsa ahora Ctrl+V (en el móvil: mantén pulsado, Pegar).", "Le navigateur n'autorise pas la lecture directe ici. Appuie maintenant sur Ctrl+V (sur mobile : appui long, Coller).", "浏览器不允许在此直接读取剪贴板。请现在按 Ctrl+V（手机上：长按后选择粘贴）。"],
+["↶ Rückgängig", "↶ Undo", "↶ Deshacer", "↶ Annuler", "↶ 撤销"],
+["Rückgängig", "Undo", "Deshacer", "Annuler", "撤销"],
+["Verlauf", "History", "Historial", "Historique", "历史记录"],
+["Verlauf leeren", "Clear history", "Borrar historial", "Vider l'historique", "清空历史"],
+["Rückgängig gemacht: {0}", "Undone: {0}", "Deshecho: {0}", "Annulé : {0}", "已撤销：{0}"],
+["Item ersetzt", "Item replaced", "Objeto reemplazado", "Objet remplacé", "物品已替换"],
+["Item geleert", "Item cleared", "Objeto borrado", "Objet effacé", "物品已清空"],
+["Verlauf geleert", "History cleared", "Historial borrado", "Historique vidé", "历史已清空"],
+["Gespeichertes Item gelöscht", "Saved item deleted", "Objeto guardado eliminado", "Objet enregistré supprimé", "已删除保存的物品"],
+["Ausrüstung entfernt", "Gear removed", "Equipo quitado", "Équipement retiré", "装备已移除"],
+["Als angelegt gespeichert", "Saved as equipped", "Guardado como equipado", "Enregistré comme équipé", "已保存为已装备"],
+["Build gelöscht", "Build deleted", "Build eliminada", "Build supprimé", "流派已删除"],
+["Noch leer. Jedes bewertete Item landet hier, die letzten 20.", "Still empty. Every rated item lands here, the last 20.", "Aún vacío. Cada objeto valorado aparece aquí, los últimos 20.", "Encore vide. Chaque objet évalué arrive ici, les 20 derniers.", "暂无记录。每个评估过的物品都会出现在这里，保留最近 20 个。"]
 ];

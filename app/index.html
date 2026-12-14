@@ -193,6 +193,8 @@ th{color:var(--gold);font-weight:600}
 .form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .form2 label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
 .mode{display:flex;gap:6px;margin-bottom:10px}.mode button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.hist{margin-top:10px}.hist summary{cursor:pointer;color:var(--gold);font-size:14px;padding:6px 0}.hist #histList{display:flex;flex-direction:column;gap:4px;margin:6px 0}.hist .hi{display:flex;gap:8px;align-items:center;text-align:left;width:100%}.hist .hi b{font-weight:600}.hist .hi .small{margin-left:auto}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);border-radius:8px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100vw - 24px)}.toast[hidden]{display:none}
 .pasterow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.pasterow .small{flex:1 1 220px}
 .mrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr);gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 .mrow select,.mrow input{font-size:14px;padding:7px}
@@ -274,8 +276,10 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 <select id="slotSel" style="width:auto"></select>
 <button class="b" id="save">Speichern für Vergleich</button>
 <button class="g" id="clear">Leeren</button>
+<button class="g" id="undoBtn" disabled title="Strg+Z">↶ Rückgängig</button>
 </div>
 <p class="small" id="sampleNote">Beispiel-Item zum Ausprobieren eingefügt.</p>
+<details class="hist" id="histBox"><summary>Verlauf <span id="histN"></span></summary><div id="histList"></div><button class="g" id="histClr">Verlauf leeren</button></details>
 </div>
 <div class="box" style="margin-top:18px" id="result"></div>
 </div>
@@ -501,6 +505,7 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 <div class="row"><button class="b" id="aiOn" type="button">KI nutzen, wenn verfügbar</button><button class="g" id="aiOff" type="button">Ohne KI weiter</button></div>
 </div></div>
 
+<div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button class="g" id="toastUndo">Rückgängig</button></div>
 <footer class="wrap foot"><details><summary>Datenschutz und Kontakt</summary>
 <p>Der Betreiber dieser Seite erhebt und speichert keine personenbezogenen Daten. Es gibt kein Konto, keinen Login, kein Tracking und keine Werbung.</p>
 <p><b>Im Browser:</b> Builds, Items, Ausrüstung und Einstellungen speichert die Seite nur im lokalen Speicher deines Browsers. Du löschst sie, indem du die Websitedaten im Browser löschst.</p>
@@ -1191,7 +1196,7 @@ let LG=store.get('poe2craft.lang',null)||((navigator.language||'de').slice(0,2) 
 function T(s,...a){let r=(LG!=='de'&&DICT[LG]&&DICT[LG][s])||s;return a.length?r.replace(/\{(\d)\}/g,(m,i)=>a[i]):r}
 const NUM=x=>LG==='de'||LG==='es'||LG==='fr'?String(x).replace('.',','):String(x);
 const STAT=[],STATA=[];
-{const skip='script,style,textarea,select:not(.st),#result,#log,#savedList,#cmpSummary,#cmpOut,#patchList,#patchSrc,#tCur,#tOmen,#tEss,#tBone,#boneSteps,#paths,#bnotes,#bslots,#bkP,#bkS,#cOut1,#cOut2,#cOut2l,#cOut3,#dbstand,#bname,#onb,#blSel,#blState,#pfState,#mkItem,#mkOut,#mkBuy,#vcState,#bkInfo,#bkSrc,#bstate,#bkState,#wissenTrState,#langSel';
+{const skip='script,style,textarea,select:not(.st),#result,#histList,#toastTxt,#histN,#log,#savedList,#cmpSummary,#cmpOut,#patchList,#patchSrc,#tCur,#tOmen,#tEss,#tBone,#boneSteps,#paths,#bnotes,#bslots,#bkP,#bkS,#cOut1,#cOut2,#cOut2l,#cOut3,#dbstand,#bname,#onb,#blSel,#blState,#pfState,#mkItem,#mkOut,#mkBuy,#vcState,#bkInfo,#bkSrc,#bstate,#bkState,#wissenTrState,#langSel';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.trim()&&!n.parentElement.closest(skip))STAT.push([n,n.nodeValue])}
  for(const el of document.querySelectorAll('[placeholder],[aria-label],[data-q],[title]'))for(const a of ['placeholder','aria-label','data-q','title'])if(el.hasAttribute(a)&&!el.closest('#result,#bslots,#bkP,#bkS'))STATA.push([el,a,el.getAttribute(a)]);}
 function applyStatic(){document.documentElement.lang=LG==='zh'?'zh-Hans':LG;for(const [n,o] of STAT){const t=o.trim();n.nodeValue=o.replace(t,T(t))}for(const [el,a,o] of STATA)el.setAttribute(a,T(o));$('#dbstand').textContent=T('Datenbasis: Version {0}, Stand {1}.',DB.meta.version,DB.meta.stand.split('-').reverse().join('.'))}
@@ -1245,12 +1250,12 @@ Adds 3 to 71 Lightning Damage
 function load(txt){
   const it=parse(txt);
   if(it){const sel=$('#slotSel').value;if(state.manualSlot)it.slot=sel;else $('#slotSel').value=it.slot}
-  state.cur=it;renderResult();
+  state.cur=it;renderResult();if(typeof histNote==='function')histNote(it);
 }
 $('#itxt').value=SAMPLE;load(SAMPLE);
 $('#itxt').addEventListener('input',e=>{state.manualSlot=false;$('#sampleNote').hidden=true;load(e.target.value)});
 $('#slotSel').addEventListener('change',()=>{state.manualSlot=true;if(state.cur){state.cur.slot=$('#slotSel').value;renderResult()}});
-$('#clear').addEventListener('click',()=>{$('#itxt').value='';$('#sampleNote').hidden=true;load('');$('#itxt').focus()});
+$('#clear').addEventListener('click',()=>{const old=$('#itxt').value;if(old.trim()&&typeof undoPush==='function')undoPush(T('Item geleert'),()=>setItemText(old));$('#itxt').value='';$('#sampleNote').hidden=true;load('');$('#itxt').focus()});
 $('#save').addEventListener('click',()=>{
   if(!state.cur)return;
   state.saved.unshift({id:Date.now(),txt:state.cur.raw,slot:state.cur.slot,at:new Date().toLocaleString('de-DE')});
@@ -1272,7 +1277,7 @@ function renderSaved(){
   renderCmp();
 }
 $('#savedList').addEventListener('change',e=>{const id=+e.target.dataset.id;if(!id)return;e.target.checked?state.sel.add(id):state.sel.delete(id);if(state.sel.size>3){state.sel.delete(id);e.target.checked=false}renderCmp()});
-$('#savedList').addEventListener('click',e=>{const id=+e.target.dataset.del;if(!id)return;e.preventDefault();state.saved=state.saved.filter(s=>s.id!==id);state.sel.delete(id);store.set('poe2craft.saved',state.saved);renderSaved()});
+$('#savedList').addEventListener('click',e=>{const id=+e.target.dataset.del;if(!id)return;e.preventDefault();{const old=state.saved.slice();undoPush(T('Gespeichertes Item gelöscht'),()=>{state.saved=old;store.set('poe2craft.saved',old);renderSaved();renderCmp()})}state.saved=state.saved.filter(s=>s.id!==id);state.sel.delete(id);store.set('poe2craft.saved',state.saved);renderSaved()});
 function renderCmp(){
   const items=state.saved.filter(s=>state.sel.has(s.id)).map(s=>{const it=parse(s.txt);it.slot=s.slot;return {it,e:evaluate(it)}});
   $('#cmpOut').innerHTML=items.map(({it,e})=>`<div class="box">${tipHTML(it)}<div class="verdict"><div class="score">${e.score??'–'}<small>${T('von 100')}</small></div><div><strong>${esc(e.verdict)}</strong><div class="small">${T('{0} P / {1} S frei',e.openP,e.openS)}</div></div></div></div>`).join('');
@@ -1501,7 +1506,7 @@ function renderGear(){
 function saveGear(){store.set('poe2craft.gear',state.gear);renderGear()}
 $('#gearSlots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gcur){if(!state.cur)return;state.gear[b.dataset.gcur]={txt:state.cur.raw};saveGear()}
-  if(b.dataset.gdel){delete state.gear[b.dataset.gdel];saveGear()}});
+  if(b.dataset.gdel){const k=b.dataset.gdel,old=state.gear[k];delete state.gear[k];saveGear();if(old)undoPush(T('Ausrüstung entfernt'),()=>{state.gear[k]=old;saveGear()})}});
 $('#gearSlots').addEventListener('change',e=>{const k=e.target.dataset.gsav;if(!k||!e.target.value)return;const s=state.saved.find(x=>x.id===+e.target.value);if(s){state.gear[k]={txt:s.txt};saveGear()}});
 $('#gearTargets').addEventListener('change',e=>{const k=e.target.dataset.tg;if(!k)return;state.tg[k]=+e.target.value||0;store.set('poe2craft.targets',state.tg);renderGear()});
 $('#gearExtra').addEventListener('change',e=>{const k=e.target.dataset.gx;if(!k)return;state.gx[k]=+e.target.value||0;store.set('poe2craft.gearx',state.gx);renderGear()});
@@ -1715,11 +1720,11 @@ $('#blLoad').addEventListener('click',()=>{const b=state.builds[+$('#blSel').val
 let delArm=null;
 $('#blDel').addEventListener('click',()=>{const i=+$('#blSel').value;const b=state.builds[i];if(!b)return;
   if(delArm!==i){delArm=i;$('#blDel').textContent=T('Wirklich löschen?');setTimeout(()=>{delArm=null;$('#blDel').textContent=T('Löschen')},3000);return}
-  delArm=null;$('#blDel').textContent=T('Löschen');state.builds.splice(i,1);store.set('poe2craft.builds',state.builds);renderLib();$('#blState').textContent=T('Gelöscht: {0}.',b.name)});
+  delArm=null;$('#blDel').textContent=T('Löschen');{const old=JSON.parse(JSON.stringify(state.builds));undoPush(T('Build gelöscht'),()=>{state.builds=old;store.set('poe2craft.builds',old);renderLib()})}state.builds.splice(i,1);store.set('poe2craft.builds',state.builds);renderLib();$('#blState').textContent=T('Gelöscht: {0}.',b.name)});
 renderLib();
 
 /* ===== Profil: Code, Datei, Claude-Konto ===== */
-const PF_KEYS=['saved','build','builds','gear','gearx','targets','charms','lf','league','market','lang','ai'];
+const PF_KEYS=['saved','build','builds','gear','gearx','targets','charms','lf','league','market','lang','ai','hist'];
 function pfCollect(){const d={};for(const k of PF_KEYS){try{const v=localStorage.getItem('poe2craft.'+k);if(v!=null)d[k]=JSON.parse(v)}catch{}}return {v:1,app:'poe2craft',t:new Date().toISOString().slice(0,10),d}}
 const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s)};
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -1802,7 +1807,7 @@ function eqHTML(it){try{
   if(!c.old)return `<div class="eq"><h3>${T('Vergleich mit deiner Ausrüstung')}</h3><p class="small">${esc(T('Für {0} ist noch kein angelegtes Item gespeichert. Speichere dein aktuelles Item, dann vergleicht die App jedes neue Item automatisch damit.',sn))}</p>${btn}</div>`;
   const V={up:['good','Upgrade, lohnt sich'],warn:['warn','Upgrade, aber mit Lücke'],same:['','Ungefähr gleichwertig'],down:['bad','Kein Upgrade, lohnt sich nicht']}[c.verdict];
   return `<div class="eq ${V[0]}"><h3>${T('Vergleich mit deiner Ausrüstung')}</h3><div class="eqv">${esc(T(V[1]))}</div><p class="small">${esc(T('Verglichen mit angelegt ({0}): {1}',sn,c.old.name||''))}</p><ul class="plain">${c.reasons.map(([cl,t])=>`<li class="${cl}">${esc(t)}</li>`).join('')}</ul>${c.verdict!=='down'?btn:''}</div>`}catch(e){return''}}
-function equipCur(k){if(!state.cur)return;state.gear[k]={txt:state.cur.raw};store.set('poe2craft.gear',state.gear);renderResult();renderOnb()}
+function equipCur(k){if(!state.cur)return;{const old=state.gear[k];undoPush(T('Als angelegt gespeichert'),()=>{if(old)state.gear[k]=old;else delete state.gear[k];store.set('poe2craft.gear',state.gear);renderResult();renderOnb();if(typeof renderGear==='function')renderGear()})}state.gear[k]={txt:state.cur.raw};store.set('poe2craft.gear',state.gear);renderResult();renderOnb()}
 $('#result').addEventListener('click',e=>{const b=e.target.closest('[data-equip]');if(b)equipCur(b.dataset.equip)});
 /* Onboarding */
 state.onbSkip=new Set();
@@ -1832,7 +1837,7 @@ function takeItem(txt){
   if(!txt||!txt.trim())return false;
   if(state.mode!=='paste'){const b=document.querySelector('.mode button[data-m="paste"]');if(b)b.click()}
   const tb=document.querySelector('[role=tab][data-v="analyse"]');if(tb&&tb.getAttribute('aria-selected')!=='true')tb.click();
-  $('#itxt').value=txt.replace(/\r/g,'');state.manualSlot=false;$('#sampleNote').hidden=true;load($('#itxt').value);
+  itemSwap(txt.replace(/\r/g,''));$('#itxt').value=txt.replace(/\r/g,'');state.manualSlot=false;$('#sampleNote').hidden=true;load($('#itxt').value);
   const it=state.cur;$('#pasteHint').textContent=it?T('Item übernommen: {0}',it.name||it.base):T('Das sieht nicht nach einem Item aus. Kopiere es im Spiel mit Strg+Alt+C.');
   return true;
 }
@@ -1846,6 +1851,27 @@ document.addEventListener('paste',e=>{
   const t=e.clipboardData&&e.clipboardData.getData('text');if(!t||!/(item class|gegenstandsklasse|rarity|seltenheit)\s*:/i.test(t))return;
   e.preventDefault();takeItem(t);
 });
+
+/* undo + history */
+state.undo=[];state.hist=store.get('poe2craft.hist',[]);let toastT=null;
+function undoPush(label,fn){state.undo.push({label,fn});if(state.undo.length>30)state.undo.shift();$('#undoBtn').disabled=false;
+  $('#toastTxt').textContent=label;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,8000)}
+function undoDo(){const u=state.undo.pop();$('#undoBtn').disabled=!state.undo.length;$('#toast').hidden=true;if(!u)return;u.fn();
+  $('#pasteHint').textContent=T('Rückgängig gemacht: {0}',u.label)}
+$('#undoBtn').addEventListener('click',undoDo);$('#toastUndo').addEventListener('click',undoDo);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!(e.target.closest&&e.target.closest('input,textarea,[contenteditable]'))&&state.undo.length){e.preventDefault();undoDo()}});
+function setItemText(txt){$('#itxt').value=txt;state.manualSlot=false;load(txt)}
+function itemSwap(newTxt,label){const old=$('#itxt').value;if(old.trim()&&old!==newTxt)undoPush(label||T('Item ersetzt'),()=>{if(state.mode!=='paste'){const b=document.querySelector('.mode button[data-m="paste"]');if(b)b.click()}setItemText(old)})}
+let histT=null;
+function histNote(it){if(!it||!it.raw||it.raw===SAMPLE||!(it.mods||[]).length)return;clearTimeout(histT);histT=setTimeout(()=>{
+  const raw=it.raw.trim();state.hist=state.hist.filter(h=>h.raw!==raw);state.hist.unshift({raw,name:it.name||it.base,base:it.base,slot:it.slot,at:Date.now()});
+  state.hist=state.hist.slice(0,20);store.set('poe2craft.hist',state.hist);renderHist()},1200)}
+function renderHist(){const L=$('#histList');$('#histN').textContent=state.hist.length?'('+state.hist.length+')':'';
+  L.innerHTML=state.hist.length?state.hist.map((h,i)=>`<button class="g hi" data-hi="${i}"><b>${esc(h.name||'?')}</b>${h.base&&h.base!==h.name?`<span>${esc(h.base)}</span>`:''}<span class="small">${new Date(h.at).toLocaleString(LG==='zh'?'zh-CN':LG,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></button>`).join(''):`<p class="small">${T('Noch leer. Jedes bewertete Item landet hier, die letzten 20.')}</p>`;
+  $('#histClr').hidden=!state.hist.length}
+$('#histList').addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(!b)return;const h=state.hist[+b.dataset.hi];if(h)takeItem(h.raw)});
+$('#histClr').addEventListener('click',()=>{const old=state.hist;state.hist=[];store.set('poe2craft.hist',[]);renderHist();undoPush(T('Verlauf geleert'),()=>{state.hist=old;store.set('poe2craft.hist',old);renderHist()})});
+renderHist();
 
 /* chat */
 const log=$('#log');
