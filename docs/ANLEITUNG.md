@@ -2,7 +2,6 @@
 
 > Diese Anleitung beschreibt die stabile Version auf claude.ai. In der Beta-Version (GitHub Pages) sind die KI-Funktionen nicht verfügbar, alles andere funktioniert gleich.
 
-
 ## Überblick
 
 Der Crafting-Assistent bewertet Items für deinen Build, rechnet Crafting-Chancen aus, baut Trade-Suchen und schreibt Loot-Filter-Regeln. Er läuft komplett im Browser: [App öffnen](https://claude.ai/artifact/LW3s6SDatWdTwJUidu8U1p).
@@ -268,6 +267,49 @@ Die Inhalte sind auf Deutsch hinterlegt. In einer anderen Sprache erscheint oben
 
 Die Datenbasis wird einmal pro Woche geprüft, montags am Abend. Dabei werden Patch Notes, poe2db und Foren durchgesehen, und neue Basistypen und Mods aus Path of Building übernommen. Den Stand der Daten siehst du oben auf der Seite, direkt unter der Überschrift.
 
+## Helfer im Alltag
+
+Diese Funktionen sparen beim Spielen Zeit. Sie funktionieren alle auch ohne KI.
+
+### Item blitzschnell einfügen
+
+Kopiere das Item im Spiel mit Strg+Alt+C. Dann hast du zwei Wege:
+
+1. Drück in der App irgendwo Strg+V, solange kein Eingabefeld aktiv ist. Die App übernimmt das Item sofort, auch wenn du gerade in einem anderen Reiter bist, und springt zur Bewertung.
+2. Oder klick auf **Einfügen** über dem Textfeld. In der Web-Version liest der Knopf die Zwischenablage direkt (der Browser fragt einmal um Erlaubnis). Auf claude.ai erlaubt das die Umgebung nicht. Dort markiert der Knopf das Feld, und du drückst Strg+V.
+
+Ein neues Item ersetzt immer das alte, es wird nichts mehr angehängt.
+
+### Rückgängig und Verlauf
+
+Verklickt? Der Knopf **↶ Rückgängig** neben „Leeren“ oder Strg+Z holt den vorherigen Stand zurück. Nach jeder Aktion erscheint außerdem unten kurz ein Hinweis mit eigenem Rückgängig-Knopf. Das geht beim Ersetzen oder Leeren eines Items, beim Löschen gespeicherter Items oder Builds, beim Entfernen von Ausrüstung und bei „Als angelegt speichern“.
+
+Unter dem Item-Feld liegt der **Verlauf** mit deinen letzten 20 bewerteten Items. Ein Klick lädt ein Item wieder. Der Verlauf steckt auch im Profil-Code.
+
+### Items teilen, zum Beispiel in Discord
+
+1. Füge das Item ein oder baue es im Baukasten nach.
+2. Klick auf **Teilen**. Die App kopiert einen fertigen Text: Name, Basis, Item-Level, deine Wertung, den Item-Text als Codeblock und einen Link.
+3. Füge den Text in Discord ein.
+
+Der Link öffnet das Item in der öffentlichen Web-Version, ganz ohne Anmeldung. Wer die App schon offen hat, kann den Item-Text aus dem Codeblock auch direkt mit Strg+V einfügen.
+
+### Entweihte Mods und Essenz-Mods im Baukasten
+
+Im Baukasten stehen unter den normalen Präfixen und Suffixen zwei eigene Gruppen. „Entweiht (Abyss-Knochen)“ enthält die Mods von Ulaman, Kurgal und Amanamu sowie allgemeine Abyss- und Breach-Mods. „Nur per Essenz“ enthält Mods, die es nur über Essenzen gibt, zum Beispiel +2 auf alle Angriffsfertigkeiten über Perfect Essence of Battle. Pro Item kannst du aus jeder der beiden Gruppen einen Mod wählen.
+
+### Begriffe erklären
+
+Gepunktet unterstrichene Wörter wie Tier, Präfix oder Omen erklären sich, wenn du sie antippst oder mit der Maus darüberfährst. Alle Begriffe stehen zusätzlich im Reiter Crafting-Wissen unter „Begriffe von A bis Z“. Wer das nicht braucht, schaltet es oben mit **Begriffe erklären: aus** ab.
+
+### Am Handy
+
+Auf schmalen Bildschirmen sitzt die Reiterleiste fest am unteren Rand, wie in einer App. Wische sie seitwärts, um alle Reiter zu sehen.
+
+### Feedback geben
+
+Oben rechts öffnet **Feedback** drei vorausgefüllte Formulare im GitHub-Projekt: Fehler melden, Funktion wünschen und Daten veraltet. Auf Wunsch geht das aktuelle Item gleich mit. Du brauchst ein kostenloses GitHub-Konto. Schreib bitte keine persönlichen Daten hinein, denn Issues sind öffentlich.
+
 ## Grenzen und häufige Probleme
 
 - **Meine Items sind weg.** Alles liegt im Speicher deines Browsers. Ein anderer Browser, ein anderes Gerät oder gelöschte Website-Daten bedeuten einen leeren Start. Erzeuge deshalb ab und zu einen Profil-Code und heb ihn auf.
@@ -290,3 +332,5 @@ Der Betreiber der App erhebt und speichert keine personenbezogenen Daten. Es gib
 - Die Kontosicherung liegt im privaten Bereich deines Claude-Kontos.
 - Texte für die KI-Funktionen gehen an Claude von Anthropic, und zwar nur, wenn du die Funktion anklickst.
 - Die Seite läuft auf claude.ai. Dafür gilt die [Datenschutzerklärung von Anthropic](https://www.anthropic.com/legal/privacy).
+
+Die Schriftarten liegen bei der App selbst, sie lädt beim Öffnen nichts von Google Fonts. Cookies gibt es keine, darum auch kein Cookie-Banner. In der Web-Version auf GitHub Pages verarbeitet GitHub beim Aufruf technisch nötige Daten wie die IP-Adresse. Die genauen Hinweise stehen in der App ganz unten unter „Datenschutz und Kontakt“.
