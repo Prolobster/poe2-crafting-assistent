@@ -1,0 +1,29 @@
+name: Daten veraltet
+description: Eine Mod, Basis, ein Orb, Omen oder eine Regel stimmt nicht mehr
+labels: ["daten"]
+body:
+  - type: input
+    id: was
+    attributes:
+      label: Was ist veraltet?
+      placeholder: z. B. Omen of Dextral Exaltation, Gemini Bow, Tier-Werte von +# to Life
+    validations:
+      required: true
+  - type: textarea
+    id: richtig
+    attributes:
+      label: Wie ist es richtig?
+    validations:
+      required: true
+  - type: input
+    id: quelle
+    attributes:
+      label: Quelle
+      description: Link zu Patch Notes, poe2db, Path of Building o. Ä.
+    validations:
+      required: true
+  - type: input
+    id: patch
+    attributes:
+      label: Spielversion
+      placeholder: z. B. 1.0.1

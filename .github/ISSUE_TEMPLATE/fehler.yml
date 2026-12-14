@@ -1,0 +1,47 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+labels: ["bug"]
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Beschreibe den Fehler.
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was hättest du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Nachstellen
+      placeholder: |
+        1. Reiter „Analyse & Chat“ öffnen
+        2. Item einfügen
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: item
+    attributes:
+      label: Item-Text (falls es um ein Item geht)
+      description: Im Spiel mit Strg+Alt+C kopieren und hier einfügen.
+      render: text
+  - type: dropdown
+    id: version
+    attributes:
+      label: Version
+      options:
+        - Stabil (claude.ai)
+        - Beta (GitHub Pages)
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser und Sprache der App
+      placeholder: z. B. Chrome, Deutsch

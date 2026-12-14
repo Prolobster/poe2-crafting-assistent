@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE2 Crafting-Assistent</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="Ein Crafting-Assistent für Path of Exile 2: Items per Strg+C einfügen, per Dropdown oder Sprache zusammenstellen und gegen den eigenen Build (z. B. von mobalytics) bewerten lassen, mit passt, okay oder passt nicht pro Mod. Dazu Item-Vergleich, Ausrüstungs- und Resistenzübersicht, Charm-Planer, Wahrscheinlichkeitsrechner, Trade-Suche, Ingame-Markt-Helfer, Loot-Filter-Generator und KI-Crafting-Chat. Mehrere Builds speicherbar, Profil-Code ohne Login. Dunkles Spiel-Design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0c0a;--panel:#17130f;--panel2:#1f1913;--line:#3a2f22;--ink:#e8dfd0;--mute:#a89a85;--gold:#c8a165;--rare:#ffef7a;--magic:#8f9bff;--uniq:#d08a4a;--good:#7fd17f;--bad:#e06a5a;--frac:#c9b38a;--des:#b27bd6}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,#2a1a0c55,transparent 60%),radial-gradient(900px 500px at -10% 110%,#1a0f2455,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;margin:0;color:var(--gold)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05}
+h2{font-size:22px;line-height:1.2;margin-bottom:10px}
+h3{font-size:16px;margin:14px 0 6px}
+a{color:var(--gold)}
+header{background:radial-gradient(ellipse at 15% -20%,#5a3412 0%,#2a180a 35%,transparent 70%),linear-gradient(#0b0907,#0e0c0a);border-bottom:1px solid var(--line);padding:22px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+header p{color:var(--mute);margin:8px 0 14px;max-width:70ch}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 15px Inter,sans-serif;padding:12px 14px;min-height:44px;cursor:pointer;flex:none}
+nav button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
+main{padding:18px 16px 40px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{background:linear-gradient(180deg,#1b1611,#141009);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:inset 0 1px 0 #c8a16522,0 10px 30px #0006}
+h1{text-shadow:0 0 24px #c8a16544}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.lang{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute)}
+.lang select{width:auto;padding:8px 10px;font-size:15px}
+textarea,input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
+textarea{min-height:180px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.b{background:var(--gold);color:#1a120a;border:0;border-radius:6px;font:600 15px Inter,sans-serif;padding:10px 16px;min-height:44px;cursor:pointer}
+button.g{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:500 14px Inter,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer}
+button.g:hover{border-color:var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mute{color:var(--mute);font-size:14px}
+.small{font-size:13px;color:var(--mute)}
+/* tooltip */
+.tip{background:#0a0806;border:2px solid #4a3a26;border-radius:4px;text-align:center;font-size:14px;color:#cfc6b8;overflow:hidden}
+.tip .hd{padding:8px 10px;font-family:Cinzel,serif;font-size:18px;line-height:1.25;border-bottom:1px solid #4a3a26}
+.tip.rare .hd{color:#ffef7a;background:linear-gradient(#3b2f12,#211a0b)}
+.tip.magic .hd{color:#9aa4ff;background:linear-gradient(#1d1f3e,#121326)}
+.tip.unique .hd{color:#d68b4c;background:linear-gradient(#3a2210,#21140a)}
+.tip.normal .hd{color:#ddd;background:#1d1a16}
+.tip .sec{padding:6px 10px;border-top:1px solid #2c2318}
+.tip .sec:first-of-type{border-top:0}
+.tip .m{display:flex;gap:6px;align-items:baseline;justify-content:center;padding:1px 0;color:#8f9bff}
+.tip .m.imp{color:#b9b0a2}.tip .m.frac{color:#c9b38a}.tip .m.des{color:#c08ae6}.tip .m.rune{color:#9fd0e0}
+.tip .tag{font-size:11px;border:1px solid #4a3a26;border-radius:3px;padding:0 4px;color:#a89a85;flex:none}
+.tip .tag.hi{border-color:#7fd17f;color:#7fd17f}.tip .tag.mid{border-color:#e0c060;color:#e0c060}.tip .tag.lo{border-color:#e06a5a;color:#e06a5a}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:14px;padding:4px 10px;margin:3px 4px 3px 0;font-size:13px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:32px}
+a.b{background:var(--gold);color:#1a120a;border-radius:6px;font:600 15px Inter,sans-serif;padding:10px 16px;min-height:44px}
+.chip input{width:18px;height:18px;margin:0}
+.chip.fit{border-color:var(--good);color:var(--good)}.chip.ok{border-color:#c9a640;color:#c9a640}
+.fitrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+.fitrow div{background:var(--panel2);border-radius:6px;padding:8px;text-align:center;font-size:13px}
+.fitrow b{display:block;font:700 22px Cinzel,serif}
+.slotrow{border-bottom:1px solid var(--line);padding:10px 0}
+.slotrow select{width:auto;font-size:14px;padding:6px;margin-top:4px}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:14px}
+.score{font:700 44px/1 Cinzel,serif;color:var(--gold);text-align:center;min-width:84px}
+.score small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:4px 0 8px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.slot{width:26px;height:26px;border-radius:4px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600}
+.slot.f{background:var(--gold);color:#1a120a;border-color:var(--gold)}
+.slot.o{border-style:dashed;color:var(--mute)}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:6px 0;border-bottom:1px solid var(--line)}
+ul.plain li:last-child{border:0}
+.good{color:var(--good)}.bad{color:var(--bad)}
+/* chat css */
+.chat{display:flex;flex-direction:column;height:min(78vh,760px)}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px}
+.msg{padding:10px 12px;border-radius:8px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg.u{align-self:flex-end;background:#3a2a16;color:#f2e6d3}
+.msg.a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.msg.a strong{color:var(--gold)}
+.chat form{display:flex;gap:8px;margin-top:8px}
+.chat textarea{min-height:48px;height:48px;font-family:Inter,sans-serif;font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+/* compare */
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.saved{display:flex;flex-direction:column;gap:6px}
+.saved label{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer;min-height:44px}
+.saved input{width:20px;height:20px;flex:none}
+/* data */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--gold);font-weight:600}
+.scroll{overflow-x:auto}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1a120a;display:grid;place-items:center;font-weight:700;font-size:14px}
+.calcout{font:700 36px/1.1 Cinzel,serif;color:var(--gold)}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form2 label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.mode{display:flex;gap:6px;margin-bottom:10px}.mode button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.mrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr);gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow select,.mrow input{font-size:14px;padding:7px}
+.mrow .vals{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
+.mrow .vals input{width:90px}
+.eq{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0;background:var(--panel2)}.eq h3{margin-top:0}.eq.good{border-color:var(--good)}.eq.bad{border-color:var(--bad)}.eq.warn{border-color:#c9a640}
+.eqv{font:700 20px Inter,sans-serif;margin-bottom:4px}.eq.good .eqv{color:var(--good)}.eq.bad .eqv{color:var(--bad)}.eq.warn .eqv{color:#c9a640}
+.plain li.warn{color:#c9a640}
+.onb{border-color:var(--gold)}
+.aibtn{margin-top:6px;min-height:34px;padding:4px 10px;font-size:12px}
+.ovl{position:fixed;inset:0;background:rgba(5,3,2,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.ovl[hidden]{display:none}
+.ovbox{max-width:560px;width:100%;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#2a1d12,#17110c);border:1px solid var(--gold);border-radius:12px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.ovbox p{margin:0 0 10px}
+.aistat{padding:8px 12px;border-radius:8px;border:1px solid var(--line);font-weight:600}.aistat.ok{border-color:var(--good);color:var(--good)}.aistat.no{border-color:#c9a640;color:#c9a640}
+.ovbox ol{margin:0 0 10px;padding-left:22px}.ovbox li{margin:4px 0}
+.lbtn{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;font:500 14px Inter,sans-serif;color:var(--ink)}
+.foot{padding-bottom:40px;color:var(--mute);font-size:14px}.foot summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}.foot p{max-width:75ch}
+.vc{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px;background:linear-gradient(180deg,rgba(200,161,101,.06),transparent)}
+#vcMic[aria-pressed=true]{border-color:#d55;color:#f88}
+#vcMic::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px}
+.mkl{list-style:none;padding:0;margin:6px 0}.mkl li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
+.mkl .g{padding:4px 10px;font-size:13px;min-height:30px}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:3px solid var(--gold);padding:8px 12px;background:var(--panel2);font-size:14px;margin:10px 0}
+details summary{cursor:pointer;color:var(--gold);min-height:32px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1>Crafting-Assistent</h1><label class="lang">Sprache · Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="zh">简体中文</option></select><span>KI-übersetzt</span><button class="g aibtn" id="aiBtn" type="button">KI-Einstellungen</button></label></div>
+<p>Item im Spiel mit Strg+Alt+C kopieren (zeigt Präfix, Suffix und Tier), hier einfügen, bewerten lassen und den nächsten Crafting-Schritt planen. Bewertet wird gegen deinen Build: <strong id="bname"></strong>. <span id="dbstand"></span></p>
+<nav role="tablist">
+<button role="tab" data-v="analyse" aria-selected="true">Analyse &amp; Chat</button>
+<button role="tab" data-v="build" aria-selected="false">Mein Build</button>
+<button role="tab" data-v="gear" aria-selected="false">Ausrüstung</button>
+<button role="tab" data-v="vergleich" aria-selected="false">Vergleich</button>
+<button role="tab" data-v="rechner" aria-selected="false">Wahrscheinlichkeiten</button>
+<button role="tab" data-v="trade" aria-selected="false">Trade &amp; Loot-Filter</button>
+<button role="tab" data-v="wissen" aria-selected="false">Crafting-Wissen</button>
+</nav>
+</div></header>
+
+<main class="wrap">
+<section class="view on" id="v-analyse">
+<div class="box onb" id="onb" hidden style="margin-bottom:18px"></div>
+<div class="grid">
+<div>
+<div class="box">
+<h2>Item</h2>
+<div class="mode" role="tablist"><button class="g" data-m="paste" aria-pressed="true">Einfügen</button><button class="g" data-m="build" aria-pressed="false">Selbst zusammenstellen</button></div>
+<div id="mPaste">
+<label for="itxt" class="small">Strg+Alt+C im Spiel, dann hier Strg+V. Englischer oder deutscher Client.</label>
+<textarea id="itxt" spellcheck="false"></textarea>
+</div>
+<div id="mBuild" hidden>
+<p class="small" id="bkState">Lade Basistypen und Mods …</p>
+<div class="vc" id="vcBox">
+<label for="vcTxt" class="small">Item beschreiben oder einsprechen, die KI stellt es unten zusammen. Beispiel: „Gemini Bow, Item-Level 82, rare, 150 % erhöhter physischer Schaden, plus 3 auf Projektil-Fertigkeiten, 12 % Angriffsgeschwindigkeit“</label>
+<textarea id="vcTxt" spellcheck="false" style="min-height:70px" placeholder="Was für ein Item hast du?"></textarea>
+<div class="row"><button class="g" id="vcMic" type="button" aria-pressed="false" hidden>Sprechen</button><button class="b" id="vcGo" type="button">Mit KI ausfüllen</button></div>
+<p class="small" id="vcState"></p>
+</div>
+<div class="form2" id="bkHead">
+<label>Item-Klasse<select id="bkCls"></select></label>
+<label>Basistyp<select id="bkBase"></select></label>
+<label>Item-Level<input id="bkIlvl" type="number" min="1" max="86" value="82"></label>
+<label>Seltenheit<select id="bkRar" class="st"><option value="rare">Selten (3+3)</option><option value="magic">Magisch (1+1)</option></select></label>
+</div>
+<p class="small" id="bkInfo"></p>
+<h3>Präfixe</h3><div id="bkP"></div>
+<h3>Suffixe</h3><div id="bkS"></div>
+<p class="small" id="bkSrc"></p>
+</div>
+<div class="row">
+<label class="small" for="slotSel">Slot</label>
+<select id="slotSel" style="width:auto"></select>
+<button class="b" id="save">Speichern für Vergleich</button>
+<button class="g" id="clear">Leeren</button>
+</div>
+<p class="small" id="sampleNote">Beispiel-Item zum Ausprobieren eingefügt.</p>
+</div>
+<div class="box" style="margin-top:18px" id="result"></div>
+</div>
+<div class="box chat">
+<h2>KI-Crafting-Berater</h2>
+<div class="chips" id="chips">
+<button class="g" data-q="Bewerte das aktuelle Item für meinen Lightning Arrow Deadeye. Behalten, craften oder verkaufen?">Item bewerten</button>
+<button class="g" data-q="Erstelle mir einen Crafting-Plan für dieses Item: Schritte in Reihenfolge, welche Orbs, Omen, Essenzen oder Knochen, geschätzte Chance pro Schritt und grobe Kosten.">Crafting-Plan</button>
+<button class="g" data-q="Vergleiche meine gespeicherten Items für denselben Slot. Welches ist besser und warum?">Gespeicherte vergleichen</button>
+</div>
+<div class="log" id="log" aria-live="polite"></div>
+<form id="chatf">
+<textarea id="q" placeholder="Frag z. B.: Lohnt sich ein Fracturing Orb?" aria-label="Frage an den Berater"></textarea>
+<button class="b" id="send">Senden</button>
+</form>
+<p class="small" id="aiState">Der Berater bekommt das aktuelle Item, deine gespeicherten Items und die Datenbasis dieser Seite mitgeschickt.</p>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-build">
+<div class="grid">
+<div class="box">
+<h2>Build importieren</h2>
+<p class="small">Die Seite darf mobalytics nicht selbst laden. Öffne den Build auf mobalytics, markiere die Seite mit Strg+A, kopiere sie mit Strg+C und füge den Text hier ein. Am wichtigsten ist der Abschnitt Equipment. Andere Guides (Maxroll, Reddit, PoB-Notizen) gehen genauso.</p>
+<label for="bname-in" class="small">Name des Builds</label>
+<input id="bname-in" placeholder="z. B. Lightning Arrow Farmer (Fubgun)">
+<label for="btxt" class="small" style="display:block;margin-top:8px">Build-Text</label>
+<textarea id="btxt" placeholder="Hier den kopierten Text der Build-Seite einfügen"></textarea>
+<div class="row"><button class="b" id="bimport">Mit KI auslesen</button><button class="g" id="breset">Auf Fubgun LA zurücksetzen</button></div>
+<div class="row"><button class="g" id="onbGo" type="button">Ist-Stand eintragen: angelegte Ausrüstung</button></div>
+<p class="small" id="bstate"></p>
+</div>
+<div class="box">
+<h2>Build-Notizen</h2>
+<div id="bnotes"></div>
+</div>
+</div>
+<div class="grid" style="margin-top:18px">
+<div class="box"><h2>Meine Builds</h2>
+<p class="small">Jeder importierte oder geänderte Build landet automatisch in dieser Liste. Wechsle hier zwischen deinen Builds. Der aktive Build bestimmt die Bewertung in allen Reitern.</p>
+<div class="row"><select id="blSel" style="flex:1"></select><button class="g" id="blLoad" type="button">Laden</button><button class="g" id="blDel" type="button">Löschen</button></div>
+<div class="row"><button class="b" id="blSave" type="button">Aktiven Build speichern</button></div>
+<p class="small" id="blState"></p>
+</div>
+<div class="box" id="pfBox"><h2>Profil und Geräte</h2>
+<p class="small">Es gibt kein Konto und keinen Login. Dein Profil (Builds, gespeicherte Items, Ausrüstung, Einstellungen) liegt in diesem Browser. Mit dem Profil-Code nimmst du es auf ein anderes Gerät mit.</p>
+<div class="row"><button class="b" id="pfMake" type="button">Profil-Code erzeugen</button><button class="g" id="pfFile" type="button" hidden>Als Datei speichern</button><label class="g lbtn" for="pfIn">Datei laden</label><input type="file" id="pfIn" accept=".txt,.poe2profil,text/plain" hidden></div>
+<textarea id="pfCode" spellcheck="false" style="min-height:70px" placeholder="Profil-Code hier einfügen, um ein Profil zu laden"></textarea>
+<div class="row"><button class="g" id="pfCopy" type="button">Kopieren</button><button class="g" id="pfLoad" type="button">Profil aus Code laden</button></div>
+<div id="pfCloud" hidden><h3>Im Claude-Konto sichern</h3><p class="small">Speichert dein Profil im privaten Bereich deines Claude-Kontos. Nur du kannst es lesen, auch der Betreiber dieser Seite nicht.</p>
+<div class="row"><button class="g" id="pfUp" type="button">Jetzt sichern</button><button class="g" id="pfDown" type="button">Aus Konto laden</button></div></div>
+<p class="small" id="pfState"></p>
+</div>
+</div>
+<div class="box" style="margin-top:18px">
+<h2>Mod-Prioritäten pro Slot</h2>
+<p class="small">Grün = passt zum Build, gelb = okay zum Mitnehmen, alles andere passt nicht. Antippen wechselt grün → gelb → entfernt. Änderungen gelten sofort für die Bewertung und bleiben in diesem Browser gespeichert.</p>
+<div id="bslots"></div>
+</div>
+</section>
+
+<section class="view" id="v-gear">
+<div class="grid">
+<div class="box"><h2>Ausrüstung</h2>
+<p class="small">Hier steht deine angelegte Ausrüstung, dein Ist-Stand. Jedes neue Item in der Analyse wird automatisch mit dem Item im selben Slot verglichen. Ordne jedem Slot das aktuelle Item aus der Analyse oder ein gespeichertes Item zu.</p>
+<div class="row"><button class="b" id="gearOnb" type="button">Geführt eintragen</button></div>
+<div id="gearSlots"></div></div>
+<div class="box"><h2>Resistenzen und Attribute</h2>
+<div id="gearSum"></div>
+<h3>Ziele</h3>
+<div class="form2" id="gearTargets"></div>
+<h3>Weitere Quellen</h3>
+<p class="small">Werte, die nicht auf den Items stehen: passiver Baum, Runen in Sockeln, Quests. Den Resistenz-Malus der Kampagne als negative Zahl eintragen. Am genauesten ist der Vergleich mit dem Charakterfenster im Spiel.</p>
+<div class="form2" id="gearExtra"></div>
+</div>
+</div>
+<div class="grid" style="margin-top:18px">
+<div class="box"><h2>Charm-Planer</h2>
+<p class="small">Charms lösen sich selbst aus, zum Beispiel wenn du eingefroren wirst. Die Zahl der Charm-Slots kommt vom Gürtel (Implicit oder Suffix "Charm Slot"), dazu können Rune of Liberation in der Waffe und der Baum kommen. In 1.0 sind höchstens 6 Slots möglich.</p>
+<div class="form2"><label>Slots vom Gürtel<input id="chBelt" type="number" min="0" max="6" readonly></label><label>Weitere Slots (Rune, Baum)<input id="chExtra" type="number" min="0" max="5" value="0"></label></div>
+<div id="chSlots"></div>
+<h3>Empfehlung für deinen Build</h3><ul class="plain" id="chRec"></ul>
+</div>
+<div class="box"><h2>Flasks</h2>
+<label class="small" for="flLvl">Charakterstufe</label><input id="flLvl" type="number" min="1" max="100" value="70" style="width:120px">
+<div id="flOut"></div>
+<p class="small">Flask-Ladungen kommen durch Kills, in 1.0 auch etwas häufiger über passive Ladungsgewinnung. Für Lightning Arrow reicht meist ein Leben- und ein Mana-Flask, Mana bei Kill auf dem Köcher entlastet den Mana-Flask.</p>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-trade">
+<div class="grid">
+<div class="box"><h2>Trade-Suche</h2>
+<p class="small">Wähle einen Slot. Die Seite schlägt die Mods aus deinem Build-Profil mit Mindestwerten vor. Haken setzen, Werte anpassen, dann die Suche auf der offiziellen Handelsseite öffnen.</p>
+<div class="form2">
+<label>Slot<select id="trSlot"></select></label>
+<label>Liga (genau wie auf der Handelsseite)<input id="trLeague" placeholder="z. B. Standard"></label>
+<label>Mindest-Item-Level<input id="trIlvl" type="number" min="0" max="86" value="0"></label>
+<label>Mindestens erfüllt<input id="trCount" type="number" min="1" value="3"></label>
+</div>
+<div id="trMods" style="margin-top:10px"></div>
+<div class="row"><a class="b" id="trLink" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Auf der Handelsseite öffnen</a><button class="g" id="trCopy">Suche als JSON kopieren</button></div>
+<p class="small" id="trNote"></p>
+</div>
+<div class="box"><h2>Loot-Filter-Regeln</h2>
+<p class="small">Erzeugt Regeln, die passende Basen für deinen Build im Spiel hervorheben. Sie kommen ganz oben in deinen bestehenden Filter (zum Beispiel NeverSink), weil im Filter die erste passende Regel gewinnt.</p>
+<div class="form2">
+<label>Verteidigung für Rüstungsteile<select id="lfDef" class="st"><option value="Evasion">Ausweichen</option><option value="Evasion/Energy Shield">Ausweichen/ES</option><option value="Armour/Evasion">Rüstung/Ausweichen</option><option value="Armour">Rüstung</option><option value="Energy Shield">Energieschild</option></select></label>
+<label>Mindest-Item-Level<input id="lfIlvl" type="number" min="1" max="86" value="80"></label>
+<label>Nur Top-Basen (Stufenabstand)<input id="lfTop" type="number" min="0" max="80" value="12"></label>
+<label>Ab Gebietsstufe<input id="lfArea" type="number" min="1" max="90" value="65"></label>
+</div>
+<div class="row"><label class="chip"><input type="checkbox" id="lfRare" checked> Rare hervorheben</label><label class="chip"><input type="checkbox" id="lfBase" checked> Normal/Magic als Crafting-Basis</label><label class="chip"><input type="checkbox" id="lfCur" checked> Crafting-Währung (Omen, Essenzen, Knochen)</label></div>
+<h3>Klassen und Basen</h3>
+<div id="lfClasses"></div>
+<h3>Filter-Text</h3>
+<textarea id="lfOut" spellcheck="false" readonly style="min-height:240px"></textarea>
+<div class="row"><button class="b" id="lfCopy">Kopieren</button><button class="g" id="lfDl" hidden>Als .filter-Datei speichern</button></div>
+<p class="small" id="lfNote"></p>
+</div>
+</div>
+<div class="box" style="margin-top:18px" id="mkBox"><h2>Ingame-Markt-Helfer</h2>
+<p class="small">Der Handelsmarkt im Spiel (Taste / in Stadt oder Versteck) hat keine Schnittstelle nach außen. Diese Seite kann ihn weder lesen noch fernsteuern. Sie sagt dir aber, welche Filter du dort setzen solltest, und rechnet aus deinen beobachteten Preisen einen Verkaufspreis aus. Angebote aus Händler-Tabs erscheinen auch auf der Handelsseite, dafür ist die Trade-Suche oben da.</p>
+<div class="grid">
+<div><h3>Preis-Check für das aktuelle Item</h3>
+<p class="small">Im Spiel Shift+Alt+Klick auf das Item: die Schnellsuche öffnet sich mit allen Mods als Filter. Schalte alles aus, was hier unter „Ausschalten“ steht, und senke die Mindestwerte etwas.</p>
+<div id="mkItem"></div></div>
+<div><h3>Verkaufspreis vorschlagen</h3>
+<label class="small" for="mkPrices">Preise vergleichbarer Angebote, die du im Markt siehst, z. B. „2 div, 1.5 div, 180 ex, 3 div“</label>
+<textarea id="mkPrices" spellcheck="false" style="min-height:70px"></textarea>
+<div class="form2"><label>Exalted pro Divine<input id="mkEx" type="number" min="0" step="any" placeholder="Wechselkurs"></label><label>Chaos pro Divine<input id="mkCh" type="number" min="0" step="any" placeholder="Wechselkurs"></label></div>
+<p class="small">Den Kurs liest du im Currency Exchange ab.</p>
+<div id="mkOut"></div></div>
+</div>
+<h3>Kaufen im Ingame-Markt</h3>
+<p class="small">Die Mods, die du oben in der Trade-Suche angehakt hast, als Spickzettel für die Stat-Filter im Spiel. Der Kopieren-Knopf kopiert den Stat-Namen ohne Zahlen, damit du ihn im Filterfeld suchen kannst.</p>
+<div id="mkBuy"></div>
+</div>
+</section>
+
+<section class="view" id="v-vergleich">
+<div class="grid">
+<div class="box"><h2>Gespeicherte Items</h2><p class="small">Bis zu drei anhaken. Die Items liegen nur in diesem Browser.</p><div class="saved" id="savedList"></div></div>
+<div class="box"><h2>Ergebnis</h2><div id="cmpSummary" class="mute">Wähle mindestens zwei Items.</div></div>
+</div>
+<div class="cmp" id="cmpOut" style="margin-top:18px"></div>
+</section>
+
+<section class="view" id="v-rechner">
+<div class="grid">
+<div class="box">
+<h2>Chance pro Versuch</h2>
+<div class="form2">
+<label>Methode<select id="cMeth" class="st">
+<option value="exalt">Exalted Orb (fügt 1 Mod hinzu)</option>
+<option value="chaos">Chaos Orb (tauscht 1 Mod)</option>
+<option value="bone">Knochen + Well of Souls (1 aus 3)</option>
+<option value="essence">Perfekte Essenz (garantierter Mod)</option>
+<option value="fracture">Fracturing Orb (bricht 1 Mod fest)</option>
+<option value="forgemark">Forgemark + Reforge (1.0)</option>
+<option value="treasury">Burg-Schatzkammer: Mod ersetzen (1.0)</option>
+<option value="runeforge">Runeforging (1.0, unbestätigt)</option>
+</select></label>
+<label>Freie Seite<select id="cSide" class="st">
+<option value="both">Präfix und Suffix offen</option>
+<option value="one">Nur die gewünschte Seite offen</option>
+</select></label>
+<label>Omen (Sinistral/Dextral)<select id="cOmen" class="st"><option value="0">Nein</option><option value="1">Ja, erzwingt Seite</option></select></label>
+<label>Mods im Pool dieser Seite<input id="cPool" type="number" min="1" value="9"></label>
+<label>Davon gewünscht<input id="cWant" type="number" min="0" value="2"></label>
+<label>Anteil hoher Tiers (%)<input id="cTier" type="number" min="1" max="100" value="35"></label>
+<label>Anzahl Versuche<input id="cN" type="number" min="1" value="5"></label>
+</div>
+<div class="note">Schätzung: Jeder Mod im Pool zählt gleich, weil GGG die echten Gewichte nicht veröffentlicht und auch poe2db sie nicht aus den Spieldateien lesen kann. Häufige Mods (Leben, Resistenzen) sind in Wahrheit wahrscheinlicher, starke Mods seltener.</div>
+</div>
+<div class="box">
+<h2>Ergebnis</h2>
+<div class="calcout" id="cOut1"></div>
+<div class="small">Chance pro Versuch</div>
+<div class="bar"><i id="cBar"></i></div>
+<div class="calcout" id="cOut2" style="font-size:28px"></div>
+<div class="small" id="cOut2l"></div>
+<div style="margin-top:14px" id="cOut3"></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-wissen">
+<div class="box" id="wissenTr" hidden style="margin-bottom:18px"><p class="small">Die Inhalte dieser Seite werden von der Datenbasis auf Deutsch geliefert und bei Bedarf mit KI übersetzt.</p><button class="b" id="wissenTrBtn">Mit KI übersetzen</button> <span class="small" id="wissenTrState"></span></div>
+<div class="box"><h2>Was sich in 1.0 am Crafting geändert hat</h2><ul class="plain" id="patchList"></ul><p class="small" id="patchSrc"></p></div>
+<div class="grid" style="margin-top:18px">
+<div class="box"><h2>Orbs</h2><div class="scroll"><table class="stack"><thead><tr><th>Orb</th><th>Wirkung</th><th>Tipp</th></tr></thead><tbody id="tCur"></tbody></table></div></div>
+<div class="box"><h2>Omen</h2><div class="scroll"><table class="stack"><thead><tr><th>Omen</th><th>Wirkung</th></tr></thead><tbody id="tOmen"></tbody></table></div></div>
+</div>
+<div class="grid" style="margin-top:18px">
+<div class="box"><h2>Essenzen</h2><p class="small">Lesser/normal/Greater: macht ein magisches Item rare mit garantiertem Mod. Perfect und verderbte Essenzen: entfernen auf einem Rare einen zufälligen Mod und setzen den garantierten Mod.</p><div class="scroll"><table class="stack"><thead><tr><th>Essenz</th><th>Garantiert</th><th>Für dich</th></tr></thead><tbody id="tEss"></tbody></table></div></div>
+<div class="box"><h2>Abyss-Knochen</h2><div class="scroll"><table class="stack"><thead><tr><th>Knochen</th><th>Slots</th><th>Besonderheit</th></tr></thead><tbody id="tBone"></tbody></table></div><h3>So funktioniert Desecration</h3><ol class="steps" id="boneSteps"></ol></div>
+</div>
+<div class="box" style="margin-top:18px"><h2>Bewährte Crafting-Pfade</h2><div id="paths"></div></div>
+</section>
+</main>
+<div class="ovl" id="aiOvl" hidden role="dialog" aria-modal="true" aria-labelledby="aiTitle"><div class="ovbox">
+<h2 id="aiTitle">KI ist freiwillig</h2>
+<p>Die App funktioniert ohne KI: Items einfügen und bewerten, Item-Baukasten, Vergleich, Ausrüstung, Charm-Planer, Wahrscheinlichkeiten, Trade-Suche, Markt-Helfer, Loot-Filter und Profil-Code.</p>
+<p>Mit KI kommen dazu: der Crafting-Berater im Chat, der Build-Import aus Guides, das Ausfüllen eines Items aus einer Beschreibung oder per Sprache und die Übersetzung des Crafting-Wissens.</p>
+<p class="aistat" id="aiStat">Prüfe, ob die KI hier verfügbar ist …</p>
+<div id="aiHow" hidden>
+<h3>So schaltest du die KI frei</h3>
+<p>Die KI läuft über Claude und nur in deiner eigenen Kopie dieser App. In der geteilten Version bleibt sie aus. Die Kopie ist mit jedem Claude-Konto möglich, auch mit dem kostenlosen. Die Nutzung zählt dann zu deinem eigenen Claude-Kontingent.</p>
+<ol class="steps">
+<li>Profil sichern: Erzeuge im Reiter „Mein Build“ einen Profil-Code und kopiere ihn.</li>
+<li>Bei claude.ai anmelden oder kostenlos ein Konto anlegen und diese Seite erneut öffnen.</li>
+<li>Oben auf der Seite „Make your own“ bzw. „Duplicate“ wählen (deutsch etwa „Eigene Version erstellen“ bzw. „Duplizieren“) und bestätigen.</li>
+<li>In deiner Kopie den Profil-Code unter „Mein Build“ einfügen und laden.</li>
+<li>Eine KI-Funktion anklicken, zum Beispiel „Item bewerten“, und die Abfrage von Claude einmal erlauben.</li>
+</ol>
+<p class="small">Deine Kopie ist privat und bekommt die wöchentlichen Daten-Updates nicht automatisch. Hol dir bei Bedarf eine neue Kopie und nimm dein Profil per Code mit.</p>
+</div>
+<p id="aiRec"><b>Empfohlen:</b> KI einschalten, wenn sie verfügbar ist. Sie erklärt Crafting-Pläne Schritt für Schritt und liest Builds selbst aus. Beim ersten Einsatz fragt Claude um Erlaubnis. An die KI geht nur der Text, den du ihr schickst, zusammen mit den Item-Daten.</p>
+<p class="small">Du kannst das jederzeit oben unter „KI-Einstellungen“ ändern.</p>
+<div class="row"><button class="b" id="aiOn" type="button">KI nutzen, wenn verfügbar</button><button class="g" id="aiOff" type="button">Ohne KI weiter</button></div>
+</div></div>
+
+<footer class="wrap foot"><details><summary>Datenschutz</summary>
+<p>Der Betreiber dieser Seite erhebt und speichert keine personenbezogenen Daten. Es gibt kein Konto, keinen Login, kein Tracking und keine Werbung.</p>
+<p><b>Im Browser:</b> Builds, Items, Ausrüstung und Einstellungen speichert die Seite nur im lokalen Speicher deines Browsers. Du löschst sie, indem du die Websitedaten im Browser löschst.</p>
+<p><b>Profil-Code:</b> Der Code enthält nur diese Spieldaten, keine Namen oder Adressen. Er wird nirgends hochgeladen. Wer den Code hat, kann dein Profil laden, teile ihn also nur bewusst.</p>
+<p><b>Claude-Konto:</b> Wenn du „Im Claude-Konto sichern“ nutzt, liegt dein Profil im privaten Bereich deines Claude-Kontos. Der Betreiber kann es nicht lesen.</p>
+<p><b>KI-Funktionen:</b> Beim KI-Berater, Build-Import, KI-Ausfüllen und Übersetzen wird der Text, den du eingibst, zusammen mit den Item-Daten an Claude von Anthropic geschickt. Die Spracheingabe wandelt deine Sprache im Browser über Claude in Text um. Diese Funktionen starten nur, wenn du sie anklickst.</p>
+<p><b>Hosting:</b> Die Seite läuft auf claude.ai. Beim Aufruf verarbeitet Anthropic technisch nötige Daten wie die IP-Adresse. Dafür gilt die <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Datenschutzerklärung von Anthropic</a>.</p>
+</details></footer>
+
+
+<script type="application/json" id="db">
+{
+"meta": {
+"version": "1.0.1",
+"stand": "2026-12-14",
+"hinweis": "Mod-Gewichte sind nicht öffentlich. Wahrscheinlichkeiten sind Schätzungen. Präfix/Suffix-Zuordnung ohne Strg+Alt+C ist geraten.",
+"quellen": [
+"https://www.pathofexile.com/forum/view-thread/683",
+"https://www.exiledbench.com/blog/poe2-1-0-crafting-changes",
+"https://poe2db.tw/us/",
+"https://mobalytics.gg/poe-2/guides/omen-crafting",
+"https://mobalytics.gg/poe-2/guides/abyss-crafting"
+]
+},
+"build": {
+"name": "Lightning Arrow Deadeye (Fubgun)",
+"liga": "Softcore Trade",
+"fokus": "Bogen mit Projektil-Stufen, Angriffsgeschwindigkeit, Krit und Blitz/Elementarschaden; Rüstung nach Ausweichen, Leben und Resistenzen."
+},
+"patch": [
+"Fracturing Orb: braucht weiterhin mindestens 4 brechbare Mods, entweihte (desecrated) Mods zählen nicht mehr mit und werden nie gebrochen.",
+"Fluxes (Chilling, Blazing, Crackling, Void) ändern jetzt genau einen zufälligen Mod in ihren Typ statt mehrere.",
+"Maximale Qualität auf Items steigt von 40 % auf 50 %.",
+"Neu: Forgemark. Markierte Mods werden beim Reforge am Forgemaster's Bench (früher Reforging Bench) zu zufälligen gebrochenen Mods.",
+"Neu: Runeforging-Währungen (z. B. Bloodvial of Rithva) lenken einen Runeforge auf eine Mod-Gruppe. Details noch dünn.",
+"Waystone-Omen (Chaotic Rarity, Quantity, Monsters, Effectiveness) gibt es nicht mehr. Amanamu-Void-Omen droppen nur noch mit Chance.",
+"Krit-Chance auf Kampfwaffen ist jetzt ein lokaler Prozent-Mod (T1 57–66 % erhöht) statt flat +4,41–5 %. Handschuhe können Krit-Chance, aber keinen Krit-Schadensbonus rollen.",
+"Juwelen verlieren u. a. Krit-Chance und waffenspezifische Angriffsgeschwindigkeit, Radius-Juwelen 30 % kleiner.",
+"Köcher-Mods und Cast Speed wurden kleiner. 18 neue Waffen-Suffixe, ein neues Gürtel-Präfix für Flask-Ladungen.",
+"Über 120 neue Basistypen, Schilde aufgeteilt (Tower, Crest, Targe, Buckler)."
+],
+"currencies": [
+[
+"Orb of Transmutation",
+"Normal zu Magisch mit 1 Mod",
+"Greater/Perfect-Varianten setzen eine Mindest-Mod-Stufe"
+],
+[
+"Orb of Augmentation",
+"Fügt einem magischen Item 1 Mod hinzu",
+"Für 2-Mod-Magic-Basen vor Regal"
+],
+[
+"Regal Orb",
+"Magisch zu Rare, +1 Mod",
+"Mit Homogenising Coronation: Mod mit passendem Tag"
+],
+[
+"Orb of Alchemy",
+"Normal zu Rare mit 4 Mods",
+"Schneller Basis-Wurf, aber wenig Kontrolle"
+],
+[
+"Exalted Orb",
+"Fügt einem Rare 1 zufälligen Mod hinzu",
+"Kern-Werkzeug. Mit Sinistral/Dextral-Omen nur Präfix bzw. Suffix"
+],
+[
+"Chaos Orb",
+"Entfernt 1 zufälligen Mod und fügt 1 neuen hinzu",
+"Mit Whittling entfernt er den Mod mit der niedrigsten Stufe"
+],
+[
+"Orb of Annulment",
+"Entfernt 1 zufälligen Mod",
+"Mit Omen gezielt auf Präfix, Suffix oder entweihte Mods"
+],
+[
+"Divine Orb",
+"Würfelt die Werte aller Mods neu",
+"Erst am Ende, wenn die Mods stehen"
+],
+[
+"Fracturing Orb",
+"Bricht 1 zufälligen Mod dauerhaft fest",
+"Nur bei 4+ brechbaren Mods, entweihte zählen nicht"
+],
+[
+"Vaal Orb",
+"Korrumpiert das Item, Ergebnis zufällig",
+"Nur auf fertige Items. Mit Omen of Corruption immer eine Veränderung"
+],
+[
+"Fluxes (Chilling/Blazing/Crackling/Void)",
+"Ändert 1 zufälligen Mod in Kälte/Feuer/Blitz/Chaos",
+"Neu in 1.0, nur noch 1 Mod pro Einsatz"
+],
+[
+"Forgemark",
+"Markiert Mods, die beim Reforge zu gebrochenen Mods werden",
+"Neu in 1.0. Gebrochene Items kann man nicht erneut markieren"
+],
+[
+"Artificer's Orb",
+"Fügt einen Sockel hinzu",
+"Für Runen und Soul Cores"
+],
+[
+"Runeforging (z. B. Bloodvial of Rithva)",
+"Lenkt einen Runeforge auf eine Mod-Gruppe (unbestätigt)",
+"Neu in 1.0, Details noch dünn"
+],
+[
+"Burg-Schatzkammer-Materialien",
+"Ersetzen einen ungewollten Mod durch einen gebrochenen",
+"Neu in 1.0 über Commanders und Burgen"
+]
+],
+"omens": [
+[
+"Sinistral / Dextral Exaltation",
+"Nächster Exalted Orb fügt nur ein Präfix bzw. nur ein Suffix hinzu"
+],
+[
+"Greater Exaltation",
+"Nächster Exalted Orb fügt zwei Mods hinzu"
+],
+[
+"Homogenising Exaltation / Coronation",
+"Nächster Exalted bzw. Regal fügt einen Mod mit gemeinsamem Tag hinzu"
+],
+[
+"Catalysing Exaltation",
+"Verbraucht Catalyst-Qualität auf Ring/Amulett und erhöht die Chance auf passende Tags"
+],
+[
+"Sinistral / Dextral Annulment",
+"Nächster Annulment entfernt nur ein Präfix bzw. Suffix"
+],
+[
+"Sinistral / Dextral Erasure",
+"Nächster Chaos Orb entfernt nur ein Präfix bzw. Suffix"
+],
+[
+"Whittling",
+"Nächster Chaos Orb entfernt den Mod mit der niedrigsten Stufen-Anforderung"
+],
+[
+"Sinistral / Dextral Crystallisation",
+"Nächste Perfect/verderbte Essenz entfernt nur ein Präfix bzw. Suffix"
+],
+[
+"Sinistral / Dextral Necromancy",
+"Nächste Desecration (Knochen) fügt nur ein Präfix bzw. Suffix hinzu"
+],
+[
+"Light",
+"Nächster Annulment entfernt nur entweihte Mods"
+],
+[
+"Abyssal Echoes",
+"Einmal neue Auswahl im Well of Souls"
+],
+[
+"Blackblooded / Liege / Sovereign",
+"Garantiert einen Kurgal-, Amanamu- bzw. Ulaman-Mod bei Waffen/Schmuck-Desecration"
+],
+[
+"Putrefaction",
+"Ersetzt alle Mods durch bis zu 6 entweihte und korrumpiert (Glücksspiel)"
+],
+[
+"Corruption",
+"Nächster Vaal Orb verändert das Item garantiert"
+],
+[
+"Sanctification",
+"Nächster Divine auf Rare heiligt das Item"
+],
+[
+"Recombination",
+"Nächste Rekombination ist 'Lucky'"
+]
+],
+"essences": [
+[
+"Haste",
+"Angriffsgeschwindigkeit (Waffe, Köcher, Handschuhe)",
+"Sehr gut: Bogen, Handschuhe"
+],
+[
+"Abrasion",
+"Physischer Zusatzschaden",
+"Gut auf Bogen"
+],
+[
+"Seeking",
+"Krit-Chance",
+"Gut auf Bogen und Köcher"
+],
+[
+"Body",
+"Maximales Leben",
+"Rüstungsteile, Gürtel"
+],
+[
+"Enhancement",
+"Erhöhte Verteidigung (Ausweichen/ES/Rüstung)",
+"Brustteil, Helm"
+],
+[
+"Insulation / Thawing / Grounding",
+"Feuer- / Kälte- / Blitzresistenz",
+"Resistenzen auf Ringen, Stiefeln, Gürtel"
+],
+[
+"Ruin",
+"Chaosresistenz",
+"Spätes Endgame"
+],
+[
+"Battle",
+"Treffsicherheit",
+"Köcher, Handschuhe, Ringe"
+],
+[
+"Mind",
+"Maximales Mana",
+"Ringe, Amulett"
+],
+[
+"Opulence",
+"Seltenheit gefundener Items",
+"Nur für Magic-Find-Setups"
+],
+[
+"Breach",
+"+20 % maximale Qualität, in 1.0 als gebrochener Mod",
+"Für Spiegel-/High-End-Basen"
+],
+[
+"Abyss",
+"Entfernt 1 Mod, setzt Mark of the Abyss für spätere Desecration",
+"Vorstufe für starke entweihte Mods"
+]
+],
+"bones": [
+[
+"Jawbone",
+"Waffen, Köcher",
+""
+],
+[
+"Rib",
+"Helm, Handschuhe, Stiefel, Brustteil",
+""
+],
+[
+"Collarbone",
+"Amulett, Ring, Gürtel",
+""
+],
+[
+"Cranium",
+"Juwelen",
+""
+],
+[
+"Gnawed (Qualität)",
+"alle",
+"Nur bis Item-Level 64 (Kampagne)"
+],
+[
+"Preserved (Qualität)",
+"alle",
+"Jedes Item-Level, zufälliger entweihter Mod"
+],
+[
+"Ancient (Qualität)",
+"alle",
+"Mindest-Mod-Stufe 40, teuer"
+]
+],
+"boneSteps": [
+"Knochen auf ein Rare-Item ohne entweihten Mod anwenden. Bei freiem Platz kommt ein verdeckter Mod dazu, bei 6 Mods wird erst einer entfernt.",
+"Optional vorher ein Necromancy-Omen ins Inventar: Sinistral erzwingt Präfix, Dextral Suffix.",
+"Im Well of Souls (Akt 2, Mastodon Badlands, Lightless Passage) auf Reveal klicken und einen von drei Mods wählen.",
+"Abyssal Echoes erlaubt einmal neue drei Vorschläge. Danach ist keine weitere Desecration auf dem Item möglich.",
+"Wichtig in 1.0: Entweihte Mods zählen nicht für den Fracturing Orb. Erst brechen, dann entweihen."
+],
+"paths": [
+{
+"name": "Bogen fürs Mapping (günstig)",
+"ziel": "Projektil-Stufen, Angriffsgeschwindigkeit, % physischer oder Elementarschaden",
+"schritte": [
+"Hohe Item-Level-Basis (ilvl 80+) kaufen oder finden, am besten mit gutem Implicit.",
+"Essence of Haste (Greater) auf magischer Basis: Rare mit garantierter Angriffsgeschwindigkeit.",
+"Exalted Orb mit Dextral Exaltation für ein zweites Suffix, hoffen auf Projektil-Stufen oder Krit.",
+"Präfixe mit Exalted Orbs füllen. Schlechte Mods mit Omen of Sinistral/Dextral Annulment gezielt entfernen.",
+"Wenn 4+ Mods brauchbar: zuerst brechen (Fracturing), danach mit Jawbone + Omen den letzten Platz entweihen."
+],
+"chance": "Gezieltes Suffix mit Omen: grob 1 zu 4 bis 1 zu 6 pro Exalt, je nach Pool."
+},
+{
+"name": "Rüstungsteil mit Leben und Resistenzen",
+"ziel": "Leben, Ausweichen, zwei bis drei Resistenzen",
+"schritte": [
+"Ausweich-Basis mit hohem ilvl.",
+"Essence of Body (Leben garantiert).",
+"Exalted Orbs bis zu 6 Mods. Resistenzen sind häufige Mods und kommen oft.",
+"Ein schwaches Mod mit Chaos Orb + Whittling tauschen.",
+"Letzten Platz mit Rib + Necromancy-Omen füllen."
+],
+"chance": "Resistenzen sind häufig. Ein Res-Suffix pro Exalt etwa 40–60 % bei offener Suffix-Seite."
+},
+{
+"name": "Ringe/Amulett mit Catalyst",
+"ziel": "Elementarschaden mit Angriffen, Treffsicherheit, Resistenzen",
+"schritte": [
+"Basis mit passendem Implicit wählen.",
+"Catalysts für den gewünschten Tag (z. B. Angriff) auf 20 % Qualität.",
+"Exalted Orb mit Omen of Catalysing Exaltation.",
+"Rest mit normalen Exalts, am Ende Collarbone für einen entweihten Mod."
+],
+"chance": "Catalysing erhöht die Chance spürbar, die Höhe ist nicht bekannt."
+},
+{
+"name": "1.0: Gebrochene Basis mit Forgemark",
+"ziel": "Ein oder zwei Top-Mods dauerhaft festsetzen, Rest frei craften",
+"schritte": [
+"Rare-Basis mit 4+ normalen Mods und mindestens einem Top-Mod (keine entweihten Mods).",
+"Fracturing Orb: Chance auf den Top-Mod = 1 durch Zahl der brechbaren Mods.",
+"Alternativ Forgemark auf schwache Mods setzen und am Forgemaster's Bench reforgen, sie werden zu zufälligen gebrochenen Mods.",
+"Danach mit Chaos Orb + Omen of Erasure die übrigen Mods verbessern, gebrochene bleiben stehen.",
+"Zum Schluss den letzten Platz mit Knochen und Necromancy-Omen füllen."
+],
+"chance": "Fracturing bei 4 Mods 25 %, bei 6 Mods etwa 17 %."
+}
+],
+"slots": {
+"bow": {
+"name": "Bogen",
+"muss": [
+"Projektil-Stufen",
+"Angriffsgeschwindigkeit",
+"% Phys/Elementarschaden"
+],
+"gut": [
+"Zusatz-Blitz/Phys-Schaden",
+"Krit-Chance",
+"Krit-Schaden",
+"Zusätzliche Pfeile"
+],
+"pre": 9,
+"suf": 10
+},
+"quiver": {
+"name": "Köcher",
+"muss": [
+"Projektil-Stufen",
+"Angriffsgeschwindigkeit"
+],
+"gut": [
+"Krit-Chance",
+"Krit-Schaden",
+"Zusatzschaden",
+"Treffsicherheit"
+],
+"pre": 7,
+"suf": 9
+},
+"helmet": {
+"name": "Helm",
+"muss": [
+"Leben",
+"Resistenzen"
+],
+"gut": [
+"Ausweichen",
+"Treffsicherheit",
+"Geist"
+],
+"pre": 7,
+"suf": 9
+},
+"body": {
+"name": "Brustteil",
+"muss": [
+"Leben",
+"Ausweichen"
+],
+"gut": [
+"Resistenzen",
+"Geist"
+],
+"pre": 7,
+"suf": 9
+},
+"gloves": {
+"name": "Handschuhe",
+"muss": [
+"Leben",
+"Resistenzen"
+],
+"gut": [
+"Angriffsgeschwindigkeit",
+"Zusatzschaden",
+"Krit-Chance",
+"Treffsicherheit"
+],
+"pre": 8,
+"suf": 10
+},
+"boots": {
+"name": "Stiefel",
+"muss": [
+"Bewegungsgeschwindigkeit",
+"Leben"
+],
+"gut": [
+"Resistenzen",
+"Ausweichen"
+],
+"pre": 7,
+"suf": 9
+},
+"amulet": {
+"name": "Amulett",
+"muss": [
+"Leben",
+"Resistenzen"
+],
+"gut": [
+"Elementarschaden mit Angriffen",
+"Geschick",
+"Krit",
+"Geist"
+],
+"pre": 8,
+"suf": 11
+},
+"ring": {
+"name": "Ring",
+"muss": [
+"Resistenzen",
+"Leben"
+],
+"gut": [
+"Zusatz-Blitzschaden",
+"Angriffsgeschwindigkeit",
+"Treffsicherheit",
+"Geschick"
+],
+"pre": 8,
+"suf": 11
+},
+"belt": {
+"name": "Gürtel",
+"muss": [
+"Leben",
+"Resistenzen"
+],
+"gut": [
+"Flask-Mods",
+"Stärke"
+],
+"pre": 6,
+"suf": 9
+},
+"jewel": {
+"name": "Juwel",
+"muss": [
+"% Projektil/Elementarschaden",
+"Angriffsgeschwindigkeit"
+],
+"gut": [
+"Krit-Schaden",
+"Leben"
+],
+"pre": 6,
+"suf": 6
+},
+"other": {
+"name": "Sonstiges",
+"muss": [],
+"gut": [],
+"pre": 8,
+"suf": 9
+}
+}
+}
+</script>
+
+<script src="i18n.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DB=JSON.parse($('#db').textContent);
+
+/* mod dictionary: k=label, re=regex EN|DE, a=affix guess (p/s/?), w=value for LA Deadeye 0..10 */
+const MODS=[
+{k:'Projektil-Stufen',re:/level of all projectile skills|stufe(n)? aller projektilfertigkeit/i,a:'s',w:10},
+{k:'Zusätzliche Pfeile',re:/additional arrows?|additional projectile|zusätzliche[nrs]? (pfeil|projektil)/i,a:'s',w:9},
+{k:'Angriffsgeschwindigkeit',re:/increased attack speed|erhöhte angriffsgeschwindigkeit/i,a:'s',w:8},
+{k:'% Physischer Schaden',re:/increased physical damage|erhöhter physischer schaden/i,a:'p',w:7},
+{k:'Zusatz-Blitzschaden',re:/adds \d+ to \d+ lightning|blitzschaden hinzu|\d+ bis \d+ blitzschaden/i,a:'p',w:8},
+{k:'Zusatz-Phys-Schaden',re:/adds \d+ to \d+ physical|physischen schaden hinzu|\d+ bis \d+ physische/i,a:'p',w:7},
+{k:'Zusatz-Kälteschaden',re:/adds \d+ to \d+ cold|kälteschaden hinzu|\d+ bis \d+ kälteschaden/i,a:'p',w:5},
+{k:'Zusatz-Feuerschaden',re:/adds \d+ to \d+ fire|feuerschaden hinzu|\d+ bis \d+ feuerschaden/i,a:'p',w:5},
+{k:'Elementarschaden mit Angriffen',re:/elemental damage with attacks|elementarschaden mit angriffen/i,a:'p',w:7},
+{k:'% Bogenschaden',re:/damage with bow|bow skills|bogenfertigkeiten|mit bögen/i,a:'p',w:6},
+{k:'% Elementarschaden',re:/increased elemental damage|erhöhter elementarschaden/i,a:'p',w:5},
+{k:'% Kälteschaden',re:/increased cold damage|erhöhter kälteschaden/i,a:'p',w:4},
+{k:'Mana bei Kill',re:/mana on kill|mana per enemy killed|mana (bei|beim) (töten|tötung)|mana pro getötete/i,a:'s',w:5},
+{k:'Mana bei Treffer',re:/mana (on|per enemy) hit|mana pro getroffene|mana bei treffer/i,a:'s',w:4},
+{k:'Frostaufbau',re:/freeze buildup|einfrieraufbau|frostaufbau/i,a:'s',w:3},
+{k:'% Blitzschaden',re:/increased lightning damage|erhöhter blitzschaden/i,a:'p',w:6},
+{k:'% Projektilschaden',re:/increased projectile damage|erhöhter projektilschaden/i,a:'p',w:7},
+{k:'Krit-Chance',re:/critical hit chance|kritische trefferchance/i,a:'s',w:6},
+{k:'Krit-Schaden',re:/critical damage bonus|kritischer schadensbonus|kritischen schadensbonus/i,a:'s',w:6},
+{k:'Treffsicherheit',re:/accuracy rating|treffgenauigkeit|treffsicherheit/i,a:'p',w:4},
+{k:'Leben',re:/to maximum life|maximales leben|maximalem leben/i,a:'p',w:8},
+{k:'Ausweichen',re:/evasion rating|ausweichwert/i,a:'p',w:6},
+{k:'Energieschild',re:/energy shield|energieschild/i,a:'p',w:3},
+{k:'Rüstung',re:/\barmour\b|\brüstung\b/i,a:'p',w:2},
+{k:'Feuerresistenz',re:/fire resistance|feuerwiderstand|feuerresistenz/i,a:'s',w:6},
+{k:'Kälteresistenz',re:/cold resistance|kältewiderstand|kälteresistenz/i,a:'s',w:6},
+{k:'Blitzresistenz',re:/lightning resistance|blitzwiderstand|blitzresistenz/i,a:'s',w:6},
+{k:'Alle Resistenzen',re:/all elemental resistances|alle elementarwiderstände|alle elementarresistenzen/i,a:'s',w:8},
+{k:'Chaosresistenz',re:/chaos resistance|chaoswiderstand|chaosresistenz/i,a:'s',w:4},
+{k:'Bewegungsgeschwindigkeit',re:/movement speed|bewegungsgeschwindigkeit/i,a:'p',w:9},
+{k:'Geschick',re:/to dexterity|zu geschick|geschicklichkeit/i,a:'s',w:4},
+{k:'Alle Attribute',re:/all attributes|alle attribute/i,a:'s',w:4},
+{k:'Stärke',re:/to strength|zu stärke/i,a:'s',w:2},
+{k:'Intelligenz',re:/to intelligence|zu intelligenz/i,a:'s',w:1},
+{k:'Geist',re:/to spirit|zu geist/i,a:'p',w:5},
+{k:'Mana',re:/maximum mana|maximales mana/i,a:'p',w:3},
+{k:'Leben-Absaugung',re:/leech.*as life|als leben abgesaugt|lebensabsaugung/i,a:'s',w:4},
+{k:'Mana-Absaugung',re:/leech.*as mana|als mana abgesaugt|manaabsaugung/i,a:'s',w:3},
+{k:'Leben bei Kill/Treffer',re:/life on kill|life per enemy (hit|killed)|leben bei|leben pro getroffenem/i,a:'s',w:3},
+{k:'Projektilgeschwindigkeit',re:/projectile speed|projektilgeschwindigkeit/i,a:'s',w:2},
+{k:'Pierce/Chain',re:/pierce|chain|durchbohr|kettet|verkett/i,a:'s',w:4},
+{k:'Seltenheit',re:/rarity of items|seltenheit gefundener/i,a:'s',w:3},
+{k:'Betäubungs-Schwelle',re:/stun threshold|betäubungsschwelle/i,a:'s',w:1},
+{k:'Licht-Radius',re:/light radius|lichtradius/i,a:'s',w:0},
+{k:'Flask-Mods',re:/flask|fläschchen|flasks?/i,a:'p',w:3},
+{k:'Dornen',re:/thorns|dornen/i,a:'p',w:0},
+{k:'Mana-Regeneration',re:/mana regeneration|manaregeneration/i,a:'s',w:2},
+{k:'Leben-Regeneration',re:/life regeneration|lebensregeneration/i,a:'s',w:3}
+];
+
+const CLASSMAP=[[/bow|bogen|bögen/i,'bow'],[/quiver|köcher/i,'quiver'],[/helmet|helm/i,'helmet'],[/body armour|körperrüstung|brust/i,'body'],[/gloves|handschuh/i,'gloves'],[/boots|stiefel/i,'boots'],[/amulet|amulett/i,'amulet'],[/ring/i,'ring'],[/belt|gürtel/i,'belt'],[/jewel|juwel/i,'jewel']];
+const RAR={rare:'rare',selten:'rare',magic:'magic',magisch:'magic',unique:'unique',einzigartig:'unique',normal:'normal'};
+
+function parse(txt){
+  const it={raw:txt,name:'',base:'',rarity:'normal',cls:'',slot:'other',ilvl:0,corrupted:false,props:[],mods:[]};
+  if(!txt.trim())return null;
+  const secs=txt.replace(/\r/g,'').split(/\n-{4,}\n?/).map(s=>s.split('\n').map(l=>l.trim()).filter(Boolean));
+  const head=secs[0]||[];
+  for(const l of head){
+    let m;
+    if(m=l.match(/^(item class|gegenstandsklasse)\s*:\s*(.+)$/i)){it.cls=m[2]}
+    else if(m=l.match(/^(rarity|seltenheit)\s*:\s*(.+)$/i)){it.rarity=RAR[m[2].toLowerCase()]||'normal'}
+    else if(!it.name)it.name=l; else if(!it.base)it.base=l;
+  }
+  if(!it.base){it.base=it.name}
+  for(const [re,s] of CLASSMAP){if(re.test(it.cls||it.base)){it.slot=s;break}}
+  let meta=null;
+  secs.slice(1).forEach(sec=>{
+    for(const l of sec){
+      let m;
+      if(m=l.match(/^(item level|gegenstandsstufe)\s*:\s*(\d+)/i)){it.ilvl=+m[2];continue}
+      if(/^(corrupted|verderbt|korrumpiert)$/i.test(l)){it.corrupted=true;continue}
+      if(/^\{.*\}$/.test(l)){
+        meta={a:/prefix|präfix/i.test(l)?'p':/suffix/i.test(l)?'s':/implicit|implizit/i.test(l)?'i':/desecrat|entweih/i.test(l)?'d':'?'};
+        const t=l.match(/(tier|stufe|rang)\s*:\s*(\d+)/i); if(t)meta.t=+t[2];
+        const n=l.match(/["„“”']([^"„“”']+)["„“”']/); if(n)meta.n=n[1];
+        if(/desecrat|entweiht/i.test(l))meta.des=true;
+        if(/fractured|gebrochen/i.test(l))meta.frac=true;
+        continue;
+      }
+      if(/^(requirements|anforderungen|requires|benötigt|level|stufe|str|dex|int|stärke|geschick|intelligenz)\b/i.test(l)&&!meta)continue;
+      if(/:\s/.test(l)&&!meta&&!/\(implicit|implizit\)/i.test(l)){it.props.push(l);continue}
+      if(/^(note|notiz|~|place into|in einen|can be|kann)/i.test(l)&&!meta)continue;
+      const mod={t:l.replace(/\s*\((implicit|implizit|rune|enchant|verzaubert|fractured|gebrochen|desecrated|entweiht|crafted)\)\s*$/i,''),flag:''};
+      const fl=l.match(/\((implicit|implizit|rune|enchant|verzaubert|fractured|gebrochen|desecrated|entweiht|crafted)\)\s*$/i);
+      if(fl)mod.flag=fl[1].toLowerCase();
+      if(meta){mod.a=meta.a;mod.tier=meta.t;mod.n=meta.n;if(meta.des)mod.flag=mod.flag||'desecrated';if(meta.frac)mod.flag=mod.flag||'fractured';mod.exact=meta.a!=='?';}
+      if(/implicit|implizit/.test(mod.flag))mod.a='i';
+      if(/rune|enchant|verzaubert/.test(mod.flag))mod.a='r';
+      const d=MODS.find(x=>x.re.test(mod.t));
+      mod.k=d?d.k:'';mod.w=d?d.w:1;
+      if(!mod.a){const g=affixFromData(mod.t);mod.a=g||(d?d.a:'?');if(g)mod.exact=true}
+      if(/^(p|s|d)$/.test(mod.a)||mod.a==='?'){if(mod.a==='d')mod.a=d?d.a:'?';mod.des=/desecrat|entweih/.test(mod.flag)}
+      if(meta&&meta.a==='?'&&!mod.exact){}
+      if(!meta&&secIsJunk(l))continue;
+      it.mods.push(mod);meta=null;
+    }
+  });
+  return it;
+}
+function secIsJunk(l){return /^(physical damage|elemental damage|critical hit chance|attacks per second|reload time|quality|qualität|physischer schaden|elementarschaden|kritische trefferchance|angriffe pro sekunde|sockets|sockel)\b/i.test(l)&&/:/.test(l)}
+
+function rateMod(m,slot){
+  const s=state.build.slots[slot]||state.build.slots.other||{fit:[],ok:[]};
+  m.r=!m.k?'no':s.fit.includes(m.k)?'fit':s.ok.includes(m.k)?'ok':'no';
+  m.w=m.r==='fit'?10:m.r==='ok'?5:0;
+}
+function evaluate(it){
+  it.mods.forEach(m=>rateMod(m,it.slot));
+  const ex=it.mods.filter(m=>m.a==='p'||m.a==='s'||m.a==='?');
+  const pre=ex.filter(m=>m.a==='p').length, suf=ex.filter(m=>m.a==='s').length, unk=ex.filter(m=>m.a==='?').length;
+  const max=it.rarity==='rare'?3:it.rarity==='magic'?1:0;
+  const exact=ex.length>0&&ex.every(m=>m.exact);
+  let val=0;
+  ex.forEach(m=>{const tf=m.tier?Math.max(.4,1-(m.tier-1)*.12):.85;m.v=Math.round(m.w*tf*10)/10;val+=m.v});
+  const imp=it.mods.filter(m=>m.a==='i'||m.a==='r').reduce((s,m)=>s+m.w*.3,0);
+  const openP=Math.max(0,max-pre-(unk?Math.ceil(unk/2):0)), openS=Math.max(0,max-suf-(unk?Math.floor(unk/2):0));
+  const good=ex.filter(m=>m.w>=6).length, bad=ex.filter(m=>m.w<=2).length;
+  const fracturable=ex.filter(m=>!m.des&&!/fractur|gebrochen/.test(m.flag)).length;
+  const hasDes=ex.some(m=>m.des), hasFrac=ex.some(m=>/fractur|gebrochen/.test(m.flag));
+  const pot=(good>=2&&!it.corrupted)?(openP+openS)*5:(openP+openS)*2;
+  let score=Math.round(Math.min(100,(val+imp+pot)/(max*2*9||1)*100));
+  const side=a=>({fit:ex.filter(m=>m.a===a&&m.r==='fit').length,ok:ex.filter(m=>m.a===a&&m.r==='ok').length,no:ex.filter(m=>m.a===a&&m.r==='no').length});
+  const fitP=side('p'),fitS=side('s'),fitU=side('?');
+  if(it.rarity==='unique')score=null;
+  const tips=[];
+  if(it.corrupted)tips.push(['bad',T('Korrumpiert: keine weiteren Crafts möglich, nur noch bewerten oder verkaufen.')]);
+  else if(it.rarity==='rare'){
+    if(openP+openS>0&&good>=2)tips.push(['good',T('Noch {0} Präfix und {1} Suffix frei bei {2} starken Mods: Exalted Orb lohnt sich.',openP,openS,good)+(openP!==openS?' '+T('Am besten mit Omen of {0} Exaltation.',openP>openS?'Sinistral':'Dextral'):'')]);
+    if(bad>0&&good>=2)tips.push(['',T('{0} schwache Mods. Mit Omen of {1} Annulment gezielt entfernen oder Chaos Orb + Whittling, falls es der niedrigste Mod ist.',bad,ex.find(m=>m.w<=2).a==='p'?'Sinistral':'Dextral')]);
+    if(!hasDes&&!hasFrac&&fracturable>=4&&good>=3)tips.push(['good',T('4+ brechbare Mods und mehrere gute: Fracturing Orb ist eine Option, wenn ein Top-Mod dabei ist (Chance ca. 1 zu {0}).',fracturable)]);
+    if(!hasDes&&openP+openS>0)tips.push(['',T('Letzter freier Platz: Knochen ({0}) mit Necromancy-Omen, im Well of Souls aus drei Mods wählen.',(/bow|quiver/.test(it.slot)?'Jawbone':/amulet|ring|belt/.test(it.slot)?'Collarbone':it.slot==='jewel'?'Cranium':'Rib'))]);
+    if(good<=1)tips.push(['bad',T('Wenig passende Mods für {0}. Eher verkaufen oder als Basis neu anfangen.',state.build.name)]);
+  } else if(it.rarity==='magic'){
+    tips.push(['',T('Magisch: passende Essenz (z. B. Haste für Bogen, Body für Rüstung) macht daraus ein Rare mit garantiertem Mod.')]);
+  } else if(it.rarity==='normal'){
+    tips.push(['',it.ilvl>=80?T('Gute Basis (ilvl {0}): Transmutation/Augmentation oder direkt eine Essenz.',it.ilvl):T('Niedriges Item-Level: höhere Mod-Tiers sind nicht möglich.')]);
+  }
+  if(it.ilvl&&it.ilvl<75&&it.rarity==='rare')tips.push(['',T('Item-Level {0}: die besten Tiers brauchen meist ilvl 75–82.',it.ilvl)]);
+  const verdict=T(it.rarity==='unique'?'Unique: Wert hängt vom Markt ab, frag den Berater.':score>=65?'Behalten oder fertig craften':score>=40?'Brauchbar, Craften kann sich lohnen':'Eher verkaufen oder liegen lassen');
+  return {pre,suf,unk,max,openP,openS,score,good,bad,exact,tips,verdict,val,fitP,fitS,fitU};
+}
+
+function tipHTML(it){
+  const cls={rare:'rare',magic:'magic',unique:'unique'}[it.rarity]||'normal';
+  const ex=it.mods.filter(m=>m.a!=='i'&&m.a!=='r'), im=it.mods.filter(m=>m.a==='i'||m.a==='r');
+  const ml=m=>{const c=/fractur|gebrochen/.test(m.flag)?'frac':m.des?'des':m.a==='i'?'imp':m.a==='r'?'rune':'';
+    const tag=m.a==='p'?'P':m.a==='s'?'S':m.a==='i'?'impl':m.a==='r'?'Rune':'?';
+    return `<div class="m ${c}"><span class="tag ${m.a==='p'||m.a==='s'||m.a==='?'?(m.r==='fit'?'hi':m.r==='ok'?'mid':'lo'):''}" title="${T(m.r==='fit'?'passt zum Build':m.r==='ok'?'okay':'passt nicht')}">${tag}${m.tier?' T'+m.tier:''}${m.exact===false||(!m.exact&&/[ps]/.test(m.a))?'*':''}</span><span>${esc(m.t)}</span></div>`};
+  return `<div class="tip ${cls}"><div class="hd">${esc(it.name)}${it.base!==it.name?'<br>'+esc(it.base):''}</div>
+  ${it.props.length?`<div class="sec small">${it.props.slice(0,6).map(esc).join('<br>')}</div>`:''}
+  ${im.length?`<div class="sec">${im.map(ml).join('')}</div>`:''}
+  <div class="sec">${ex.map(ml).join('')||'<span class="small">'+T('keine Mods erkannt')+'</span>'}</div>
+  ${it.corrupted?'<div class="sec" style="color:#e06a5a">'+T('Korrumpiert')+'</div>':''}</div>`;
+}
+
+function renderResult(){
+  const it=state.cur, box=$('#result');
+  if(!it){box.innerHTML='<p class="mute">'+T('Noch kein Item eingefügt.')+'</p>';return}
+  const e=evaluate(it);
+  const slots=(n,f)=>Array.from({length:e.max},(_,i)=>`<span class="slot ${i<f?'f':'o'}">${n}</span>`).join('');
+  box.innerHTML=`<h2>${T('Bewertung')}</h2>${tipHTML(it)}
+  <div class="verdict"><div class="score">${e.score??'–'}<small>${T('von 100')}</small></div>
+  <div><strong>${esc(e.verdict)}</strong><div class="small">${esc(T(DB.slots[it.slot].name))}${it.ilvl?', '+T('Item-Level')+' '+it.ilvl:''}, ${T('{0} starke und {1} schwache Mods',e.good,e.bad)}${e.exact?'':'. '+T('* = Präfix/Suffix geraten, für exakte Angaben Strg+Alt+C nutzen')}</div>
+  ${e.max?`<div class="slots" title="${T('Präfixe')}">${slots('P',e.max-e.openP)}</div><div class="slots" title="${T('Suffixe')}">${slots('S',e.max-e.openS)}</div>`:''}</div></div>
+  <h3>${T('Passt es zu {0}?',esc(state.build.name))}</h3>
+  ${[['Präfixe',e.fitP],['Suffixe',e.fitS]].concat(e.fitU.fit+e.fitU.ok+e.fitU.no?[['Ohne Präfix/Suffix-Info',e.fitU]]:[]).map(([n,f])=>`<div class="small">${T(n)}</div><div class="fitrow"><div class="good"><b>${f.fit}</b>${T('passt')}</div><div style="color:#c9a640"><b>${f.ok}</b>${T('okay')}</div><div class="bad"><b>${f.no}</b>${T('passt nicht')}</div></div>`).join('')}
+  <div class="small">${it.mods.filter(m=>['p','s','?'].includes(m.a)&&m.r!=='no').map(m=>esc(T(m.k))+' ('+T(m.r==='fit'?'passt':'okay')+')').join(', ')||T('Kein Mod passt zu den Prioritäten.')}</div>
+  ${eqHTML(it)}<h3>${T('Nächste Schritte')}</h3><ul class="plain">${e.tips.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
+  if(typeof renderOnb==='function')try{renderOnb()}catch{}
+}
+
+/* state */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const aiOff=()=>store.get('poe2craft.ai','')==='off';
+const aiMsg=m=>aiOff()?T('Die KI ist ausgeschaltet. Du kannst sie oben unter „KI-Einstellungen“ einschalten.'):T('Die KI ist in dieser Version nicht verfügbar. Unter „KI-Einstellungen“ oben steht, wie du sie in deiner eigenen Kopie freischaltest.');
+const LANG_AI={de:'Deutsch',en:'English',es:'español',fr:'français',zh:'简体中文 (vereinfachtes Chinesisch)'};
+const DICT={};(window.I18N_ROWS||[]).forEach(r=>{['en','es','fr','zh'].forEach((l,i)=>{(DICT[l]??={})[r[0]]=r[i+1]})});
+let LG=store.get('poe2craft.lang',null)||((navigator.language||'de').slice(0,2) in LANG_AI?(navigator.language||'de').slice(0,2):'en');
+function T(s,...a){let r=(LG!=='de'&&DICT[LG]&&DICT[LG][s])||s;return a.length?r.replace(/\{(\d)\}/g,(m,i)=>a[i]):r}
+const NUM=x=>LG==='de'||LG==='es'||LG==='fr'?String(x).replace('.',','):String(x);
+const STAT=[],STATA=[];
+{const skip='script,style,textarea,select:not(.st),#result,#log,#savedList,#cmpSummary,#cmpOut,#patchList,#patchSrc,#tCur,#tOmen,#tEss,#tBone,#boneSteps,#paths,#bnotes,#bslots,#bkP,#bkS,#cOut1,#cOut2,#cOut2l,#cOut3,#dbstand,#bname,#onb,#blSel,#blState,#pfState,#mkItem,#mkOut,#mkBuy,#vcState,#bkInfo,#bkSrc,#bstate,#bkState,#wissenTrState,#langSel';
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.trim()&&!n.parentElement.closest(skip))STAT.push([n,n.nodeValue])}
+ for(const el of document.querySelectorAll('[placeholder],[aria-label],[data-q],[title]'))for(const a of ['placeholder','aria-label','data-q','title'])if(el.hasAttribute(a)&&!el.closest('#result,#bslots,#bkP,#bkS'))STATA.push([el,a,el.getAttribute(a)]);}
+function applyStatic(){document.documentElement.lang=LG==='zh'?'zh-Hans':LG;for(const [n,o] of STAT){const t=o.trim();n.nodeValue=o.replace(t,T(t))}for(const [el,a,o] of STATA)el.setAttribute(a,T(o));$('#dbstand').textContent=T('Datenbasis: Version {0}, Stand {1}.',DB.meta.version,DB.meta.stand.split('-').reverse().join('.'))}
+const RES=['Feuerresistenz','Kälteresistenz','Blitzresistenz','Alle Resistenzen'];
+const DEF_BUILD={name:'Lightning Arrow Farmer (Fubgun)',uniques:["Thief's Torment (Bosse, Mana bei Treffer)","Hand of Wisdom and Action (optional)","Polcirkeln / Apshyxia's Wrath (bei Freeze-Problemen)"],
+notes:'Bogen: höchster DPS, Phys/Kälte bevorzugt, Phys/Blitz okay, Feuer am schlechtesten. +1 Pfeil optimal. Köcher: flacher Kälte/Phys-Schaden, Bogenschaden, Angriffsgeschwindigkeit, Projektil-Stufen, eine Quelle Mana bei Kill. Sonst Leben und Resistenzen, Brustteil 2000+ Ausweichen, Stiefel mit Bewegungsgeschwindigkeit. Ziel: ca. 35–40 Stärke, 95 Intelligenz, 200 Geschick, 75 % Resistenzen inkl. Chaos.',
+src:'https://mobalytics.gg/poe-2/builds/lightning-arrow-farmer-fubgun',
+slots:{
+bow:{fit:['Projektil-Stufen','Zusätzliche Pfeile','% Physischer Schaden','Zusatz-Kälteschaden','Zusatz-Phys-Schaden','Angriffsgeschwindigkeit','Elementarschaden mit Angriffen','Zusatz-Blitzschaden'],ok:['Krit-Chance','Krit-Schaden','% Bogenschaden','% Projektilschaden','% Elementarschaden','Treffsicherheit','% Blitzschaden','% Kälteschaden','Zusatz-Feuerschaden','Leben-Absaugung','Mana-Absaugung']},
+quiver:{fit:['Projektil-Stufen','Angriffsgeschwindigkeit','Zusatz-Kälteschaden','Zusatz-Phys-Schaden','% Bogenschaden','Mana bei Kill'],ok:['Geschick','Projektilgeschwindigkeit','Krit-Chance','Krit-Schaden','Zusatz-Blitzschaden','Treffsicherheit','% Projektilschaden']},
+helmet:{fit:['Leben',...RES,'Ausweichen'],ok:['Chaosresistenz','Geschick','Alle Attribute','Intelligenz','Treffsicherheit','Geist','Mana']},
+body:{fit:['Leben','Ausweichen',...RES],ok:['Chaosresistenz','Geist','Geschick','Alle Attribute','Stärke','Intelligenz']},
+gloves:{fit:['Leben',...RES,'Zusatz-Kälteschaden','Zusatz-Phys-Schaden','Angriffsgeschwindigkeit'],ok:['Ausweichen','Chaosresistenz','Zusatz-Blitzschaden','Krit-Chance','Treffsicherheit','Geschick','Leben-Absaugung','Mana-Absaugung']},
+boots:{fit:['Bewegungsgeschwindigkeit','Leben',...RES],ok:['Ausweichen','Chaosresistenz','Geschick','Alle Attribute','Stärke','Intelligenz']},
+amulet:{fit:['Leben',...RES,'Elementarschaden mit Angriffen','Geschick','Alle Attribute'],ok:['Geist','Krit-Schaden','Krit-Chance','Treffsicherheit','Intelligenz','Mana','Chaosresistenz','Ausweichen','Seltenheit']},
+ring:{fit:['Leben',...RES,'Zusatz-Kälteschaden','Zusatz-Phys-Schaden','Zusatz-Blitzschaden','Angriffsgeschwindigkeit','Geschick'],ok:['Treffsicherheit','Intelligenz','Alle Attribute','Mana','Chaosresistenz','Mana bei Kill','Elementarschaden mit Angriffen','Seltenheit']},
+belt:{fit:['Leben',...RES],ok:['Stärke','Chaosresistenz','Flask-Mods','Leben-Regeneration','Mana']},
+jewel:{fit:['Angriffsgeschwindigkeit','% Bogenschaden','% Projektilschaden','% Elementarschaden','% Blitzschaden','Mana bei Kill'],ok:['Bewegungsgeschwindigkeit','Frostaufbau','Krit-Schaden','Leben','Elementarschaden mit Angriffen','% Kälteschaden']},
+other:{fit:['Leben',...RES],ok:['Chaosresistenz','Ausweichen']}}};
+const state={cur:null,saved:store.get('poe2craft.saved',[]),sel:new Set(),chat:[],build:store.get('poe2craft.build',null)||JSON.parse(JSON.stringify(DEF_BUILD))};
+
+function fillSlotSel(){const v=$('#slotSel').value;$('#slotSel').innerHTML=Object.entries(DB.slots).map(([k,s])=>`<option value="${k}">${esc(T(s.name))}</option>`).join('');if(v)$('#slotSel').value=v}fillSlotSel();
+
+const SAMPLE=`Item Class: Bows
+Rarity: Rare
+Doom Volley
+Advanced Gemini Bow
+--------
+Physical Damage: 61-114 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.21 (augmented)
+--------
+Requirements:
+Level: 72
+Dex: 163
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+Bow Attacks fire an additional Arrow (implicit)
+--------
+{ Prefix Modifier "Tempered" (Tier: 3) — Damage, Physical, Attack }
+84% increased Physical Damage
+{ Prefix Modifier "of the Storm" (Tier: 4) — Damage, Elemental, Lightning, Attack }
+Adds 3 to 71 Lightning Damage
+{ Suffix Modifier "of Celebration" (Tier: 2) — Attack, Speed }
+10% increased Attack Speed
+{ Suffix Modifier "of Glimmering" (Tier: 5) }
++8 to Light Radius`;
+
+function load(txt){
+  const it=parse(txt);
+  if(it){const sel=$('#slotSel').value;if(state.manualSlot)it.slot=sel;else $('#slotSel').value=it.slot}
+  state.cur=it;renderResult();
+}
+$('#itxt').value=SAMPLE;load(SAMPLE);
+$('#itxt').addEventListener('input',e=>{state.manualSlot=false;$('#sampleNote').hidden=true;load(e.target.value)});
+$('#slotSel').addEventListener('change',()=>{state.manualSlot=true;if(state.cur){state.cur.slot=$('#slotSel').value;renderResult()}});
+$('#clear').addEventListener('click',()=>{$('#itxt').value='';$('#sampleNote').hidden=true;load('');$('#itxt').focus()});
+$('#save').addEventListener('click',()=>{
+  if(!state.cur)return;
+  state.saved.unshift({id:Date.now(),txt:state.cur.raw,slot:state.cur.slot,at:new Date().toLocaleString('de-DE')});
+  state.saved=state.saved.slice(0,30);store.set('poe2craft.saved',state.saved);renderSaved();
+  $('#save').textContent=T('Gespeichert');setTimeout(()=>$('#save').textContent=T('Speichern für Vergleich'),1500);
+});
+
+/* tabs */
+$$('nav button').forEach(b=>b.addEventListener('click',()=>{
+  $$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='gear')renderGear();if(b.dataset.v==='trade'){renderTrade();renderLF()}
+}));
+
+/* compare */
+function renderSaved(){
+  const L=$('#savedList');
+  if(!state.saved.length){L.innerHTML='<p class="mute">'+T('Noch nichts gespeichert. Im Tab Analyse auf "Speichern für Vergleich" klicken.')+'</p>';renderCmp();return}
+  L.innerHTML=state.saved.map(s=>{const it=parse(s.txt);return `<label><input type="checkbox" data-id="${s.id}" ${state.sel.has(s.id)?'checked':''}><span><strong>${esc(it?.name||'Item')}</strong><br><span class="small">${esc(T(DB.slots[s.slot]?.name||''))} · ${esc(s.at)}</span></span><button class="g" data-del="${s.id}" style="margin-left:auto" aria-label="${T('Löschen')}">${T('Löschen')}</button></label>`}).join('');
+  renderCmp();
+}
+$('#savedList').addEventListener('change',e=>{const id=+e.target.dataset.id;if(!id)return;e.target.checked?state.sel.add(id):state.sel.delete(id);if(state.sel.size>3){state.sel.delete(id);e.target.checked=false}renderCmp()});
+$('#savedList').addEventListener('click',e=>{const id=+e.target.dataset.del;if(!id)return;e.preventDefault();state.saved=state.saved.filter(s=>s.id!==id);state.sel.delete(id);store.set('poe2craft.saved',state.saved);renderSaved()});
+function renderCmp(){
+  const items=state.saved.filter(s=>state.sel.has(s.id)).map(s=>{const it=parse(s.txt);it.slot=s.slot;return {it,e:evaluate(it)}});
+  $('#cmpOut').innerHTML=items.map(({it,e})=>`<div class="box">${tipHTML(it)}<div class="verdict"><div class="score">${e.score??'–'}<small>${T('von 100')}</small></div><div><strong>${esc(e.verdict)}</strong><div class="small">${T('{0} P / {1} S frei',e.openP,e.openS)}</div></div></div></div>`).join('');
+  if(items.length<2){$('#cmpSummary').innerHTML='<span class="mute">'+T('Wähle mindestens zwei Items.')+'</span>';return}
+  const best=[...items].sort((a,b)=>(b.e.score??0)-(a.e.score??0));
+  const keys=new Set(items.flatMap(x=>x.it.mods.map(m=>m.k).filter(Boolean)));
+  const rows=[...keys].map(k=>`<tr><td>${esc(T(k))}</td>${items.map(x=>{const m=x.it.mods.find(m=>m.k===k);return `<td>${m?esc(m.t):'<span class="mute">–</span>'}</td>`}).join('')}</tr>`).join('');
+  $('#cmpSummary').innerHTML=`<p>${T('{0} liegt mit {1} Punkten vorn, {2} vor {3}.','<strong class="good">'+esc(best[0].it.name)+'</strong>',best[0].e.score,best[0].e.score-best[1].e.score,esc(best[1].it.name))}</p>
+  ${items.map(x=>`<div class="small">${esc(x.it.name)}</div><div class="bar"><i style="width:${x.e.score??0}%"></i></div>`).join('')}
+  <div class="scroll"><table><thead><tr><th>${T('Mod')}</th>${items.map(x=>`<th>${esc(x.it.name)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+renderSaved();
+
+/* calculator */
+function calc(){
+  const meth=$('#cMeth').value, side=$('#cSide').value, omen=+$('#cOmen').value;
+  const pool=Math.max(1,+$('#cPool').value||1), want=Math.max(0,Math.min(pool,+$('#cWant').value||0)), tier=Math.max(1,Math.min(100,+$('#cTier').value||100))/100, n=Math.max(1,+$('#cN').value||1);
+  const sideP=(side==='one'||omen)?1:.5;
+  let q=want/pool*tier, p;
+  if(meth==='exalt')p=sideP*q;
+  else if(meth==='chaos')p=.5*q*(side==='one'?1:1);
+  else if(meth==='bone')p=sideP*(1-(1-q)**3);
+  else if(meth==='fracture')p=want/pool;
+  else if(meth==='forgemark'||meth==='treasury')p=want/pool*tier;
+  else p=tier;
+  const atLeast=1-(1-p)**n;
+  $('#cOut1').textContent=NUM((p*100).toFixed(1))+' %';
+  $('#cBar').style.width=Math.min(100,p*100)+'%';
+  $('#cOut2').textContent=p>0?T('ca. {0} Versuche',Math.ceil(1/p)):T('kein Treffer möglich');
+  $('#cOut2l').textContent=T('im Schnitt bis zum Treffer');
+  const expl={exalt:T('Seite trifft zu {0} %, dann {1} von {2} Mods gewünscht, davon {3} % in hohem Tier.',sideP*100,want,pool,Math.round(tier*100)),
+   chaos:T('Chaos entfernt erst einen Mod (ohne Erasure-Omen auf beiden Seiten möglich) und würfelt dann neu. Grob halb so effizient wie ein Exalt auf offenem Platz.'),
+   bone:T('Knochen deckt einen Mod auf, im Well of Souls wählst du aus drei Vorschlägen. Das verdreifacht fast die Trefferchance.'),
+   essence:T('Der Mod ist garantiert, nur das Tier ist offen. Bei Perfect-Essenzen fliegt dafür ein zufälliger Mod raus (mit Crystallisation-Omen nur Präfix/Suffix).'),
+   fracture:T('Der Fracturing Orb wählt einen der brechbaren Mods zufällig. Trag bei Pool die Zahl der brechbaren Mods ein (mindestens 4, entweihte zählen nicht) und bei gewünscht, wie viele davon du fest haben willst.'),
+   forgemark:T('Forgemark markiert Mods, die beim Reforge am Forgemaster\'s Bench zu zufälligen gebrochenen Mods werden. Pro markiertem Mod gilt ungefähr: gewünscht durch Pool mal Anteil hoher Tiers. Genaue Regeln sind noch dünn dokumentiert.'),
+   treasury:T('Materialien aus Burg-Schatzkammern ersetzen einen ungewollten Mod durch einen gebrochenen. Gerechnet wie Forgemark, die genauen Pools sind noch nicht bekannt.'),
+   runeforge:T('Runeforging-Währungen sollen einen Runeforge auf eine Mod-Gruppe lenken. Dann wäre die Gruppe sicher und nur das Tier offen. Das ist noch nicht bestätigt.')}[meth];
+  $('#cOut3').innerHTML=`<div class="note">${esc(expl)}</div><p>${T('Chance auf mindestens einen Treffer in {0} Versuchen:',n)} <strong class="good">${NUM((atLeast*100).toFixed(1))} %</strong></p>`;
+}
+$$('#v-rechner input,#v-rechner select').forEach(x=>x.addEventListener('input',calc));calc();
+
+/* knowledge */
+const TRKEYS=['patch','currencies','omens','essences','bones','boneSteps','paths'];
+const trKey=()=>'poe2craft.dbtr.'+LG+'.'+DB.meta.version+'.'+DB.meta.stand;
+function renderWissen(){
+  let W=DB;const c=LG==='de'?null:store.get(trKey(),null);if(c)W={...DB,...c,meta:{...DB.meta,hinweis:c.hinweis||DB.meta.hinweis}};
+  const tw=$('#wissenTr');tw.hidden=LG==='de'||!!c;
+  $('#patchList').innerHTML=W.patch.map(p=>`<li>${esc(p)}</li>`).join('');
+  $('#patchSrc').innerHTML=esc(T('Quellen:'))+' '+DB.meta.quellen.map(u=>u.startsWith('https://')?`<a href="${esc(u)}">${esc(new URL(u).hostname)}</a>`:'').join(', ')+'. '+esc(W.meta.hinweis);
+  $('#tCur').innerHTML=W.currencies.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  $('#tOmen').innerHTML=W.omens.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  $('#tEss').innerHTML=W.essences.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  $('#tBone').innerHTML=W.bones.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  $('#boneSteps').innerHTML=W.boneSteps.map(s=>`<li>${esc(s)}</li>`).join('');
+  $('#paths').innerHTML=W.paths.map(p=>`<h3>${esc(p.name)}</h3><p class="small">${esc(T('Ziel:'))} ${esc(p.ziel)}</p><ol class="steps">${p.schritte.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="small">${esc(T('Chance:'))} ${esc(p.chance)}</p>`).join('');
+}
+async function translateDB(){
+  if(LG==='de'||store.get(trKey(),null))return renderWissen();
+  const st=$('#wissenTrState');st.textContent=T('Übersetze mit KI …');
+  try{
+    const s=await sampler();if(!s){st.textContent=aiMsg(T('Der KI-Zugriff ist in dieser Ansicht nicht verfügbar.'));return}
+    const src={hinweis:DB.meta.hinweis};TRKEYS.forEach(k=>src[k]=DB[k]);
+    const v=await s.json(`Translate every German text value in this JSON into ${LANG_AI[LG]}. Keep the exact same JSON structure, keys and array lengths. Keep Path of Exile 2 item and currency names (e.g. Exalted Orb, Omen of Whittling, Essence of Haste, Jawbone, Well of Souls) in English as in the English game client. Translate game terms the way the game's official ${LANG_AI[LG]} client would where you are sure, otherwise keep English. Return only JSON.\n\n`+JSON.stringify(src),{modelTier:'default',cache:false});
+    if(!v||!Array.isArray(v.patch)||!Array.isArray(v.paths))throw {message:'?'};
+    store.set(trKey(),v);st.textContent='';renderWissen();
+  }catch(err){st.textContent=T('Übersetzung fehlgeschlagen. Bitte später nochmal.')}
+}
+renderWissen();
+
+/* item builder (Daten: mods.json) */
+var MD=null;
+const fetchMD=fetch('mods.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MD=d;d.groups.forEach(g=>{g.re=null});initBK();initExtras();if(state.cur&&!/^\{/m.test(state.cur.raw))load($('#itxt').value)}).catch(()=>{$('#bkState').textContent='Die Mod-Daten konnten nicht geladen werden.'});
+function grpRe(g){if(g.re)return g.re;const parts=g.l.split(' / ').map(l=>l.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/#/g,'-?[\\d.]+'));return g.re=parts.map(x=>new RegExp('^'+x+'$','i'))}
+function affixFromData(t){
+  if(!MD)return null;const line=t.split(' / ')[0].trim();const types=new Set();
+  for(const g of MD.groups){if(grpRe(g).some(r=>r.test(line)))types.add(g.t);if(types.size>1)return null}
+  return types.size===1?[...types][0]:null;
+}
+const CLS_EN={bow:'Bows',quiver:'Quivers',crossbow:'Crossbows',amulet:'Amulets',ring:'Rings',belt:'Belts',body:'Body Armours',helmet:'Helmets',gloves:'Gloves',boots:'Boots',shield:'Shields',focus:'Foci',jewel:'Jewels',wand:'Wands',staff:'Staves',sceptre:'Sceptres',spear:'Spears',sword:'Swords',axe:'Axes',mace:'Maces',dagger:'Daggers',claw:'Claws',flail:'Flails',talisman:'Talismans'};
+const bk={cls:null,base:null,rows:{p:[{},{},{}],s:[{},{},{}]}};
+const tierNo=(g,i)=>g.tiers.length-i;
+function initBK(){
+  $('#bkState').hidden=true;$('#bkSrc').textContent=T('Quelle der Basen und Mods: {0}. Mod-Texte sind englisch wie im englischen Client.',MD.src);
+  $('#bkCls').innerHTML=MD.classes.map((c,i)=>`<option value="${i}">${esc(T(c.de))}</option>`).join('');
+  $('#bkCls').value=String(MD.classes.findIndex(c=>c.id==='bow'));fillBases();
+}
+function fillBases(){
+  const c=MD.classes[+$('#bkCls').value];bk.cls=c;
+  const subs=[...new Set(c.b.map(b=>b[1]))];
+  $('#bkBase').innerHTML=subs.map(s=>{const opts=c.b.map((b,i)=>[b,i]).filter(([b])=>b[1]===s).map(([b,i])=>`<option value="${i}">${esc(b[0])}${b[2]?' ('+T('Stufe {0}',b[2])+')':''}</option>`).join('');return s?`<optgroup label="${esc(s)}">${opts}</optgroup>`:opts}).join('');
+  const last=c.b.length-1;$('#bkBase').value=String(c.id==='bow'?Math.max(0,c.b.findIndex(b=>b[0]==='Gemini Bow')):last);
+  bk.rows={p:[{},{},{}],s:[{},{},{}]};fillRows();
+}
+function pool(){return MD.pools[bk.base[4]].map(i=>[i,MD.groups[i]])}
+function fillRows(){
+  bk.base=bk.cls.b[+$('#bkBase').value];
+  const il=+$('#bkIlvl').value||1, n=$('#bkRar').value==='rare'?3:1;
+  $('#bkInfo').textContent=[bk.base[5].replace('Phys',T('Phys')).replace('Krit',T('Krit')).replace('Angriffe/s',T('Angriffe/s')).replace('Rüstung',T('Rüstung')).replace('Ausweichen',T('Ausweichen')),bk.base[3]?'Implicit: '+bk.base[3]:''].filter(Boolean).join(' · ');
+  for(const t of ['p','s']){
+    const avail=pool().filter(([i,g])=>g.t===t&&g.tiers[0][1]<=il);
+    const box=$(t==='p'?'#bkP':'#bkS');
+    box.innerHTML=Array.from({length:n},(_,r)=>{const st=bk.rows[t][r];
+      const used=bk.rows[t].filter((x,j)=>j!==r&&j<n).map(x=>x.g);
+      const g=st.g!=null&&avail.some(([i])=>i===st.g)?MD.groups[st.g]:null;if(!g)st.g=null;
+      let tiers='',vals='';
+      if(g){const ok=g.tiers.map((x,i)=>[x,i]).filter(([x])=>x[1]<=il);if(st.ti==null||!ok.some(([,i])=>i===st.ti))st.ti=ok[ok.length-1][1];
+        tiers=`<select data-t="${t}" data-r="${r}" data-k="ti" aria-label="Tier">${ok.slice().reverse().map(([x,i])=>`<option value="${i}" ${i===st.ti?'selected':''}>T${tierNo(g,i)} (${T('ab ilvl {0}',x[1])}) ${esc(x[0])}</option>`).join('')}</select>`;
+        const tx=g.tiers[st.ti][2];const rg=[...tx.matchAll(/\((-?[\d.]+)-(-?[\d.]+)\)/g)];
+        if(!st.v||st.v.length!==rg.length||st.vt!==st.ti){st.v=rg.map(m=>{const a=+m[1],b=+m[2],int=!/\./.test(m[1]+m[2]);return int?Math.round((a+b)/2):Math.round((a+b)/2*10)/10});st.vt=st.ti}
+        vals=`<div class="vals">${esc(tx)}${rg.map((m,j)=>`<input type="number" step="any" data-t="${t}" data-r="${r}" data-k="v${j}" value="${st.v[j]}" aria-label="${T('Wert {0}',j+1)}" title="${m[1]} – ${m[2]}">`).join('')}</div>`}
+      return `<div class="mrow"><select data-t="${t}" data-r="${r}" data-k="g" aria-label="${T(t==='p'?'Präfix':'Suffix')} ${r+1}"><option value="">${T(t==='p'?'Präfix':'Suffix')} ${r+1}: ${T('leer')}</option>${avail.map(([i,gg])=>`<option value="${i}" ${i===st.g?'selected':''} ${used.includes(i)?'disabled':''}>${esc(gg.l)}</option>`).join('')}</select>${tiers}${vals}</div>`}).join('');
+  }
+  bkText();
+}
+function bkText(){
+  const n=$('#bkRar').value==='rare'?3:1, rar=$('#bkRar').value, il=+$('#bkIlvl').value||1;
+  const L=[`Item Class: ${CLS_EN[bk.cls.id]||bk.cls.id}`,`Rarity: ${rar==='rare'?'Rare':'Magic'}`];
+  if(rar==='rare')L.push(T('Selbst erstellt'));L.push(bk.base[0],'--------',`Item Level: ${il}`,'--------');
+  if(bk.base[3])L.push('{ Implicit Modifier }',bk.base[3].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,(m,a,b)=>String(Math.round((+a+ +b)/2)))+' (implicit)','--------');
+  for(const t of ['p','s'])bk.rows[t].slice(0,n).forEach(st=>{if(st.g==null)return;const g=MD.groups[st.g],x=g.tiers[st.ti];let j=0;
+    L.push(`{ ${t==='p'?'Prefix':'Suffix'} Modifier "${x[0]}" (Tier: ${tierNo(g,st.ti)}) }`,x[2].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,()=>String(st.v[j++])))});
+  const bm=(bk.base[5]||'').match(/Phys\s+(\d+)\s*[–-]\s*(\d+).*?([\d.]+)\s*Angriffe\/s/);
+  if(bm){let ip=0,ap=[0,0],as=0;const el={};const ml=L.filter((x,i)=>i>0&&/^\{ (Prefix|Suffix)/.test(L[i-1]));
+    for(const x of ml){let m;if(m=x.match(/^(\d+)% increased Physical Damage$/i))ip+=+m[1];else if(m=x.match(/^Adds (\d+) to (\d+) Physical Damage$/i)){ap[0]+=+m[1];ap[1]+=+m[2]}
+      else if(m=x.match(/^Adds (\d+) to (\d+) (Cold|Fire|Lightning) Damage$/i)){el[m[3]]=[+m[1],+m[2]]}else if(m=x.match(/^(\d+)% increased Attack Speed$/i))as+=+m[1]}
+    const f=1+ip/100,P=[`Physical Damage: ${Math.round((+bm[1]+ap[0])*f)}-${Math.round((+bm[2]+ap[1])*f)}`,...Object.entries(el).map(([k,v])=>`${k} Damage: ${v[0]}-${v[1]}`),`Attacks per Second: ${(+bm[3]*(1+as/100)).toFixed(2)}`];
+    const iL=L.indexOf('--------');if(iL>=0)L.splice(iL+1,0,...P,'--------')}
+  const txt=L.join('\n');if(state.mode!=='build')return;
+  const it=parse(txt);if(it){it.slot=bk.cls.slot;$('#slotSel').value=it.slot}state.cur=it;renderResult();
+}
+$('#bkCls').addEventListener('change',fillBases);
+$('#bkBase').addEventListener('change',fillRows);$('#bkIlvl').addEventListener('change',fillRows);$('#bkRar').addEventListener('change',fillRows);
+for(const id of ['#bkP','#bkS'])$(id).addEventListener('change',e=>{const d=e.target.dataset;if(!d.t)return;const st=bk.rows[d.t][+d.r];
+  if(d.k==='g'){st.g=e.target.value===''?null:+e.target.value;st.ti=null;st.v=null;fillRows()}
+  else if(d.k==='ti'){st.ti=+e.target.value;fillRows()}
+  else{st.v[+d.k.slice(1)]=+e.target.value;bkText()}});
+$$('.mode button').forEach(b=>b.addEventListener('click',()=>{
+  $$('.mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=b.dataset.m;state.mode=m;
+  $('#mPaste').hidden=m!=='paste';$('#mBuild').hidden=m!=='build';$('#sampleNote').hidden=true;
+  if(m==='build'&&MD)bkText();else if(m==='paste')load($('#itxt').value);
+}));
+
+/* build */
+const KEYS=MODS.map(m=>m.k);
+function saveBuild(){store.set('poe2craft.build',state.build);if(state.builds){const i=state.builds.findIndex(x=>x.name===state.build.name);const c=JSON.parse(JSON.stringify(state.build));if(i>=0)state.builds[i]=c;else state.builds.push(c);store.set('poe2craft.builds',state.builds);if(typeof renderLib==='function')renderLib()}renderBuild();renderResult();renderCmp()}
+function renderBuild(){
+  const b=state.build;$('#bname').textContent=b.name;$('#bname-in').value=b.name;
+  $('#bnotes').innerHTML=`<p>${esc(T(b.notes||'Keine Notizen.'))}</p>${(b.uniques||[]).length?`<h3>Uniques</h3><ul class="plain">${b.uniques.map(u=>`<li>${esc(T(u))}</li>`).join('')}</ul>`:''}${b.src&&b.src.startsWith('https://')?`<p class="small">${T('Quelle:')} <a href="${esc(b.src)}">${esc(b.src)}</a></p>`:''}`;
+  $('#bslots').innerHTML=Object.entries(DB.slots).map(([k,s])=>{const p=b.slots[k]||(b.slots[k]={fit:[],ok:[]});
+    const free=KEYS.filter(x=>!p.fit.includes(x)&&!p.ok.includes(x));
+    return `<div class="slotrow"><strong>${esc(T(s.name))}</strong><div>${p.fit.map(x=>`<button class="chip fit" data-s="${k}" data-k="${esc(x)}">${esc(T(x))}</button>`).join('')}${p.ok.map(x=>`<button class="chip ok" data-s="${k}" data-k="${esc(x)}">${esc(T(x))}</button>`).join('')}</div>
+    <select data-add="${k}" aria-label="${T('Mod hinzufügen für {0}',esc(T(s.name)))}"><option value="">${T('+ Mod hinzufügen')}</option>${free.map(x=>`<option value="${esc(x)}">${esc(T(x))}</option>`).join('')}</select></div>`}).join('');
+}
+$('#bslots').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const p=state.build.slots[c.dataset.s],k=c.dataset.k;
+  if(p.fit.includes(k)){p.fit=p.fit.filter(x=>x!==k);p.ok.push(k)}else{p.ok=p.ok.filter(x=>x!==k)}saveBuild()});
+$('#bslots').addEventListener('change',e=>{const s=e.target.dataset.add;if(!s||!e.target.value)return;state.build.slots[s].fit.push(e.target.value);saveBuild()});
+$('#bname-in').addEventListener('change',e=>{state.build.name=e.target.value.trim()||'Mein Build';saveBuild()});
+$('#breset').addEventListener('click',()=>{state.build=JSON.parse(JSON.stringify(DEF_BUILD));saveBuild();$('#bstate').textContent=T('Auf Fubgun Lightning Arrow zurückgesetzt.')});
+$('#bimport').addEventListener('click',async()=>{
+  const txt=$('#btxt').value.trim();const st=$('#bstate');
+  if(txt.length<80){st.textContent=T('Bitte zuerst den Text der Build-Seite einfügen.');return}
+  st.textContent=T('KI liest den Build aus … das dauert etwa eine halbe Minute.');$('#bimport').disabled=true;
+  try{
+    const s=await sampler();if(!s){st.textContent=aiMsg(T('Der KI-Zugriff ist in dieser Ansicht nicht verfügbar.'));return}
+    const prompt=`Lies aus diesem Path-of-Exile-2-Build-Guide heraus, welche Item-Mods pro Slot zum Build passen. Antworte NUR mit JSON in genau dieser Form:
+{"name":"Buildname","notes":"2-4 Sätze auf ${LANG_AI[LG]}: Kernidee, Attributziele, Besonderheiten beim Gear","uniques":["Unique (wofür)"],"slots":{"bow":{"fit":[],"ok":[]},"quiver":{"fit":[],"ok":[]},"helmet":{"fit":[],"ok":[]},"body":{"fit":[],"ok":[]},"gloves":{"fit":[],"ok":[]},"boots":{"fit":[],"ok":[]},"amulet":{"fit":[],"ok":[]},"ring":{"fit":[],"ok":[]},"belt":{"fit":[],"ok":[]},"jewel":{"fit":[],"ok":[]},"other":{"fit":[],"ok":[]}}}
+"fit" = Mods, die der Guide für den Slot ausdrücklich will oder die klar zum Schaden/Überleben des Builds passen. "ok" = brauchbar zum Mitnehmen, aber nicht Ziel. Verwende in fit/ok AUSSCHLIESSLICH diese Bezeichnungen: ${JSON.stringify(KEYS)}. Sagt der Guide zu einem Slot nichts, nimm Leben und Resistenzen als fit. Nutzt der Build keinen Bogen, lass bow und quiver leer oder fülle sie sinngemäß für seine Waffe.
+
+GUIDE-TEXT:
+${txt.slice(0,60000)}`;
+    const v=await s.json(prompt,{modelTier:'complex',cache:false});
+    if(!v||!v.slots)throw {message:'Antwort ohne Slot-Daten'};
+    const typed=$('#bname-in').value.trim();
+    const nb={name:typed&&typed!==state.build.name?typed:String(v.name||'Importierter Build'),notes:String(v.notes||''),uniques:(Array.isArray(v.uniques)?v.uniques:[]).map(String).slice(0,12),src:'',slots:{}};
+    for(const k of Object.keys(DB.slots)){const p=v.slots[k]||{};const f=(Array.isArray(p.fit)?p.fit:[]).filter(x=>KEYS.includes(x));nb.slots[k]={fit:f,ok:(Array.isArray(p.ok)?p.ok:[]).filter(x=>KEYS.includes(x)&&!f.includes(x))}}
+    state.build=nb;saveBuild();st.textContent=T('Build übernommen: {0}. Prüf unten die Prioritäten und pass sie bei Bedarf an.',nb.name);if(!Object.keys(state.gear).length){st.textContent+=' '+T('Als Nächstes trägst du deine angelegte Ausrüstung ein.');setTimeout(onbStart,1500)}
+  }catch(err){st.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Konnte den Build nicht auslesen:')+' '+(err?.message||'?')}
+  finally{$('#bimport').disabled=false}
+});
+renderBuild();
+
+/* ===== Ausrüstung ===== */
+const GSLOTS=[['bow','Bogen','bow'],['quiver','Köcher','quiver'],['helmet','Helm','helmet'],['body','Brustteil','body'],['gloves','Handschuhe','gloves'],['boots','Stiefel','boots'],['amulet','Amulett','amulet'],['ring1','Ring 1','ring'],['ring2','Ring 2','ring'],['belt','Gürtel','belt']];
+state.gear=store.get('poe2craft.gear',{});
+state.gx=store.get('poe2craft.gearx',{fire:0,cold:0,light:0,chaos:0,life:0,str:0,dex:0,int:0});
+state.tg=store.get('poe2craft.targets',{res:75,chaos:75,str:40,dex:200,int:95,ms:25});
+const STATK=[['fire','Feuerresistenz','res'],['cold','Kälteresistenz','res'],['light','Blitzresistenz','res'],['chaos','Chaosresistenz','chaos'],['str','Stärke','str'],['dex','Geschick','dex'],['int','Intelligenz','int'],['life','Leben',null],['ms','Bewegungsgeschwindigkeit','ms'],['spirit','Geist',null]];
+function statsOf(txt){
+  const s={fire:0,cold:0,light:0,chaos:0,life:0,str:0,dex:0,int:0,ms:0,spirit:0,charm:0};
+  const EL={fire:'fire',feuer:'fire',cold:'cold',kälte:'cold',lightning:'light',blitz:'light',chaos:'chaos'};
+  const AT={strength:'str',stärke:'str',dexterity:'dex',geschick:'dex',intelligence:'int',intelligenz:'int'};
+  for(const raw of txt.split('\n')){const l=raw.replace(/\s*\((implicit|implizit|rune|enchant|crafted|fractured|desecrated)\)\s*$/i,'').trim();let m;
+    if(m=l.match(/^([+-]?\d+)%\s+to\s+all\s+elemental\s+resistances/i)||l.match(/^([+-]?\d+)\s?%\s+(?:zu\s+)?allen?\s+elementarwiderständen?/i)){s.fire+=+m[1];s.cold+=+m[1];s.light+=+m[1];continue}
+    if(m=l.match(/^([+-]?\d+)%\s+to\s+(fire|cold|lightning|chaos)\s+and\s+(fire|cold|lightning|chaos)\s+resistances/i)){s[EL[m[2].toLowerCase()]]+=+m[1];s[EL[m[3].toLowerCase()]]+=+m[1];continue}
+    if(m=l.match(/^([+-]?\d+)%\s+to\s+(fire|cold|lightning|chaos)\s+resistance/i)||l.match(/^([+-]?\d+)\s?%\s+(?:zu\s+)?(feuer|kälte|blitz|chaos)(?:widerstand|resistenz)/i)){s[EL[m[2].toLowerCase()]]+=+m[1];continue}
+    if(m=l.match(/^\+?(\d+)\s+to\s+maximum\s+life/i)||l.match(/^\+?(\d+)\s+(?:zu\s+|auf\s+)?maximale[ms]?\s+leben/i)){s.life+=+m[1];continue}
+    if(m=l.match(/^\+?(\d+)\s+to\s+all\s+attributes/i)||l.match(/^\+?(\d+)\s+(?:zu\s+)?allen?\s+attributen?/i)){s.str+=+m[1];s.dex+=+m[1];s.int+=+m[1];continue}
+    if(m=l.match(/^\+?(\d+)\s+to\s+(strength|dexterity|intelligence)(?:\s+and\s+(strength|dexterity|intelligence))?$/i)||l.match(/^\+?(\d+)\s+(?:zu\s+)?(stärke|geschick|intelligenz)(?:\s+und\s+(stärke|geschick|intelligenz))?$/i)){s[AT[m[2].toLowerCase()]]+=+m[1];if(m[3])s[AT[m[3].toLowerCase()]]+=+m[1];continue}
+    if(m=l.match(/^(\d+)%\s+increased\s+movement\s+speed/i)||l.match(/^(\d+)\s?%\s+erhöhte\s+bewegungsgeschwindigkeit/i)){s.ms+=+m[1];continue}
+    if(m=l.match(/^\+?(\d+)\s+to\s+spirit/i)||l.match(/^\+?(\d+)\s+(?:zu\s+)?geist$/i)){s.spirit+=+m[1];continue}
+    if(m=l.match(/has\s+\+?(\d+)\s+charm\s+slots?/i)||l.match(/(\d+)\s+(?:zusätzliche[rn]?\s+)?charm-?(?:platz|plätze|slots?)/i)){s.charm+=+m[1];continue}
+  }
+  return s;
+}
+function gearTotals(){const t={fire:0,cold:0,light:0,chaos:0,life:0,str:0,dex:0,int:0,ms:0,spirit:0,charm:0};
+  for(const [k] of GSLOTS){const g=state.gear[k];if(!g)continue;const s=statsOf(g.txt);for(const x in t)t[x]+=s[x]}
+  for(const x in state.gx)t[x]=(t[x]||0)+(+state.gx[x]||0);return t}
+function renderGear(){
+  $('#gearSlots').innerHTML=GSLOTS.map(([k,n])=>{const g=state.gear[k];const it=g?parse(g.txt):null;const e=it?(it.slot=GSLOTS.find(x=>x[0]===k)[2],evaluate(it)):null;
+    return `<div class="slotrow"><strong>${esc(T(n))}</strong> <span class="small">${it?esc(it.name)+(e&&e.max?' · '+T('{0} P / {1} S frei',e.openP,e.openS):''):T('leer')}</span>
+    <div class="row" style="margin-top:4px"><button class="g" data-gcur="${k}">${T('Aktuelles Item')}</button><select data-gsav="${k}" style="width:auto;font-size:14px;padding:7px"><option value="">${T('Gespeichertes Item …')}</option>${state.saved.map(s=>{const p=parse(s.txt);return `<option value="${s.id}">${esc(p?.name||'Item')} (${esc(T(DB.slots[s.slot]?.name||''))})</option>`}).join('')}</select>${g?`<button class="g" data-gdel="${k}">${T('Entfernen')}</button>`:''}</div></div>`}).join('');
+  const t=gearTotals(),tg=state.tg;
+  const rows=STATK.map(([k,n,tk])=>{const v=t[k]||0,goal=tk?tg[tk]:null;const pct=goal?Math.max(0,Math.min(100,v/goal*100)):0;
+    const gap=goal!=null?(v>=goal?`<span class="good">${T('erreicht')}${v>goal?' (+'+(v-goal)+')':''}</span>`:`<span class="bad">${T('fehlen {0}',goal-v)}</span>`):'';
+    return `<div class="small" style="display:flex;justify-content:space-between;gap:8px"><span>${esc(T(n))}</span><span><b style="color:var(--ink)">${v}${/fire|cold|light|chaos|ms/.test(k)?' %':''}</b>${goal!=null?' / '+goal:''} ${gap}</span></div>${goal!=null?`<div class="bar"><i style="width:${pct}%;${v<goal?'background:var(--bad)':''}"></i></div>`:''}`}).join('');
+  const open=GSLOTS.filter(([k])=>state.gear[k]).map(([k,n,sl])=>{const it=parse(state.gear[k].txt);it.slot=sl;const e=evaluate(it);return [n,e]}).filter(([,e])=>e.openS>0).map(([n])=>T(n));
+  const miss=STATK.filter(([k,,tk])=>tk&&(t[k]||0)<tg[tk]).map(([k,n,tk])=>T('{0}: es fehlen {1}.',T(n),tg[tk]-(t[k]||0)));
+  $('#gearSum').innerHTML=rows+`<h3>${T('Lücken schließen')}</h3>`+(miss.length?`<ul class="plain">${miss.map(m=>`<li>${esc(m)}</li>`).join('')}</ul><p class="small">${open.length?esc(T('Freie Suffix-Plätze für Resistenzen und Attribute: {0}.',open.join(', '))):esc(T('Kein Item mit freiem Suffix. Tausche den schwächsten Mod (Chaos Orb mit Omen of Dextral Erasure) oder nutze Runen und Charms.'))}</p>`:`<p class="good">${T('Alle Ziele erreicht.')}</p>`);
+  $('#gearTargets').innerHTML=[['res','Elementar-Resistenzen'],['chaos','Chaosresistenz'],['str','Stärke'],['dex','Geschick'],['int','Intelligenz'],['ms','Bewegungsgeschwindigkeit']].map(([k,n])=>`<label>${esc(T(n))}<input type="number" data-tg="${k}" value="${tg[k]}"></label>`).join('');
+  $('#gearExtra').innerHTML=[['fire','Feuerresistenz'],['cold','Kälteresistenz'],['light','Blitzresistenz'],['chaos','Chaosresistenz'],['str','Stärke'],['dex','Geschick'],['int','Intelligenz'],['life','Leben']].map(([k,n])=>`<label>${esc(T(n))}<input type="number" data-gx="${k}" value="${state.gx[k]||0}"></label>`).join('');
+  renderCharms(t);
+}
+function saveGear(){store.set('poe2craft.gear',state.gear);renderGear()}
+$('#gearSlots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gcur){if(!state.cur)return;state.gear[b.dataset.gcur]={txt:state.cur.raw};saveGear()}
+  if(b.dataset.gdel){delete state.gear[b.dataset.gdel];saveGear()}});
+$('#gearSlots').addEventListener('change',e=>{const k=e.target.dataset.gsav;if(!k||!e.target.value)return;const s=state.saved.find(x=>x.id===+e.target.value);if(s){state.gear[k]={txt:s.txt};saveGear()}});
+$('#gearTargets').addEventListener('change',e=>{const k=e.target.dataset.tg;if(!k)return;state.tg[k]=+e.target.value||0;store.set('poe2craft.targets',state.tg);renderGear()});
+$('#gearExtra').addEventListener('change',e=>{const k=e.target.dataset.gx;if(!k)return;state.gx[k]=+e.target.value||0;store.set('poe2craft.gearx',state.gx);renderGear()});
+
+/* ===== Charms & Flasks ===== */
+state.charms=store.get('poe2craft.charms',[]);
+const CH_REC=[['Thawing Charm','Pflicht für Lightning Arrow: Einfrieren stoppt dich komplett.'],['Stone Charm','Gegen Betäubung, wichtig bei Bossen.'],['Silver Charm','Verlangsamungen bremsen Bogen-Builds stark aus.'],['Topaz Charm','Nur wenn Blitzresistenz knapp ist.'],['Golden Charm','Mehr Seltenheit beim Mapping, wenn die Defensive steht.']];
+function renderCharms(t){
+  if(!MD)return;$('#chBelt').value=t.charm||0;
+  const n=Math.min(6,(t.charm||0)+(+$('#chExtra').value||0));
+  $('#chSlots').innerHTML=Array.from({length:n},(_,i)=>{const c=MD.charms.find(x=>x[0]===state.charms[i]);
+    return `<div class="mrow"><select data-ch="${i}" aria-label="Charm ${i+1}"><option value="">Charm ${i+1}: ${T('leer')}</option>${MD.charms.map(x=>`<option ${x[0]===state.charms[i]?'selected':''}>${esc(x[0])}</option>`).join('')}</select><span class="small">${c?esc(c[1]+' → '+c[2]+' ('+c[3]+' s, '+c[4]+'/'+c[5]+')'):''}</span></div>`}).join('')||`<p class="small">${T('Lege einen Gürtel in der Ausrüstung an, damit die Slots erkannt werden.')}</p>`;
+  $('#chRec').innerHTML=CH_REC.map(([c,w],i)=>`<li><strong>${i+1}. ${esc(c)}</strong> <span class="small">${esc(T(w))}</span></li>`).join('');
+  const lv=+$('#flLvl').value||1;const best=st=>MD.flasks.filter(f=>f[1]===st&&f[6]<=lv).sort((a,b)=>b[6]-a[6])[0];
+  $('#flOut').innerHTML=['Life','Mana'].map(st=>{const f=best(st);return f?`<p><strong>${esc(f[0])}</strong> <span class="small">${T(st==='Life'?'Leben':'Mana')} ${f[2]} · ${f[3]} s · ${f[4]}/${f[5]} ${T('Ladungen')} · ${T('ab Stufe {0}',f[6])}</span></p>`:''}).join('');
+}
+$('#chSlots').addEventListener('change',e=>{const i=e.target.dataset.ch;if(i==null)return;state.charms[+i]=e.target.value;store.set('poe2craft.charms',state.charms);renderGear()});
+$('#chExtra').addEventListener('input',()=>renderGear());$('#flLvl').addEventListener('input',()=>renderGear());
+
+/* ===== Trade ===== */
+const TR_CAT={bow:'weapon.bow',quiver:'armour.quiver',helmet:'armour.helmet',body:'armour.chest',gloves:'armour.gloves',boots:'armour.boots',amulet:'accessory.amulet',ring:'accessory.ring',belt:'accessory.belt',jewel:'jewel'};
+state.trLeague=store.get('poe2craft.league','');
+function classOf(slot){return MD&&MD.classes.find(c=>c.id===slot)}
+function slotGroups(slot){const c=classOf(slot);if(!c)return[];const ids=new Set();c.b.forEach(b=>MD.pools[b[4]].forEach(i=>ids.add(i)));return [...ids].map(i=>MD.groups[i]).filter(g=>!g.l.includes(' / '))}
+function labelGroups(slot,label){const d=MODS.find(m=>m.k===label);if(!d)return[];return slotGroups(slot).filter(g=>d.re.test(g.l.replace(/#/g,'1')))}
+const minOf=g=>{const ts=g.tiers;const t=ts[Math.max(0,ts.length-3)];const m=t[2].match(/\(?(-?[\d.]+)/);return m?+m[1]:''};
+function renderTrade(){
+  if(!MD)return;const slot=$('#trSlot').value||'bow';const p=state.build.slots[slot]||{fit:[],ok:[]};
+  const rows=[];for(const [lab,fit] of [...p.fit.map(x=>[x,1]),...p.ok.map(x=>[x,0])])for(const g of labelGroups(slot,lab))if(!rows.some(r=>r.g===g))rows.push({lab,fit,g});
+  state.trRows=rows;
+  $('#trMods').innerHTML=rows.length?rows.map((r,i)=>`<div class="mrow" style="grid-template-columns:auto minmax(0,1fr) 90px;align-items:center"><input type="checkbox" data-tri="${i}" ${r.fit?'checked':''} style="width:20px;height:20px"><span class="small"><b style="color:${r.fit?'var(--good)':'#c9a640'}">${esc(T(r.lab))}</b><br>${esc(r.g.l)} <span class="mute">(${r.g.t==='p'?T('Präfix'):T('Suffix')})</span></span><input type="number" step="any" data-trv="${i}" value="${minOf(r.g)}" aria-label="Min"></div>`).join(''):`<p class="small">${T('Für diesen Slot stehen keine Mods im Build-Profil.')}</p>`;
+  updTrade();
+}
+function tradeQuery(){
+  const slot=$('#trSlot').value;const rows=state.trRows||[];const sel=[];
+  $$('#trMods [data-tri]').forEach(cb=>{if(cb.checked){const i=+cb.dataset.tri,v=$(`#trMods [data-trv="${i}"]`).value;sel.push({id:'explicit.stat_'+rows[i].g.th[0],value:v===''?{}:{min:+v}})}});
+  const n=Math.max(1,Math.min(sel.length,+$('#trCount').value||1));
+  const q={query:{status:{option:'online'},stats:[{type:'count',value:{min:n},filters:sel}],filters:{type_filters:{filters:{category:{option:TR_CAT[slot]}}}}},sort:{price:'asc'}};
+  const il=+$('#trIlvl').value;if(il)q.query.filters.type_filters.filters.ilvl={min:il};
+  return {q,sel,n};
+}
+function updTrade(){
+  const {q,sel,n}=tradeQuery();const lg=$('#trLeague').value.trim();
+  const url='https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(lg||'Standard')+'?q='+encodeURIComponent(JSON.stringify(q));
+  $('#trLink').href=url;
+  $('#trNote').textContent=T('{0} Mods ausgewählt, davon müssen mindestens {1} passen.',sel.length,n)+' '+(lg?'':T('Trag oben deine Liga ein, sonst sucht der Link in Standard.'))+' '+T('Die Handelsseite braucht einen Login. Falls der Link die Filter nicht übernimmt, kopiere das JSON und füge es dort ins Suchfeld ein.');
+}
+$('#trSlot').addEventListener('change',renderTrade);
+$('#trLeague').value=state.trLeague;$('#trLeague').addEventListener('input',e=>{store.set('poe2craft.league',e.target.value.trim());updTrade()});
+['#trIlvl','#trCount'].forEach(id=>$(id).addEventListener('input',updTrade));
+$('#trMods').addEventListener('input',updTrade);
+$('#trCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(tradeQuery().q));$('#trCopy').textContent=T('Kopiert')}catch{$('#trCopy').textContent=T('Kopieren nicht erlaubt')}setTimeout(()=>$('#trCopy').textContent=T('Suche als JSON kopieren'),1500)});
+
+/* ===== Loot-Filter ===== */
+const LF_CLS={bow:'Bows',quiver:'Quivers',helmet:'Helmets',body:'Body Armours',gloves:'Gloves',boots:'Boots',amulet:'Amulets',ring:'Rings',belt:'Belts',jewel:'Jewels'};
+state.lf=store.get('poe2craft.lf',null);
+function lfDefaults(){const def=$('#lfDef').value,top=+$('#lfTop').value||0;const o={};
+  for(const k of Object.keys(LF_CLS)){const c=classOf(k);if(!c)continue;let bs=c.b.filter(b=>!['helmet','body','gloves','boots'].includes(k)||b[1]===def);const mx=Math.max(0,...bs.map(b=>b[2]));o[k]={on:!!(state.build.slots[k]&&state.build.slots[k].fit.length),bases:bs.filter(b=>b[2]>=mx-top).map(b=>b[0])}}
+  return o}
+function renderLF(reset){
+  if(!MD)return;if(reset||!state.lf)state.lf=lfDefaults();
+  $('#lfClasses').innerHTML=Object.entries(LF_CLS).map(([k])=>{const c=classOf(k),s=state.lf[k];if(!c||!s)return'';
+    return `<div class="slotrow"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-lfc="${k}" ${s.on?'checked':''} style="width:20px;height:20px"><strong>${esc(T(DB.slots[k].name))}</strong> <span class="small">${s.bases.length} ${T('Basen')}</span></label>${s.on?`<div>${s.bases.map(b=>`<button class="chip fit" data-lfx="${k}" data-b="${esc(b)}" title="${esc(T('Entfernen'))}">${esc(b)} ×</button>`).join('')}<select data-lfa="${k}" style="width:auto;font-size:14px;padding:6px;margin-top:4px"><option value="">${T('+ Basis hinzufügen')}</option>${c.b.filter(b=>!s.bases.includes(b[0])).map(b=>`<option value="${esc(b[0])}">${esc(b[0])}${b[1]?' – '+esc(b[1]):''} (${T('Stufe {0}',b[2])})</option>`).join('')}</select></div>`:''}</div>`}).join('');
+  buildLF();
+}
+function buildLF(){
+  const il=+$('#lfIlvl').value||1,area=+$('#lfArea').value||1;const L=[];const q=s=>'"'+s.replace(/"/g,'')+'"';
+  L.push('# ==== PoE2 Crafting-Assistent: '+state.build.name.replace(/[\r\n]/g,' ')+' ====','# Put these rules at the very top of your filter.','');
+  for(const [k,cl] of Object.entries(LF_CLS)){const s=state.lf[k];if(!s||!s.on||!s.bases.length)continue;const bt=s.bases.map(q).join(' ');
+    if($('#lfRare').checked)L.push('Show # Rare '+cl,'\tRarity Rare','\tClass '+q(cl),'\tBaseType == '+bt,'\tItemLevel >= '+Math.max(1,il-5),'\tSetFontSize 42','\tSetTextColor 255 239 122 255','\tSetBorderColor 200 161 101 255','\tSetBackgroundColor 40 24 8 240','\tPlayAlertSound 2 200','\tPlayEffect Yellow','\tMinimapIcon 1 Yellow Star','');
+    if($('#lfBase').checked)L.push('Show # Crafting base '+cl,'\tRarity Normal Magic','\tClass '+q(cl),'\tBaseType == '+bt,'\tItemLevel >= '+il,'\tAreaLevel >= '+area,'\tSetFontSize 38','\tSetTextColor 255 255 255 255','\tSetBorderColor 200 161 101 200','\tSetBackgroundColor 20 14 8 220','\tPlayAlertSound 3 150','\tMinimapIcon 2 White Circle','');
+  }
+  if($('#lfCur').checked)L.push('Show # Crafting currency','\tBaseType "Omen of" "Essence of" "Gnawed Jawbone" "Preserved Jawbone" "Ancient Jawbone" "Gnawed Rib" "Preserved Rib" "Ancient Rib" "Gnawed Collarbone" "Preserved Collarbone" "Ancient Collarbone" "Fracturing Orb" "Forgemark"','\tSetFontSize 40','\tSetTextColor 210 170 255 255','\tSetBorderColor 178 123 214 255','\tSetBackgroundColor 30 12 40 230','\tPlayAlertSound 1 200','\tPlayEffect Purple','\tMinimapIcon 1 Purple Diamond','');
+  $('#lfOut').value=L.join('\n');store.set('poe2craft.lf',state.lf);
+  $('#lfNote').textContent=T('Klassen- und Basisnamen sind englisch, so wie der Filter sie im Spiel erwartet. Prüfe nach dem Laden im Spiel unter Optionen → Spiel → Item-Filter, ob eine Fehlermeldung erscheint.');
+}
+$('#lfClasses').addEventListener('change',e=>{const d=e.target.dataset;if(d.lfc){state.lf[d.lfc].on=e.target.checked;renderLF()}else if(d.lfa&&e.target.value){state.lf[d.lfa].bases.push(e.target.value);renderLF()}});
+$('#lfClasses').addEventListener('click',e=>{const b=e.target.closest('[data-lfx]');if(!b)return;const s=state.lf[b.dataset.lfx];s.bases=s.bases.filter(x=>x!==b.dataset.b);renderLF()});
+['#lfDef','#lfTop'].forEach(id=>$(id).addEventListener('change',()=>renderLF(true)));
+['#lfIlvl','#lfArea','#lfRare','#lfBase','#lfCur'].forEach(id=>$(id).addEventListener('input',buildLF));
+$('#lfCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#lfOut').value);$('#lfCopy').textContent=T('Kopiert')}catch{$('#lfOut').select();$('#lfCopy').textContent=T('Markiert, jetzt Strg+C')}setTimeout(()=>$('#lfCopy').textContent=T('Kopieren'),1800)});
+let dlP=null;const dlr=()=>dlP??=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null));
+dlr().then(d=>{if(d)$('#lfDl').hidden=false});
+$('#lfDl').addEventListener('click',async()=>{const d=await dlr();if(!d)return;try{await d.save({filename:'poe2-crafting-assistent.filter',data:$('#lfOut').value})}catch(e){$('#lfNote').textContent=T('Speichern abgebrochen. Nutze stattdessen Kopieren.')}});
+function initExtras(){
+  $('#trSlot').innerHTML=Object.keys(TR_CAT).map(k=>`<option value="${k}">${esc(T(DB.slots[k].name))}</option>`).join('');
+  renderGear();renderTrade();renderLF();if(typeof renderMarket==='function')renderMarket();
+}
+
+/* ===== Spracheingabe für den Baukasten ===== */
+let dictP=null;const dictr=()=>dictP??=(window.claude?.use?window.claude.use('dictation'):Promise.resolve(null));
+let dictD=null,dictBase='',dictAuto=false;
+function micLabel(on){$('#vcMic').textContent=on?T('Stopp'):T('Sprechen');$('#vcMic').setAttribute('aria-pressed',String(on))}
+dictr().then(d=>{dictD=d;if(!d)return;$('#vcMic').hidden=aiOff();micLabel(false);
+  d.onPartial(({text})=>{$('#vcTxt').value=(dictBase+' '+text).trim()});
+  d.onFinal(({text})=>{dictBase=(dictBase+' '+text).trim();$('#vcTxt').value=dictBase});
+  d.onState(({state:st,reason})=>{const on=st==='listening';micLabel(on);if(on)$('#vcState').textContent=T('Ich höre zu … sag Basis, Item-Level und Mods. Danach auf Stopp drücken.');
+    else if(dictAuto&&$('#vcTxt').value.trim()&&/stopped/.test(reason||'')){dictAuto=false;vcFill()}});
+}).catch(()=>{});
+$('#vcMic').addEventListener('click',()=>{if(!dictD)return;
+  if($('#vcMic').getAttribute('aria-pressed')==='true'){dictAuto=true;dictD.stop().catch(()=>{});return}
+  dictBase=$('#vcTxt').value.trim();dictAuto=false;
+  dictD.start().catch(e=>{$('#vcState').textContent=e?.code==='not_granted'?T('Mikrofon nicht erlaubt. Du kannst die Beschreibung auch tippen.'):T('Spracheingabe konnte nicht starten. Tippe die Beschreibung oder versuch es nochmal.')});
+});
+$('#vcGo').addEventListener('click',()=>vcFill());
+function rangesOf(tx){return [...tx.matchAll(/\((-?[\d.]+)-(-?[\d.]+)\)/g)].map(m=>[+m[1],+m[2]])}
+function cmpRanges(tx){const r=rangesOf(tx);return r.length?r:[...tx.matchAll(/-?\d+(?:\.\d+)?/g)].map(m=>[+m[0],+m[0]])}
+function vcApply(ci,bi,il,rar,mods){
+  $('#bkCls').value=String(ci);fillBases();
+  if(bi!=null&&bk.cls.b[bi])$('#bkBase').value=String(bi);
+  if(il)$('#bkIlvl').value=String(Math.max(1,Math.min(86,Math.round(il))));
+  if(rar==='rare'||rar==='magic')$('#bkRar').value=rar;
+  bk.base=bk.cls.b[+$('#bkBase').value];
+  const ilv=+$('#bkIlvl').value||1,n=$('#bkRar').value==='rare'?3:1,avail=new Set(MD.pools[bk.base[4]]),miss=[];
+  bk.rows={p:[{},{},{}],s:[{},{},{}]};
+  for(const m of mods||[]){const gi=+m.g,g=MD.groups[gi];
+    if(!g||!avail.has(gi)){miss.push(m.said||(g&&g.l)||'?');continue}
+    if(bk.rows[g.t].some(r=>r.g===gi))continue;
+    const row=bk.rows[g.t].slice(0,n).find(r=>r.g==null);if(!row){miss.push(g.l);continue}
+    const ok=g.tiers.map((x,i)=>[x,i]).filter(([x])=>x[1]<=ilv);if(!ok.length){miss.push(g.l);continue}
+    const v=(Array.isArray(m.v)?m.v:[]).map(Number);
+    let best=ok[ok.length-1][1],bd=Infinity;
+    if(v.some(x=>isFinite(x)))for(const [x,i] of ok){const rg=cmpRanges(x[2]);let d=0;rg.forEach(([a,b],j)=>{const y=v[j];if(!isFinite(y))return;const lo=Math.min(a,b),hi=Math.max(a,b);d+=y<lo?(lo-y)/Math.max(1,Math.abs(lo)):y>hi?(y-hi)/Math.max(1,Math.abs(hi)):0});if(d<bd){bd=d;best=i}}
+    const rg=rangesOf(g.tiers[best][2]);
+    row.g=gi;row.ti=best;row.vt=best;row.v=rg.map(([a,b],j)=>isFinite(v[j])?v[j]:(Number.isInteger(a)&&Number.isInteger(b)?Math.round((a+b)/2):Math.round((a+b)/2*10)/10));
+  }
+  fillRows();return miss;
+}
+async function vcFill(){
+  const txt=$('#vcTxt').value.trim(),st=$('#vcState');
+  if(!txt){st.textContent=T('Beschreibe zuerst das Item.');return}
+  if(!MD){st.textContent=T('Die Mod-Daten sind noch nicht geladen.');return}
+  const s=await sampler();
+  if(!s){st.textContent=aiMsg(T('Die KI ist in dieser Ansicht nicht verfügbar. Öffne die Seite direkt auf claude.ai.'));return}
+  $('#vcGo').disabled=true;st.textContent=T('KI erkennt Klasse und Basis …');
+  try{
+    const cls=MD.classes.map(c=>c.id+' = '+c.de+' / '+(CLS_EN[c.id]||c.id)).join('\n');
+    const a=await s.json(`A Path of Exile 2 player described one item, typed or spoken (any language, may contain speech-recognition errors and German game terms).\nDescription:\n"""${txt}"""\n\nItem classes (id = German / English):\n${cls}\n\nReturn only JSON: {"cls": the class id from the list, "ilvl": item level as a number or null, "rarity": "rare" or "magic" or null (null if not said)}. If a base type is named (for example Gemini Bow, Ruby Ring), choose the class it belongs to.`,{modelTier:'default',cache:false});
+    const ci=MD.classes.findIndex(c=>c.id===a?.cls);
+    if(ci<0){st.textContent=T('Item-Klasse nicht erkannt. Nenne die Klasse oder den Basistyp deutlicher.');return}
+    const c=MD.classes[ci];st.textContent=T('KI ordnet Basis und Mods zu …');
+    const gids=new Set();c.b.forEach(b=>MD.pools[b[4]].forEach(i=>gids.add(i)));
+    const bases=c.b.map((b,i)=>`${i}: ${b[0]}${b[1]?' ('+b[1]+')':''}`).join('\n');
+    const groups=[...gids].map(i=>`${i}: [${MD.groups[i].t==='p'?'prefix':'suffix'}] ${MD.groups[i].l}`).join('\n');
+    const b=await s.json(`A Path of Exile 2 player described one item of class "${CLS_EN[c.id]||c.id}".\nDescription:\n"""${txt}"""\n\nBase types (index: name):\n${bases}\n\nPossible modifiers (index: [side] English text, # = number):\n${groups}\n\nMatch the description. German or other-language mod names must be mapped to the English modifier with the same meaning (for example "erhöhter physischer Schaden" = "#% increased Physical Damage", "Angriffsgeschwindigkeit" = "#% increased Attack Speed", "Feuerresistenz" = "+#% to Fire Resistance", "zu Leben" = "+# to maximum Life"). Return only JSON: {"base": base index or null if no base was named, "mods": [{"g": modifier index, "v": [the numbers said, in the order of the # in the text], "said": the words the player used}]}. List each modifier once, at most 3 prefixes and 3 suffixes. Leave out what does not match any modifier.`,{modelTier:'default',cache:false});
+    const bi=Number.isInteger(b?.base)?b.base:null;
+    const miss=vcApply(ci,bi,+a.ilvl||null,a.rarity,Array.isArray(b?.mods)?b.mods:[]);
+    const n=(b?.mods||[]).length-miss.length;
+    st.textContent=T('{0} Mods eingetragen. Prüfe Basis, Tiers und Werte unten.',Math.max(0,n))+(miss.length?' '+T('Nicht übernommen: {0}.',miss.join(', ')):'');
+  }catch(err){st.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Das hat nicht geklappt. Formuliere die Beschreibung etwas anders und versuch es nochmal.')}
+  finally{$('#vcGo').disabled=false}
+}
+
+/* ===== Ingame-Markt-Helfer ===== */
+const firstNum=t=>{const m=t.match(/-?\d+(?:\.\d+)?/);return m?+m[0]:null};
+const statName=t=>t.replace(/[+-]?\(?-?[\d.]+(?:-[\d.]+)?\)?%?/g,'#').replace(/\s+/g,' ').trim();
+function copyBtn(txt){return `<button class="g" type="button" data-copy="${esc(txt)}">${T('Kopieren')}</button>`}
+function renderMarket(){
+  const box=$('#mkItem');const it=state.cur;
+  if(!it||!it.mods||!it.mods.length){box.innerHTML=`<p class="mute">${esc(T('Analysiere zuerst ein Item im Reiter „Analyse & Chat“.'))}</p>`}
+  else{evaluate(it);
+    const ex=it.mods.filter(m=>/^(p|s|\?)$/.test(m.a));
+    const keep=ex.filter(m=>m.r!=='no').sort((x,y)=>(y.v||0)-(x.v||0)).slice(0,3);
+    const off=ex.filter(m=>!keep.includes(m));
+    const li=m=>{const v=firstNum(m.t);const mn=v==null?'':Number.isInteger(v)&&Math.abs(v)<10?v:Math.abs(v)>=10?Math.floor(v*.85):Math.floor(v*.85*10)/10;return `<li><span>${esc(m.t)}${mn!==''?` <span class="mute">· ${esc(T('min. {0}',NUM(mn)))}</span>`:''}</span>${copyBtn(statName(m.t))}</li>`};
+    box.innerHTML=`<p class="small"><b class="good">${esc(T('Anlassen'))}</b></p><ul class="mkl">${keep.length?keep.map(li).join(''):`<li class="mute">${esc(T('Keine Mod passt zu deinem Build. Der Preis hängt dann vor allem an der Basis.'))}</li>`}</ul>`+
+      (off.length?`<p class="small"><b style="color:#c66">${esc(T('Ausschalten'))}</b></p><ul class="mkl">${off.map(m=>`<li><span class="mute">${esc(m.t)}</span></li>`).join('')}</ul>`:'')+
+      `<p class="small">${esc(T('Item-Level und Basistyp nur anlassen, wenn die Basis selbst gesucht ist, sonst findest du kaum Vergleiche.'))}</p>`;
+  }
+  renderBuy();calcPrice();
+}
+function renderBuy(){
+  const rows=state.trRows||[];const sel=[];
+  $$('#trMods [data-tri]').forEach(cb=>{if(cb.checked){const i=+cb.dataset.tri,v=$(`#trMods [data-trv="${i}"]`).value;sel.push([rows[i].g.l,v])}});
+  $('#mkBuy').innerHTML=sel.length?`<ul class="mkl">${sel.map(([l,v])=>`<li><span>${esc(l)}${v!==''?` <span class="mute">· ${esc(T('min. {0}',v))}</span>`:''}</span>${copyBtn(l.replace(/[+#%]/g,' ').replace(/\s+/g,' ').trim())}</li>`).join('')}</ul><p class="small">${esc(T('Setze im Markt „mindestens {0} davon“ als Zählgruppe, wenn es die Option gibt, sonst nimm die 2 bis 3 wichtigsten.',Math.max(1,Math.min(sel.length,+$('#trCount').value||1))))}</p>`:`<p class="mute">${esc(T('Hake oben in der Trade-Suche Mods an.'))}</p>`;
+}
+state.mk=store.get('poe2craft.market',{ex:'',ch:''});
+function calcPrice(){
+  const ex=+$('#mkEx').value||0,ch=+$('#mkCh').value||0;store.set('poe2craft.market',{ex:$('#mkEx').value,ch:$('#mkCh').value});
+  const raw=$('#mkPrices').value;const out=$('#mkOut');const P=[];let skip=0;
+  for(const m of raw.matchAll(/(\d+(?:[.,]\d+)?)\s*([a-zäöü]*)/gi)){const n=+m[1].replace(',','.');const u=(m[2]||'div').toLowerCase();
+    if(/^(d|div|divs|divine|divines|göttlich)/.test(u)||u==='')P.push(n);
+    else if(/^(e|ex|exa|exalt|exalted|erhaben)/.test(u)){if(ex)P.push(n/ex);else skip++}
+    else if(/^(c|ch|chaos)/.test(u)){if(ch)P.push(n/ch);else skip++}
+    else skip++}
+  if(!P.length){out.innerHTML=`<p class="mute">${esc(T('Trag mindestens einen Preis ein.'))}</p>`+(skip?`<p class="small">${esc(T('{0} Preise ohne Wechselkurs übersprungen.',skip))}</p>`:'');return}
+  P.sort((a,b)=>a-b);const med=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};
+  const low=P.slice(0,Math.min(5,P.length));
+  const fmt=d=>d<1&&ex?NUM(Math.round(d*ex))+' Exalted':NUM(Math.round(d*100)/100)+' Divine';
+  const quick=P[0]*.95, fair=P.length>=3?med(P.slice(0,3)):P[0], hi=med(low)*1.1;
+  out.innerHTML=`<ul class="mkl"><li><span>${esc(T('Schnell verkaufen'))}</span><b>${esc(fmt(quick))}</b></li><li><span>${esc(T('Fairer Preis'))}</span><b class="good">${esc(fmt(fair))}</b></li><li><span>${esc(T('Wenn du warten kannst'))}</span><b>${esc(fmt(hi))}</b></li></ul><p class="small">${esc(T('Aus {0} Angeboten, günstigstes {1}. Angebote, die tagelang stehen, sind meist zu teuer.',P.length,fmt(P[0])))}${skip?' '+esc(T('{0} Preise ohne Wechselkurs übersprungen.',skip)):''}</p>`;
+}
+$('#mkEx').value=state.mk.ex||'';$('#mkCh').value=state.mk.ch||'';
+['#mkPrices','#mkEx','#mkCh'].forEach(id=>$(id).addEventListener('input',calcPrice));
+$('#trMods').addEventListener('change',renderBuy);$('#trMods').addEventListener('input',renderBuy);
+$('#mkBox').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=T('Kopiert')}catch{b.textContent=T('Kopieren nicht erlaubt')}setTimeout(()=>b.textContent=T('Kopieren'),1500)});
+$$('nav [data-v]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v==='trade')renderMarket()}));
+
+
+/* ===== Build-Bibliothek ===== */
+state.builds=store.get('poe2craft.builds',[]);
+if(!state.builds.length){state.builds.push(JSON.parse(JSON.stringify(state.build)));store.set('poe2craft.builds',state.builds)}
+function renderLib(){
+  const sel=$('#blSel');const cur=state.build.name;
+  sel.innerHTML=state.builds.length?state.builds.map((b,i)=>`<option value="${i}" ${b.name===cur?'selected':''}>${esc(b.name)}</option>`).join(''):`<option value="">${esc(T('Noch keine Builds gespeichert'))}</option>`;
+  $('#blLoad').disabled=$('#blDel').disabled=!state.builds.length;
+}
+$('#blSave').addEventListener('click',()=>{const b=JSON.parse(JSON.stringify(state.build));const i=state.builds.findIndex(x=>x.name===b.name);
+  if(i>=0)state.builds[i]=b;else state.builds.push(b);store.set('poe2craft.builds',state.builds);renderLib();$('#blState').textContent=T('Gespeichert: {0}.',b.name)});
+$('#blLoad').addEventListener('click',()=>{const b=state.builds[+$('#blSel').value];if(!b)return;state.build=JSON.parse(JSON.stringify(b));saveBuild();renderLib();if(MD)initExtras();$('#blState').textContent=T('Aktiver Build: {0}.',b.name)});
+let delArm=null;
+$('#blDel').addEventListener('click',()=>{const i=+$('#blSel').value;const b=state.builds[i];if(!b)return;
+  if(delArm!==i){delArm=i;$('#blDel').textContent=T('Wirklich löschen?');setTimeout(()=>{delArm=null;$('#blDel').textContent=T('Löschen')},3000);return}
+  delArm=null;$('#blDel').textContent=T('Löschen');state.builds.splice(i,1);store.set('poe2craft.builds',state.builds);renderLib();$('#blState').textContent=T('Gelöscht: {0}.',b.name)});
+renderLib();
+
+/* ===== Profil: Code, Datei, Claude-Konto ===== */
+const PF_KEYS=['saved','build','builds','gear','gearx','targets','charms','lf','league','market','lang','ai'];
+function pfCollect(){const d={};for(const k of PF_KEYS){try{const v=localStorage.getItem('poe2craft.'+k);if(v!=null)d[k]=JSON.parse(v)}catch{}}return {v:1,app:'poe2craft',t:new Date().toISOString().slice(0,10),d}}
+const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pfEncode(o){const raw=new TextEncoder().encode(JSON.stringify(o));
+  try{if(typeof CompressionStream!=='function')throw 0;const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'POE2P1Z.'+b64e(z)}
+  catch{return 'POE2P1.'+b64e(raw)}}
+async function pfDecode(code){code=code.trim().replace(/\s+/g,'');const m=code.match(/^POE2P1(Z?)\.([A-Za-z0-9+/=]+)$/);if(!m)throw new Error('format');
+  let u=b64d(m[2]);if(m[1])u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  const o=JSON.parse(new TextDecoder().decode(u));if(!o||o.app!=='poe2craft'||typeof o.d!=='object')throw new Error('format');return o}
+function pfApply(o){for(const k of PF_KEYS){if(k in o.d)store.set('poe2craft.'+k,o.d[k])}
+  $('#pfState').textContent=T('Profil geladen. Die Seite lädt neu …');setTimeout(()=>location.reload(),600)}
+const pfMsg=t=>{$('#pfState').textContent=t};
+$('#pfMake').addEventListener('click',async()=>{const c=await pfEncode(pfCollect());$('#pfCode').value=c;pfMsg(T('Profil-Code erzeugt ({0} Zeichen). Kopiere ihn und füge ihn auf dem anderen Gerät hier ein.',c.length))});
+$('#pfCopy').addEventListener('click',async()=>{const v=$('#pfCode').value;if(!v){pfMsg(T('Erzeuge zuerst einen Profil-Code.'));return}try{await navigator.clipboard.writeText(v);pfMsg(T('Kopiert'))}catch{$('#pfCode').select();pfMsg(T('Markiert, jetzt Strg+C'))}});
+let loadArm=false;
+$('#pfLoad').addEventListener('click',async()=>{const v=$('#pfCode').value;if(!v.trim()){pfMsg(T('Füge zuerst einen Profil-Code ein.'));return}
+  let o;try{o=await pfDecode(v)}catch{pfMsg(T('Das ist kein gültiger Profil-Code.'));return}
+  if(!loadArm){loadArm=true;$('#pfLoad').textContent=T('Ersetzen bestätigen');pfMsg(T('Achtung: Das ersetzt dein Profil in diesem Browser ({0} Builds, {1} Items). Zum Bestätigen nochmal klicken.',(o.d.builds||[]).length,(o.d.saved||[]).length));setTimeout(()=>{loadArm=false;$('#pfLoad').textContent=T('Profil aus Code laden')},6000);return}
+  pfApply(o)});
+$('#pfIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#pfCode').value=(await f.text()).trim();e.target.value='';pfMsg(T('Datei gelesen. Klicke „Profil aus Code laden“.'))});
+dlr().then(d=>{if(d)$('#pfFile').hidden=false});
+$('#pfFile').addEventListener('click',async()=>{const d=await dlr();if(!d)return;const c=$('#pfCode').value||await pfEncode(pfCollect());try{await d.save({filename:'poe2-profil.txt',data:c})}catch{pfMsg(T('Speichern abgebrochen. Nutze stattdessen Kopieren.'))}});
+/* privater Bereich im Claude-Konto (nur wenn verfügbar) */
+let pfDB=null,pfUID=null;
+Promise.all([window.claude?.use?window.claude.use('db'):null,window.claude?.use?window.claude.use('user'):null]).then(async([db,u])=>{
+  if(!db||!u)return;let id=null;try{id=await u.id()}catch{}if(!id)return;pfDB=db;pfUID=id;$('#pfCloud').hidden=false}).catch(()=>{});
+const pfDoc=()=>pfDB.doc('data/users/'+pfUID+'/profile');
+$('#pfUp').addEventListener('click',async()=>{if(!pfDB)return;pfMsg(T('Sichere …'));
+  try{const c=await pfEncode(pfCollect());await pfDoc().set({code:c,t:new Date().toISOString()});pfMsg(T('Im Claude-Konto gesichert.'))}catch(e){pfMsg(T('Sichern fehlgeschlagen. Nutze den Profil-Code.'))}});
+$('#pfDown').addEventListener('click',async()=>{if(!pfDB)return;pfMsg(T('Lade …'));
+  try{const sn=await pfDoc().get();if(!sn.exists){pfMsg(T('Im Konto ist noch kein Profil gesichert.'));return}
+    const o=await pfDecode(sn.data().code);$('#pfCode').value=sn.data().code;loadArm=true;$('#pfLoad').textContent=T('Ersetzen bestätigen');
+    pfMsg(T('Profil vom {0} gefunden ({1} Builds, {2} Items). Klicke „Ersetzen bestätigen“, um es zu laden.',String(sn.data().t||'').slice(0,10).split('-').reverse().join('.'),(o.d.builds||[]).length,(o.d.saved||[]).length))}
+  catch{pfMsg(T('Laden fehlgeschlagen. Nutze den Profil-Code.'))}});
+
+
+/* ===== KI-Hinweis beim ersten Besuch ===== */
+let aiAvail=null;
+const aiProbe=(window.claude?.use?window.claude.use('sample'):Promise.resolve(null)).then(x=>aiAvail=!!x).catch(()=>aiAvail=false);
+function aiShowStat(){const st=$('#aiStat');
+  if(aiAvail===null){st.className='aistat';st.textContent=T('Prüfe, ob die KI hier verfügbar ist …');$('#aiHow').hidden=true;return}
+  st.className='aistat '+(aiAvail?'ok':'no');st.textContent=aiAvail?T('KI in dieser Ansicht: verfügbar'):T('KI in dieser Ansicht: nicht verfügbar');$('#aiHow').hidden=aiAvail}
+aiProbe.then(aiShowStat);
+function aiOpen(){aiShowStat();$('#aiOvl').hidden=false;$('#aiOn').focus()}
+function aiSet(v){store.set('poe2craft.ai',v);$('#aiOvl').hidden=true;if(dictD)$('#vcMic').hidden=v==='off';$('#aiBtn').focus()}
+$('#aiOn').addEventListener('click',()=>aiSet('on'));$('#aiOff').addEventListener('click',()=>aiSet('off'));
+$('#aiBtn').addEventListener('click',aiOpen);
+$('#aiOvl').addEventListener('keydown',e=>{if(e.key==='Escape')aiSet(store.get('poe2craft.ai','')||'on')});
+if(!store.get('poe2craft.ai',''))setTimeout(aiOpen,400);
+
+/* ===== Ist-Stand: angelegte Ausrüstung, Upgrade-Vergleich, Onboarding ===== */
+function wStats(it){if(!it||!it.props)return null;let phys=0,ele=0,aps=0;
+  for(const p of it.props){let m;
+    if(m=p.match(/^(physical damage|physischer schaden)\s*:\s*(.+)$/i)){for(const r of m[2].matchAll(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/g))phys+=(+r[1]+ +r[2])/2}
+    else if(m=p.match(/^(elemental|cold|fire|lightning|chaos|elementar|kälte|feuer|blitz)\w*\s*(damage|schaden)\s*:\s*(.+)$/i)){for(const r of m[3].matchAll(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/g))ele+=(+r[1]+ +r[2])/2}
+    else if(m=p.match(/^(attacks per second|angriffe pro sekunde)\s*:\s*([\d.,]+)/i))aps=+m[2].replace(',','.')}
+  if(!aps||!(phys||ele))return null;return {phys,ele,aps,dps:Math.round((phys+ele)*aps*10)/10}}
+function eqKeys(slot){return GSLOTS.filter(g=>g[2]===slot).map(g=>g[0])}
+function eqItem(k){const g=state.gear&&state.gear[k];if(!g)return null;const it=parse(g.txt);if(!it)return null;it.slot=GSLOTS.find(x=>x[0]===k)[2];return it}
+function eqTarget(slot){const ks=eqKeys(slot);if(!ks.length)return null;const empty=ks.find(k=>!state.gear[k]);if(empty)return {k:empty,old:null};
+  let best=null;for(const k of ks){const o=eqItem(k);const sc=o?(evaluate(o).score??0):0;if(!best||sc<best.sc)best={k,old:o,sc}}return best}
+const fitLabels=it=>[...new Set(it.mods.filter(m=>['p','s','?'].includes(m.a)&&m.r!=='no'&&m.k).map(m=>m.k))];
+function eqCompare(it){const t=eqTarget(it.slot);if(!t)return null;const res={k:t.k,old:t.old};if(!t.old)return res;
+  const en=evaluate(it),eo=evaluate(t.old);const sn=en.score??0,so=eo.score??0;const R=[];let pts=sn-so;
+  const wn=wStats(it),wo=wStats(t.old);let dpsPct=null;
+  if(wn&&wo&&wo.dps){dpsPct=Math.round((wn.dps/wo.dps-1)*100);R.push([dpsPct>=0?'good':'bad',T('Waffen-DPS {0} ({1} statt {2}).',(dpsPct>=0?'+':'')+dpsPct+' %',NUM(wn.dps),NUM(wo.dps))]);pts=dpsPct*0.8+(sn-so)*0.4}
+  if(en.score!=null&&eo.score!=null)R.push([sn>=so?'good':'bad',T('Build-Wertung {0} statt {1}.',sn,so)]);
+  const ln=fitLabels(it),lo=fitLabels(t.old);const gain=ln.filter(x=>!lo.includes(x)),lost=lo.filter(x=>!ln.includes(x));
+  if(gain.length)R.push(['good',T('Neu dabei: {0}.',gain.map(x=>T(x)).join(', '))]);
+  if(lost.length)R.push(['bad',T('Fällt weg: {0}.',lost.map(x=>T(x)).join(', '))]);
+  const before=gearTotals(),sN=statsOf(it.raw),sO=statsOf(t.old.raw),tg=state.tg;const gaps=[];
+  for(const [k,n,tk] of STATK){if(!tk)continue;const b=before[k]||0,a=b-(sO[k]||0)+(sN[k]||0);if(a<tg[tk]&&a<b)gaps.push(T('{0}: danach {1} statt {2} (Ziel {3}).',T(n),a,b,tg[tk]))}
+  if((sN.life||0)!==(sO.life||0))R.push([(sN.life||0)>(sO.life||0)?'good':'bad',T('Leben {0}.',((sN.life||0)-(sO.life||0)>0?'+':'')+((sN.life||0)-(sO.life||0)))]);
+  gaps.forEach(g=>R.push(['bad',g]));
+  res.verdict=pts>=8?(gaps.length&&pts<25?'warn':'up'):pts<=-8?'down':'same';res.reasons=R.slice(0,6);return res}
+function eqHTML(it){try{
+  if(!state.gear||typeof GSLOTS==='undefined'||!it||it.rarity==='unique'&&false)return'';
+  const c=eqCompare(it);if(!c)return'';const sn=T(GSLOTS.find(x=>x[0]===c.k)[1]);
+  const btn=`<button class="g" data-equip="${c.k}" type="button">${esc(T(c.old?'Anlegen statt bisher ({0})':'Als angelegt speichern ({0})',sn))}</button>`;
+  if(!c.old)return `<div class="eq"><h3>${T('Vergleich mit deiner Ausrüstung')}</h3><p class="small">${esc(T('Für {0} ist noch kein angelegtes Item gespeichert. Speichere dein aktuelles Item, dann vergleicht die App jedes neue Item automatisch damit.',sn))}</p>${btn}</div>`;
+  const V={up:['good','Upgrade, lohnt sich'],warn:['warn','Upgrade, aber mit Lücke'],same:['','Ungefähr gleichwertig'],down:['bad','Kein Upgrade, lohnt sich nicht']}[c.verdict];
+  return `<div class="eq ${V[0]}"><h3>${T('Vergleich mit deiner Ausrüstung')}</h3><div class="eqv">${esc(T(V[1]))}</div><p class="small">${esc(T('Verglichen mit angelegt ({0}): {1}',sn,c.old.name||''))}</p><ul class="plain">${c.reasons.map(([cl,t])=>`<li class="${cl}">${esc(t)}</li>`).join('')}</ul>${c.verdict!=='down'?btn:''}</div>`}catch(e){return''}}
+function equipCur(k){if(!state.cur)return;state.gear[k]={txt:state.cur.raw};store.set('poe2craft.gear',state.gear);renderResult();renderOnb()}
+$('#result').addEventListener('click',e=>{const b=e.target.closest('[data-equip]');if(b)equipCur(b.dataset.equip)});
+/* Onboarding */
+state.onbSkip=new Set();
+function onbOn(){const v=store.get('poe2craft.onb','');return v==='active'||(v===''&&!Object.keys(state.gear).length)}
+function renderOnb(){const box=$('#onb');if(!onbOn()){box.hidden=true;return}if(store.get('poe2craft.onb','')==='')store.set('poe2craft.onb','active');
+  const done=GSLOTS.filter(([k])=>state.gear[k]).length;const next=GSLOTS.find(([k])=>!state.gear[k]&&!state.onbSkip.has(k));
+  if(!next){store.set('poe2craft.onb','done');box.hidden=true;return}
+  const isSample=!$('#sampleNote').hidden;const it=state.cur;const t=it&&!isSample?eqTarget(it.slot):null;
+  box.hidden=false;
+  box.innerHTML=`<h2>${T('Ist-Stand eintragen')}</h2><p class="small">${esc(T('Trag einmal deine angelegten Items ein. Danach vergleicht die App jedes neue Item automatisch mit deinem Ist-Stand und sagt dir, ob sich der Wechsel lohnt.'))}</p>
+  <div class="chips">${GSLOTS.map(([k,n])=>`<span class="chip ${state.gear[k]?'fit':''}">${state.gear[k]?'✓ ':''}${esc(T(n))}</span>`).join('')}</div>
+  <p><b>${esc(T('{0} von {1} Slots eingetragen. Als Nächstes: {2}.',done,GSLOTS.length,T(next[1])))}</b></p>
+  <p class="small">${esc(T('Kopiere das angelegte Item im Spiel mit Strg+Alt+C und füge es unten ein. Oder stelle es unter „Selbst zusammenstellen“ nach, per Dropdown oder per Sprache. Die App erkennt den Slot selbst.'))}</p>
+  <div class="row">${t&&!t.old?`<button class="b" type="button" data-equip="${t.k}">${esc(T('Als angelegt speichern ({0})',T(GSLOTS.find(x=>x[0]===t.k)[1])))}</button>`:it&&!isSample&&t&&t.old?`<span class="small">${esc(T('Für diesen Slot ist schon ein Item gespeichert. Den Vergleich siehst du in der Bewertung.'))}</span>`:`<span class="small mute">${esc(T(isSample?'Füge zuerst dein eigenes Item ein.':'Noch kein Item eingefügt.'))}</span>`}
+  <button class="g" type="button" id="onbSkip">${esc(T('{0} überspringen',T(next[1])))}</button><button class="g" type="button" id="onbLater">${esc(T('Später'))}</button></div>`;
+}
+$('#onb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.equip){equipCur(b.dataset.equip);$('#itxt').value='';$('#sampleNote').hidden=true;return}
+  if(b.id==='onbSkip'){const next=GSLOTS.find(([k])=>!state.gear[k]&&!state.onbSkip.has(k));if(next)state.onbSkip.add(next[0]);renderOnb()}
+  if(b.id==='onbLater'){store.set('poe2craft.onb','later');renderOnb()}});
+function onbStart(){store.set('poe2craft.onb','active');state.onbSkip.clear();document.querySelector('nav [data-v="analyse"]').click();renderOnb();$('#onb').scrollIntoView({behavior:'smooth',block:'start'})}
+$('#onbGo').addEventListener('click',onbStart);$('#gearOnb').addEventListener('click',onbStart);
+renderOnb();
+
+/* chat */
+const log=$('#log');
+function addMsg(role,text){const d=document.createElement('div');d.className='msg '+(role==='user'?'u':'a');d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+const hello=addMsg('assistant',T('Hallo! Füg links ein Item ein und frag mich, ob es gut ist oder wie du es weiter craftest. Ich rechne mit den Daten dieser Seite und sage dir, wo Zahlen nur geschätzt sind.'));
+let samplerP=null;
+function sampler(){if(aiOff())return Promise.resolve(null);return samplerP??=(window.claude?.use?window.claude.use('sample'):Promise.resolve(null))}
+function context(){
+  const it=state.cur, e=it?evaluate(it):null;
+  const saved=state.saved.slice(0,6).map(s=>`[${DB.slots[s.slot]?.name}]\n${s.txt}`).join('\n\n---\n\n');
+  return `Du bist ein erfahrener Crafting-Berater für Path of Exile 2, Version 1.0 (Dezember 2026). Antworte auf ${LANG_AI[LG]}, knapp und praktisch, Itemnamen, Orbs, Omen und Mods so wie im englischen Spielclient, mit nummerierten Schritten, wenn du einen Crafting-Plan gibst. Nenne für jeden Schritt eine geschätzte Chance und ob ein Omen nötig ist. Sag klar, dass Mod-Gewichte nicht öffentlich sind und deine Prozente Schätzungen sind. Erfinde keine Mods oder Mechaniken; wenn du unsicher bist, sag es. Nutze die Datenbasis unten als Stand der Dinge, sie hat Vorrang vor älterem Wissen (z. B. aus 0.1–0.5). Kein Markdown-Fettdruck, keine Tabellen.
+
+Spieler: ${DB.build.liga}, spielt solo, wenig Zeit für Meta. Verfolgter Build: ${state.build.name}. Build-Notizen: ${state.build.notes||'-'}. Uniques im Build: ${(state.build.uniques||[]).join(', ')||'-'}. Mod-Prioritäten pro Slot (fit = passt, ok = okay zum Mitnehmen; bewerte Items danach): ${JSON.stringify(state.build.slots)}
+
+DATENBASIS (JSON):
+${JSON.stringify({meta:DB.meta,patch:DB.patch,currencies:DB.currencies,omens:DB.omens,essences:DB.essences,bones:DB.bones,paths:DB.paths,slots:DB.slots})}
+
+AKTUELLES ITEM (Slot ${it?DB.slots[it.slot].name:'-'}):
+${it?it.raw:'(keins)'}
+Automatische Auswertung: ${e?JSON.stringify({score:e.score,verdict:e.verdict,praefixFrei:e.openP,suffixFrei:e.openS,affixeExakt:e.exact}):'-'}
+
+ANGELEGTE AUSRÜSTUNG (Ist-Stand des Spielers, damit vergleichen):
+${typeof GSLOTS!=='undefined'?GSLOTS.filter(([k])=>state.gear[k]).map(([k,n])=>'['+n+']\n'+state.gear[k].txt).join('\n\n---\n\n')||'(keine eingetragen)':'-'}
+
+GESPEICHERTE ITEMS:
+${saved||'(keine)'}`;
+}
+async function ask(q){
+  if(!q.trim())return;
+  addMsg('user',q);state.chat.push({role:'user',content:q});
+  const out=addMsg('assistant',T('Denke nach …'));
+  $('#send').disabled=true;
+  try{
+    const s=await sampler();
+    if(!s){out.textContent=aiMsg(T('Der KI-Chat ist in dieser Ansicht nicht verfügbar. Öffne die Seite direkt auf claude.ai.'));return}
+    const msgs=state.chat.slice(-10).map((m,i,a)=>i===a.length-1?{role:'user',content:context()+'\n\nFRAGE:\n'+m.content}:m);
+    const r=await s(msgs,{cache:false,modelTier:'complex',onText:({text})=>{out.textContent=text;log.scrollTop=log.scrollHeight}});
+    out.textContent=r.text;state.chat.push({role:'assistant',content:r.text});
+  }catch(err){
+    out.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Fehler:')+' '+(err?.message||'?');
+    state.chat.pop();
+  }finally{$('#send').disabled=false}
+}
+$('#chatf').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value;$('#q').value='';ask(q)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatf').requestSubmit()}});
+$('#chips').addEventListener('click',e=>{const q=e.target.dataset.q;if(q)ask(q)});
+function setLang(l,user){LG=l;store.set('poe2craft.lang',l);$('#langSel').value=l;applyStatic();if(typeof renderLib==='function')renderLib();fillSlotSel();renderResult();renderSaved();calc();renderBuild();renderWissen();renderGear();if(MD){initExtras();const c=$('#bkCls').value;$('#bkCls').innerHTML=MD.classes.map((c,i)=>`<option value="${i}">${esc(T(c.de))}</option>`).join('');$('#bkCls').value=c;const b=$('#bkBase').value;fillRowsKeep(b)}if(state.chat.length===0)hello.textContent=T('Hallo! Füg links ein Item ein und frag mich, ob es gut ist oder wie du es weiter craftest. Ich rechne mit den Daten dieser Seite und sage dir, wo Zahlen nur geschätzt sind.');if(user&&l!=='de')translateDB()}
+function fillRowsKeep(b){const rows=JSON.parse(JSON.stringify(bk.rows));fillBases();$('#bkBase').value=b;bk.rows=rows;fillRows()}
+$('#langSel').addEventListener('change',e=>setLang(e.target.value,true));
+$('#wissenTrBtn').addEventListener('click',translateDB);
+setLang(LG,false);
+}
+</script>
+</body>
+</html>

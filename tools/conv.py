@@ -1,0 +1,63 @@
+import json,re,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from luat import parse_return_table,parse_itembases
+D=sys.argv[1]; OUT=sys.argv[2]
+mods=parse_return_table(open(D+'/ModItem.lua',encoding='utf-8').read())
+CL={'bow':'Bogen','quiver':'Köcher','crossbow':'Armbrust','amulet':'Amulett','ring':'Ring','belt':'Gürtel','body':'Brustteil','helmet':'Helm','gloves':'Handschuhe','boots':'Stiefel','shield':'Schild','focus':'Fokus','jewel':'Juwel','wand':'Zauberstab','staff':'Stab','sceptre':'Zepter','spear':'Speer','sword':'Schwert','axe':'Axt','mace':'Streitkolben','dagger':'Dolch','claw':'Klaue','flail':'Flegel','talisman':'Talisman','flask':'Flask/Charm'}
+SLOT={'bow':'bow','quiver':'quiver','amulet':'amulet','ring':'ring','belt':'belt','body':'body','helmet':'helmet','gloves':'gloves','boots':'boots','jewel':'jewel'}
+ML=[]
+for k,m in mods.items():
+    if k=='__arr' or not isinstance(m,dict): continue
+    if m.get('type') not in ('Prefix','Suffix'): continue
+    wk=m.get('weightKey',{}).get('__arr',[]); wv=m.get('weightVal',{}).get('__arr',[])
+    if not any(wv): continue
+    ML.append({'id':k,'t':m['type'][0].lower(),'aff':m.get('affix',''),'lvl':m.get('level',1),'g':m.get('group',''),'lines':m['__arr'],'wk':wk,'wv':wv,'tags':m.get('modTags',{}).get('__arr',[]),'th':[k for k in m.get('tradeHashes',{}) if k!='__arr']})
+def weight(m,tags):
+    for k,v in zip(m['wk'],m['wv']):
+        if k in tags: return v
+    return 0
+def tmpl(lines): return ' / '.join(re.sub(r'(?<![\w#])\d+(\.\d+)?','#',re.sub(r'\(-?[\d.]+--?[\d.]+\)','#',l)) for l in lines)
+groups={};pools={};out=[]
+for f,de in CL.items():
+    ib=parse_itembases(open(f'{D}/Bases/{f}.lua',encoding='utf-8').read())
+    ob=[]
+    for k,b in ib.items():
+        if b.get('hidden'): continue
+        tags={t for t,v in b.get('tags',{}).items() if v is True}
+        ms=[m for m in ML if weight(m,tags)>0]
+        sig=tuple(sorted(m['id'] for m in ms))
+        if sig not in pools:
+            G={}
+            for m in ms: G.setdefault((m['g'],m['t'],tmpl(m['lines'])),[]).append(m)
+            pg=[]
+            for key,tl in G.items():
+                gk='|'.join(key)
+                if gk not in groups:
+                    tl=sorted(tl,key=lambda m:m['lvl'])
+                    groups[gk]={'t':key[1],'l':key[2],'tags':tl[0]['tags'],'th':tl[-1]['th'],'tiers':[[m['aff'],m['lvl'],' / '.join(m['lines'])] for m in tl]}
+                pg.append(gk)
+            pools[sig]=(len(pools),pg)
+        w=b.get('weapon');a=b.get('armour');info=''
+        if w: info='Phys %s–%s, Krit %s %%, %s Angriffe/s'%(w.get('PhysicalMin'),w.get('PhysicalMax'),w.get('CritChanceBase'),w.get('AttackRateBase'))
+        elif a:
+            nm={'ArmourBaseMin':'Rüstung','EvasionBaseMin':'Ausweichen','EnergyShieldBaseMin':'ES','BlockChance':'Block %','MovementPenalty':None,'WardBaseMin':'Ward'}
+            info=', '.join('%s %s'%(nm[kk],vv) for kk,vv in a.items() if nm.get(kk) and vv)
+        req=b.get('req',{})
+        ob.append([b['name'],b.get('subType',''),req.get('level',0) if isinstance(req,dict) else 0,b.get('implicit',''),pools[sig][0],info])
+    ob.sort(key=lambda x:(x[2],x[0]))
+    out.append({'id':f,'de':de,'slot':SLOT.get(f,'other'),'b':ob})
+gid={k:i for i,k in enumerate(groups)}
+P=[None]*len(pools)
+for sig,(i,pg) in pools.items(): P[i]=sorted([gid[g] for g in pg],key=lambda x:(groups[list(groups)[x]]['t'],groups[list(groups)[x]]['l']))
+charms=[];flasks=[]
+fb=parse_itembases(open(f'{D}/Bases/flask.lua',encoding='utf-8').read())
+for k,b in fb.items():
+    if b.get('hidden'): continue
+    if b.get('charm'):
+        c=b['charm'];charms.append([b['name'],b.get('implicit',''),' / '.join(c.get('buff',{}).get('__arr',[])),c.get('duration'),c.get('chargesUsed'),c.get('chargesMax'),b.get('req',{}).get('level',0) if isinstance(b.get('req'),dict) else 0])
+    elif b.get('flask'):
+        f=b['flask'];flasks.append([b['name'],b.get('subType',''),f.get('life') or f.get('mana') or 0,f.get('duration'),f.get('chargesUsed'),f.get('chargesMax'),b.get('req',{}).get('level',0) if isinstance(b.get('req'),dict) else 0])
+res={'charms':charms,'flasks':flasks,'src':'Path of Building PoE2 Spieldaten (Release 0.26.0, 14.12.2026, Spielversion 1.0)','groups':list(groups.values()),'pools':P,'classes':out}
+json.dump(res,open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
+print(len(ML),'mods',len(groups),'groups',len(pools),'pools',os.path.getsize(OUT),'bytes')
+for c in out: print(c['id'],len(c['b']),end='; ')

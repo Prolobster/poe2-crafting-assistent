@@ -1,0 +1,27 @@
+name: Funktionswunsch
+description: Eine Idee für eine neue Funktion oder Verbesserung
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden?
+      description: Beschreibe die Situation im Spiel oder in der App, nicht nur die Lösung.
+    validations:
+      required: true
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: Dein Vorschlag
+    validations:
+      required: true
+  - type: textarea
+    id: alternativen
+    attributes:
+      label: Alternativen, die du bedacht hast
+  - type: checkboxes
+    id: mithelfen
+    attributes:
+      label: Mithelfen
+      options:
+        - label: Ich würde das selbst als Pull Request umsetzen.
