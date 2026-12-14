@@ -20,6 +20,8 @@ Die App hat sieben Reiter. Arbeite sie beim ersten Mal in dieser Reihenfolge ab:
 
 Oben rechts stellst du die Sprache ein (Deutsch, Englisch, Spanisch, Französisch, vereinfachtes Chinesisch). Es gibt kein Konto und keinen Login. Alles, was du einträgst, speichert die App in deinem Browser. Mit dem Profil-Code (Schritt 1) nimmst du dein Profil auf ein anderes Gerät mit.
 
+Nach einem Update zeigt die App oben einmal kurz, was neu ist. Mit „Verstanden“ verschwindet der Hinweis. Ganz unten auf der Seite öffnet „Was ist neu?“ jederzeit die Liste aller Neuerungen, daneben steht die App-Version.
+
 ### KI ist freiwillig
 
 Beim ersten Besuch erklärt ein Fenster, wofür die App KI nutzt. Du wählst „KI nutzen, wenn verfügbar“ oder „Ohne KI weiter“. Oben rechts unter „KI-Einstellungen“ kannst du das jederzeit ändern.
@@ -61,6 +63,14 @@ Die KI liest die Prioritäten neu aus. Name und Platz in der Liste bleiben gleic
 
 „Mit KI auslesen“ legt dagegen immer einen neuen Build an. Gibt es den Namen schon, hängt die App eine Nummer an, damit nichts überschrieben wird.
 
+### Leveling-Begleiter
+
+Im Reiter „Mein Build“ trägst du im Kasten „Leveling-Begleiter“ dein aktuelles Level ein, mit den Knöpfen −5 und +5 geht das schnell. Das Level gehört zum Build und bleibt auch beim Aktualisieren des Guides erhalten.
+
+Die App zeigt dann für jeden Slot die Mods aus deinem Build-Profil: welche auf dem Level schon rollen können, welche Stufe (Tier) höchstens drin ist, ab welchem Item-Level die nächste Stufe kommt und ab wann T1 möglich ist. Grundlage ist, dass gefundene Items etwa das Level des Gebiets haben, in der Kampagne also grob dein eigenes Level. Unter „Item-Level prüfen“ kannst du ein anderes Item-Level eintragen, zum Beispiel 82 für Endgame-Basen. Darüber steht ein kurzer Hinweis, worauf es im jeweiligen Abschnitt ankommt (frühe Akte, Mitte und Ende der Kampagne, frühe Maps, Endgame).
+
+„KI: Was zählt auf diesem Level?“ fasst zusammen, welche Werte für deinen Build jetzt am wichtigsten sind und worauf du beim Aufheben und Craften achten sollst. Die KI bekommt dafür nur die Mods, die auf dem Item-Level wirklich möglich sind. Der KI-Berater im Chat kennt dein Level ebenfalls.
+
 ### Mehrere Builds verwalten
 
 Im Kasten „Meine Builds“ stehen alle deine Builds. Jeder importierte oder geänderte Build landet dort automatisch.
@@ -98,7 +108,7 @@ Hier steckst du ein Item rein und bekommst eine Bewertung, freie Affix-Plätze u
 **Weg A: Item aus dem Spiel einfügen**
 
 1. Fahre im Spiel mit der Maus über das Item und drücke Strg+Alt+C. Das kopiert das Item mit Mod-Namen und Tiers. Strg+C geht auch, liefert aber weniger Details.
-2. Klicke in der App auf „Einfügen“ und füge den Text mit Strg+V in das große Feld ein. Englischer und deutscher Client werden erkannt.
+2. Klicke in der App auf „Einfügen“ und füge den Text mit Strg+V in das große Feld ein. Englischer und deutscher Client werden erkannt. Items aus dem deutschen Client übersetzt die App intern anhand der Spieldaten ins Englische, damit Stufen, Pools und Crafting-Plan stimmen. Angezeigt werden die Mods weiter so, wie du sie kopiert hast. Ist die App auf Deutsch eingestellt, erscheinen auch alle anderen Mod-Texte (Baukasten, Crafting-Plan, „Was stattdessen?“) auf Deutsch.
 3. Die App erkennt den Slot selbst. Stimmt er nicht, wähle ihn unten unter „Slot“ von Hand.
 
 **Weg B: Item selbst zusammenstellen**
@@ -127,6 +137,10 @@ Unter dem Item steht ein Tooltip wie im Spiel. Jede Mod ist farbig markiert: gr�
 **Vergleich mit deiner Ausrüstung.** Ist für den Slot ein angelegtes Item gespeichert, steht in der Bewertung ein klares Urteil: „Upgrade, lohnt sich“, „Ungefähr gleichwertig“, „Kein Upgrade, lohnt sich nicht“ oder „Upgrade, aber mit Lücke“. Darunter stehen die Gründe: bei Waffen die DPS im Vergleich, die Build-Wertung beider Items, welche passenden Mods dazukommen oder wegfallen, mehr oder weniger Leben und ob dir danach Resistenzen oder Attribute fehlen. Bei Ringen vergleicht die App mit dem schwächeren deiner beiden Ringe. Mit „Anlegen statt bisher“ übernimmst du das neue Item als Ist-Stand.
 
 **Was stattdessen?** Hat ein Item schwache Mods oder freie Plätze, zeigt die Bewertung je Präfix- und Suffix-Seite, welche Mods dein Build-Profil für diesen Slot stattdessen will. Es erscheinen nur Mods, die auf genau dieser Basis rollen können, jeweils mit dem besten Wertebereich, den das Item-Level erlaubt, und dem Item-Level für die höchste Stufe. Ein Beispiel: Auf einem Ring schlägt die App statt Mana-Regeneration Resistenzen oder Zusatzschaden vor, aber kein „+1 auf Projektil-Fertigkeiten“, weil Ringe diesen Mod nicht bekommen können (Amulett, Köcher und Bogen schon). Darunter steht der Weg dahin, zum Beispiel mit Annulment- und Exaltation-Omen. „KI kurz erklären lassen“ liefert eine kurze Begründung, warum die Ziel-Mods deinem Build helfen. „Im Handel nach diesen Mods suchen“ springt mit dem passenden Slot in die Trade-Suche, falls sich ein Ersatz mehr lohnt als Craften.
+
+**Preis prüfen:** Unter „Was stattdessen?“ öffnet der Knopf „Preis prüfen“ eine grobe Einschätzung („eher Händler“, „lohnt sich zu listen“ oder „genauer prüfen“) und eine fertige Suche auf der offiziellen Handelsseite. Die Suche nimmt die gleiche Basis und die gefragtesten Mods des Items, jeweils ab 80 % ihres Werts. Findet sie nichts, lockert „Nichts gefunden? Suche lockern“ in drei Stufen: erst Werte ab 60 %, dann ohne den unwichtigsten Mod, dann ohne die zwei unwichtigsten. Für die Suche musst du auf pathofexile.com eingeloggt sein, die Liga stellst du im Reiter Trade ein.
+
+Live-Preise kann die App nicht abrufen. Kopiere deshalb 3 bis 5 ähnliche Angebote von der Handelsseite in das Feld darunter, oder tippe nur ihre Preise ein, etwa „5 div, 3 div, 4 div“. Die App schlägt daraus einen Preis zum schnellen Verkaufen, einen fairen Preis und einen für Geduldige vor. Mit „KI-Preis schätzen“ vergleicht die KI dein Item Mod für Mod mit den eingefügten Angeboten und nennt eine Preisspanne. Ohne Vergleichsangebote schätzt sie bewusst nicht, weil sie die aktuellen Marktpreise nicht kennt.
 
 **Den KI-Berater fragen**
 
@@ -353,7 +367,7 @@ Oben rechts öffnet **Feedback** drei vorausgefüllte Formulare im GitHub-Projek
 - **Die Chancen stimmen nicht mit dem Spiel überein.** Der Rechner nimmt gleiche Gewichte für alle Mods an. Nimm die Zahlen als grobe Orientierung.
 - **Die Trade-Suche zeigt nichts.** Prüfe, ob du eingeloggt bist und die Liga genau richtig geschrieben ist. Senke sonst „Mindestens erfüllt“ oder die Mindestwerte.
 - **Der Filter meldet einen Fehler.** Lies die Zeilennummer in der Meldung, entferne die betroffene Basis in der App und füge den Block neu ein.
-- **Die Sprache ist teils holprig.** Die Übersetzungen sind von KI. Item-, Orb- und Mod-Namen bleiben bewusst englisch wie im Spielclient.
+- **Die Sprache ist teils holprig.** Die Übersetzungen der Oberfläche sind von KI. Orb-, Omen- und Itemnamen bleiben bewusst englisch wie im Spielclient. Mod-Texte zeigt die App auf Deutsch, wenn sie auf Deutsch eingestellt ist. Sie stammen aus den Spieldaten. Ein paar seltene Mods ohne deutsche Vorlage bleiben englisch.
 - **Die Spracheingabe startet nicht.** Die eingebaute Spracheingabe gibt es nur in Chrome, Edge und im Hauptfenster der Claude-Desktop-App. Sonst nutzt du die Diktierfunktion deines Systems im Textfeld: Windows-Taste + H, am Mac zweimal Fn, am Handy das Mikrofon der Tastatur.
 - **Die App zeigt keine Marktpreise.** Der Ingame-Markt hat keine Schnittstelle. Preise siehst du nur im Spiel oder auf der Handelsseite und trägst sie selbst ein.
 - **KI-Knöpfe tun nichts oder fehlen.** Berater, Build-Import, KI-Ausfüllen, Übersetzen und Spracheingabe laufen über Claude und nur in deiner eigenen Kopie der App. Wie das geht, steht oben unter „KI ist freiwillig“. Der Rest der App funktioniert auch ohne KI.
