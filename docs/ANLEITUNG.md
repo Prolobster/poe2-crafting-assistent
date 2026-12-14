@@ -118,7 +118,7 @@ Der schnellste Weg, wenn du das Item nicht kopieren kannst, etwa weil du es nur 
 3. Klicke auf „Stopp“. Die KI wählt danach selbst Klasse, Basis, Item-Level und passende Mods aus und sucht für jeden Wert das richtige Tier.
 4. Prüfe die Dropdowns darunter. Was die KI nicht zuordnen konnte, steht unter „Nicht übernommen“. Das trägst du von Hand nach.
 
-Ohne Mikrofon tippst du die Beschreibung in dasselbe Feld und klickst „Mit KI ausfüllen“. Den Knopf „Sprechen“ gibt es nur in Chrome, Edge und der Claude-Desktop-App.
+Schneller Einstieg: Im Modus „Einfügen“ steht der Knopf „Per Sprache beschreiben“. Er schaltet auf „Selbst zusammenstellen“ um und startet die Spracheingabe sofort. Auch im KI-Chat gibt es neben „Senden“ einen Knopf „Sprechen“ für deine Frage. Die eingebaute Spracheingabe funktioniert nur in Chrome, Edge und im Hauptfenster der Claude-Desktop-App, und nur für Nutzer derselben Organisation wie die App. Wo sie fehlt, erklärt ein Klick auf „Sprechen“ die Alternative: ins Textfeld klicken und die Diktierfunktion des Systems nutzen (Windows: Windows-Taste + H, Mac: zweimal Fn, Handy: Mikrofon auf der Tastatur). Danach wie gewohnt „Mit KI ausfüllen“ oder „Senden“.
 
 **Das Ergebnis lesen**
 
@@ -354,7 +354,7 @@ Oben rechts öffnet **Feedback** drei vorausgefüllte Formulare im GitHub-Projek
 - **Die Trade-Suche zeigt nichts.** Prüfe, ob du eingeloggt bist und die Liga genau richtig geschrieben ist. Senke sonst „Mindestens erfüllt“ oder die Mindestwerte.
 - **Der Filter meldet einen Fehler.** Lies die Zeilennummer in der Meldung, entferne die betroffene Basis in der App und füge den Block neu ein.
 - **Die Sprache ist teils holprig.** Die Übersetzungen sind von KI. Item-, Orb- und Mod-Namen bleiben bewusst englisch wie im Spielclient.
-- **Der Knopf „Sprechen“ fehlt.** Die Spracheingabe gibt es nur in Chrome, Edge und der Claude-Desktop-App. Tippe die Beschreibung sonst und klicke „Mit KI ausfüllen“.
+- **Die Spracheingabe startet nicht.** Die eingebaute Spracheingabe gibt es nur in Chrome, Edge und im Hauptfenster der Claude-Desktop-App. Sonst nutzt du die Diktierfunktion deines Systems im Textfeld: Windows-Taste + H, am Mac zweimal Fn, am Handy das Mikrofon der Tastatur.
 - **Die App zeigt keine Marktpreise.** Der Ingame-Markt hat keine Schnittstelle. Preise siehst du nur im Spiel oder auf der Handelsseite und trägst sie selbst ein.
 - **KI-Knöpfe tun nichts oder fehlen.** Berater, Build-Import, KI-Ausfüllen, Übersetzen und Spracheingabe laufen über Claude und nur in deiner eigenen Kopie der App. Wie das geht, steht oben unter „KI ist freiwillig“. Der Rest der App funktioniert auch ohne KI.
 
