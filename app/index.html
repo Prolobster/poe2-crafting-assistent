@@ -223,6 +223,27 @@ th{color:var(--gold);font-weight:600}
 details summary{cursor:pointer;color:var(--gold);min-height:32px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Handy */
+select,input,textarea{max-width:100%}
+@media(max-width:600px){
+header{padding:14px 12px 0}
+header h1{font-size:26px;line-height:1.1}
+.top{align-items:center}
+.lang{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.lang select{padding:6px 8px}
+.lang .aibtn{min-height:38px;padding:6px 10px}
+header p{font-size:14px;margin:6px 0 8px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(14,12,10,.97);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom);scroll-snap-type:x proximity;box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+nav button{scroll-snap-align:center;font-size:14px;padding:12px 10px;border-bottom:0;border-top:3px solid transparent}
+nav button[aria-selected=true]{border-top-color:var(--gold)}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(70px + env(safe-area-inset-bottom))}
+.box{padding:14px 12px}
+#itxt{min-height:150px}
+.row>button{flex:1 1 auto}
+.slotrow select{width:100%}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1268,7 +1289,7 @@ $('#save').addEventListener('click',()=>{
 
 /* tabs */
 $$('nav button').forEach(b=>b.addEventListener('click',()=>{
-  $$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));if(matchMedia('(max-width:600px)').matches){try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}window.scrollTo(0,0)}
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='gear')renderGear();if(b.dataset.v==='trade'){renderTrade();renderLF()}
 }));
 
