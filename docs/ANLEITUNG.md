@@ -49,6 +49,18 @@ Ohne eigenen Build bewertet die App alles für den voreingestellten Lightning Ar
 
 Die App kann mobalytics nicht selbst öffnen, deshalb der Umweg über Kopieren und Einfügen. Mit „Auf Fubgun LA zurücksetzen“ kommst du jederzeit zum Standard zurück. Das Profil gilt sofort für alle anderen Reiter.
 
+### Build aktualisieren, wenn sich der Guide ändert
+
+Guides wie auf mobalytics ändern sich im Laufe einer Season. So bringst du deinen gespeicherten Build auf den neuen Stand:
+
+1. Unter „Meine Builds“ den Build auswählen und auf „Laden“ klicken, damit er aktiv ist.
+2. Die Guide-Seite neu öffnen, mit Strg+A markieren, mit Strg+C kopieren und oben in das Feld „Build-Text“ einfügen.
+3. Auf „… aktualisieren“ klicken (der Knopf trägt den Namen des aktiven Builds).
+
+Die KI liest die Prioritäten neu aus. Name und Platz in der Liste bleiben gleich. Danach zeigt die App pro Slot, welche Mods neu dazugekommen sind, welche weggefallen sind und welche jetzt anders gewichtet werden (passt oder okay), dazu geänderte Uniques. Bei den Build-Notizen steht ab dann der Guide-Stand mit Datum. Eigene Anpassungen an den Prioritäten werden dabei überschrieben. Mit „Rückgängig“ (oder Strg+Z) holst du den alten Stand zurück.
+
+„Mit KI auslesen“ legt dagegen immer einen neuen Build an. Gibt es den Namen schon, hängt die App eine Nummer an, damit nichts überschrieben wird.
+
 ### Mehrere Builds verwalten
 
 Im Kasten „Meine Builds“ stehen alle deine Builds. Jeder importierte oder geänderte Build landet dort automatisch.
