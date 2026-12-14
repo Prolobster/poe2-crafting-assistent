@@ -491,5 +491,19 @@ window.I18N_ROWS=[
 ["Ausrüstung entfernt", "Gear removed", "Equipo quitado", "Équipement retiré", "装备已移除"],
 ["Als angelegt gespeichert", "Saved as equipped", "Guardado como equipado", "Enregistré comme équipé", "已保存为已装备"],
 ["Build gelöscht", "Build deleted", "Build eliminada", "Build supprimé", "流派已删除"],
-["Noch leer. Jedes bewertete Item landet hier, die letzten 20.", "Still empty. Every rated item lands here, the last 20.", "Aún vacío. Cada objeto valorado aparece aquí, los últimos 20.", "Encore vide. Chaque objet évalué arrive ici, les 20 derniers.", "暂无记录。每个评估过的物品都会出现在这里，保留最近 20 个。"]
+["Noch leer. Jedes bewertete Item landet hier, die letzten 20.", "Still empty. Every rated item lands here, the last 20.", "Aún vacío. Cada objeto valorado aparece aquí, los últimos 20.", "Encore vide. Chaque objet évalué arrive ici, les 20 derniers.", "暂无记录。每个评估过的物品都会出现在这里，保留最近 20 个。"],
+["Teilen", "Share", "Compartir", "Partager", "分享"],
+["Text kopieren", "Copy text", "Copiar texto", "Copier le texte", "复制文本"],
+["Nur Link kopieren", "Copy link only", "Copiar solo el enlace", "Copier seulement le lien", "仅复制链接"],
+["Schließen", "Close", "Cerrar", "Fermer", "关闭"],
+["Text zum Teilen", "Text to share", "Texto para compartir", "Texte à partager", "分享文本"],
+["Wertung {0}/100 für {1}", "rating {0}/100 for {1}", "valoración {0}/100 para {1}", "note {0}/100 pour {1}", "{1} 评分 {0}/100"],
+["Im Crafting-Assistent öffnen:", "Open in the crafting assistant:", "Abrir en el asistente de crafteo:", "Ouvrir dans l'assistant de craft :", "在打造助手中打开："],
+["Kopiert. In Discord einfach einfügen.", "Copied. Just paste it into Discord.", "Copiado. Pégalo en Discord.", "Copié. Colle-le simplement dans Discord.", "已复制。直接粘贴到 Discord 即可。"],
+["Markiere den Text und kopiere ihn mit Strg+C.", "Select the text and copy it with Ctrl+C.", "Selecciona el texto y cópialo con Ctrl+C.", "Sélectionne le texte et copie-le avec Ctrl+C.", "请选中文本并按 Ctrl+C 复制。"],
+["Der Link öffnet das Item in der Web-Version, ganz ohne Anmeldung. Wer die App schon hat, kann den Item-Text auch direkt mit Strg+V einfügen.", "The link opens the item in the web version, no sign-in needed. Anyone who already has the app can also paste the item text directly with Ctrl+V.", "El enlace abre el objeto en la versión web, sin iniciar sesión. Quien ya tenga la app puede pegar el texto del objeto con Ctrl+V.", "Le lien ouvre l'objet dans la version web, sans connexion. Qui a déjà l'appli peut aussi coller le texte de l'objet avec Ctrl+V.", "链接会在网页版中打开该物品，无需登录。已经有这个应用的人也可以直接用 Ctrl+V 粘贴物品文本。"],
+["Link kopiert.", "Link copied.", "Enlace copiado.", "Lien copié.", "链接已复制。"],
+["Geteiltes Item geöffnet: {0}", "Shared item opened: {0}", "Objeto compartido abierto: {0}", "Objet partagé ouvert : {0}", "已打开分享的物品：{0}"],
+["Der geteilte Link ist unvollständig oder beschädigt.", "The shared link is incomplete or broken.", "El enlace compartido está incompleto o dañado.", "Le lien partagé est incomplet ou endommagé.", "分享的链接不完整或已损坏。"],
+["Füge zuerst ein Item ein.", "Paste an item first.", "Pega primero un objeto.", "Colle d'abord un objet.", "请先粘贴一个物品。"]
 ];

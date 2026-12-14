@@ -193,6 +193,7 @@ th{color:var(--gold);font-weight:600}
 .form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .form2 label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
 .mode{display:flex;gap:6px;margin-bottom:10px}.mode button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.share{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px}.share textarea{min-height:140px;font-size:13px}
 .hist{margin-top:10px}.hist summary{cursor:pointer;color:var(--gold);font-size:14px;padding:6px 0}.hist #histList{display:flex;flex-direction:column;gap:4px;margin:6px 0}.hist .hi{display:flex;gap:8px;align-items:center;text-align:left;width:100%}.hist .hi b{font-weight:600}.hist .hi .small{margin-left:auto}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);border-radius:8px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100vw - 24px)}.toast[hidden]{display:none}
 .pasterow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.pasterow .small{flex:1 1 220px}
@@ -277,7 +278,9 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 <button class="b" id="save">Speichern für Vergleich</button>
 <button class="g" id="clear">Leeren</button>
 <button class="g" id="undoBtn" disabled title="Strg+Z">↶ Rückgängig</button>
+<button class="g" id="shareBtn">Teilen</button>
 </div>
+<div class="share" id="shareBox" hidden><p class="small" id="shareState"></p><textarea id="shareTxt" readonly aria-label="Text zum Teilen"></textarea><div class="row"><button class="b" id="shareCopy">Text kopieren</button><button class="g" id="shareLink">Nur Link kopieren</button><button class="g" id="shareClose">Schließen</button></div></div>
 <p class="small" id="sampleNote">Beispiel-Item zum Ausprobieren eingefügt.</p>
 <details class="hist" id="histBox"><summary>Verlauf <span id="histN"></span></summary><div id="histList"></div><button class="g" id="histClr">Verlauf leeren</button></details>
 </div>
@@ -1196,7 +1199,7 @@ let LG=store.get('poe2craft.lang',null)||((navigator.language||'de').slice(0,2) 
 function T(s,...a){let r=(LG!=='de'&&DICT[LG]&&DICT[LG][s])||s;return a.length?r.replace(/\{(\d)\}/g,(m,i)=>a[i]):r}
 const NUM=x=>LG==='de'||LG==='es'||LG==='fr'?String(x).replace('.',','):String(x);
 const STAT=[],STATA=[];
-{const skip='script,style,textarea,select:not(.st),#result,#histList,#toastTxt,#histN,#log,#savedList,#cmpSummary,#cmpOut,#patchList,#patchSrc,#tCur,#tOmen,#tEss,#tBone,#boneSteps,#paths,#bnotes,#bslots,#bkP,#bkS,#cOut1,#cOut2,#cOut2l,#cOut3,#dbstand,#bname,#onb,#blSel,#blState,#pfState,#mkItem,#mkOut,#mkBuy,#vcState,#bkInfo,#bkSrc,#bstate,#bkState,#wissenTrState,#langSel';
+{const skip='script,style,textarea,select:not(.st),#result,#shareState,#histList,#toastTxt,#histN,#log,#savedList,#cmpSummary,#cmpOut,#patchList,#patchSrc,#tCur,#tOmen,#tEss,#tBone,#boneSteps,#paths,#bnotes,#bslots,#bkP,#bkS,#cOut1,#cOut2,#cOut2l,#cOut3,#dbstand,#bname,#onb,#blSel,#blState,#pfState,#mkItem,#mkOut,#mkBuy,#vcState,#bkInfo,#bkSrc,#bstate,#bkState,#wissenTrState,#langSel';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.trim()&&!n.parentElement.closest(skip))STAT.push([n,n.nodeValue])}
  for(const el of document.querySelectorAll('[placeholder],[aria-label],[data-q],[title]'))for(const a of ['placeholder','aria-label','data-q','title'])if(el.hasAttribute(a)&&!el.closest('#result,#bslots,#bkP,#bkS'))STATA.push([el,a,el.getAttribute(a)]);}
 function applyStatic(){document.documentElement.lang=LG==='zh'?'zh-Hans':LG;for(const [n,o] of STAT){const t=o.trim();n.nodeValue=o.replace(t,T(t))}for(const [el,a,o] of STATA)el.setAttribute(a,T(o));$('#dbstand').textContent=T('Datenbasis: Version {0}, Stand {1}.',DB.meta.version,DB.meta.stand.split('-').reverse().join('.'))}
@@ -1872,6 +1875,31 @@ function renderHist(){const L=$('#histList');$('#histN').textContent=state.hist.
 $('#histList').addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(!b)return;const h=state.hist[+b.dataset.hi];if(h)takeItem(h.raw)});
 $('#histClr').addEventListener('click',()=>{const old=state.hist;state.hist=[];store.set('poe2craft.hist',[]);renderHist();undoPush(T('Verlauf geleert'),()=>{state.hist=old;store.set('poe2craft.hist',old);renderHist()})});
 renderHist();
+
+/* share */
+const SHARE_BASE='https://prolobster.github.io/poe2-crafting-assistent/';
+const b64u=u8=>b64e(u8).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64ud=s=>b64d(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4));
+async function shareEnc(txt){const raw=new TextEncoder().encode(txt);try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u(z)}catch{return 'r'+b64u(raw)}}
+async function shareDec(c){let u=b64ud(c.slice(1));if(c[0]==='z')u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());return new TextDecoder().decode(u)}
+let shareUrl='';
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch{const ta=$('#shareTxt');ta.focus();ta.select();try{return document.execCommand('copy')}catch{return false}}}
+$('#shareBtn').addEventListener('click',async()=>{
+  const it=state.cur;if(!it){$('#pasteHint').textContent=T('Füge zuerst ein Item ein.');return}
+  const e=evaluate(it);const raw=it.raw.replace(/\r/g,'').trim();
+  shareUrl=SHARE_BASE+'#i='+await shareEnc(raw);
+  const head=`**${it.name||it.base}**${it.base&&it.base!==it.name?' ('+it.base+')':''}${it.ilvl?', ilvl '+it.ilvl:''}${e.score!=null?' · '+T('Wertung {0}/100 für {1}',e.score,state.build.name):''}`;
+  const body=head+'\n```\n'+raw.replace(/```/g,"'''")+'\n```\n'+T('Im Crafting-Assistent öffnen:')+' <'+shareUrl+'>';
+  $('#shareTxt').value=body;$('#shareBox').hidden=false;
+  const ok=await copyTxt(body);
+  $('#shareState').textContent=(ok?T('Kopiert. In Discord einfach einfügen.'):T('Markiere den Text und kopiere ihn mit Strg+C.'))+' '+T('Der Link öffnet das Item in der Web-Version, ganz ohne Anmeldung. Wer die App schon hat, kann den Item-Text auch direkt mit Strg+V einfügen.');
+});
+$('#shareCopy').addEventListener('click',async()=>{const ok=await copyTxt($('#shareTxt').value);$('#shareState').textContent=ok?T('Kopiert. In Discord einfach einfügen.'):T('Markiere den Text und kopiere ihn mit Strg+C.')});
+$('#shareLink').addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText(shareUrl);ok=true}catch{}$('#shareState').textContent=ok?T('Link kopiert.'):shareUrl});
+$('#shareClose').addEventListener('click',()=>{$('#shareBox').hidden=true});
+async function shareOpen(){const m=location.hash.match(/^#i=([zr][A-Za-z0-9_-]+)$/);if(!m)return;
+  try{const t=await shareDec(m[1]);if(t&&takeItem(t)){$('#pasteHint').textContent=T('Geteiltes Item geöffnet: {0}',(state.cur&&(state.cur.name||state.cur.base))||'');history.replaceState(null,'',location.pathname+location.search)}}catch(e){$('#pasteHint').textContent=T('Der geteilte Link ist unvollständig oder beschädigt.')}}
+shareOpen();addEventListener('hashchange',shareOpen);
 
 /* chat */
 const log=$('#log');
