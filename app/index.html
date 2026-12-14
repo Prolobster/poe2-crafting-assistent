@@ -203,6 +203,7 @@ th{color:var(--gold);font-weight:600}
 .mrow .vals{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
 .mrow .vals input{width:90px}
 .eq{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0;background:var(--panel2)}.eq h3{margin-top:0}.eq.good{border-color:var(--good)}.eq.bad{border-color:var(--bad)}.eq.warn{border-color:#c9a640}
+#bdiff{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.bdslot summary{cursor:pointer;padding:4px 0}
 #cpBox textarea{width:100%;margin-top:10px}.cpsteps li{margin:6px 0}.cpc{display:inline-block;margin-left:6px;padding:1px 8px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--gold,#c9a640)}.cploop{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.cploop .calcout{font-size:26px}.cpmods li{padding:3px 0}#cpLearn summary{cursor:pointer;list-style:none}#cpLearn summary::-webkit-details-marker{display:none}#cpLearn summary h2::before{content:'▸ ';color:var(--mute)}#cpLearn[open] summary h2::before{content:'▾ '}
 .adv .advs{margin:8px 0;padding-top:6px;border-top:1px dashed var(--line)}.adv .advs:first-of-type{border-top:0}.adv ul.plain li{margin:4px 0}#advAIOut{white-space:pre-wrap;margin-top:8px;padding:8px;border-left:3px solid var(--line)}
 .eqv{font:700 20px Inter,sans-serif;margin-bottom:4px}.eq.good .eqv{color:var(--good)}.eq.bad .eqv{color:var(--bad)}.eq.warn .eqv{color:#c9a640}
@@ -345,9 +346,11 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <input id="bname-in" placeholder="z. B. Lightning Arrow Farmer (Fubgun)">
 <label for="btxt" class="small" style="display:block;margin-top:8px">Build-Text</label>
 <textarea id="btxt" placeholder="Hier den kopierten Text der Build-Seite einfügen"></textarea>
-<div class="row"><button class="b" id="bimport">Mit KI auslesen</button><button class="g" id="breset">Auf Fubgun LA zurücksetzen</button></div>
+<div class="row"><button class="b" id="bimport">Mit KI auslesen</button><button class="b" id="bupdate" type="button">Aktiven Build aktualisieren</button><button class="g" id="breset">Auf Fubgun LA zurücksetzen</button></div>
+<p class="small mute" id="bupdHint">Guide geändert? Lade den Build unter „Meine Builds“, kopiere die Guide-Seite neu, füge den Text oben ein und klick auf „Aktiven Build aktualisieren“. Name und Platz in der Liste bleiben, die Prioritäten werden neu ausgelesen. Danach siehst du, was sich geändert hat, und kannst es rückgängig machen.</p>
 <div class="row"><button class="g" id="onbGo" type="button">Ist-Stand eintragen: angelegte Ausrüstung</button></div>
 <p class="small" id="bstate"></p>
+<div id="bdiff" hidden></div>
 </div>
 <div class="box">
 <h2>Build-Notizen</h2>
@@ -1504,7 +1507,7 @@ const KEYS=MODS.map(m=>m.k);
 function saveBuild(){store.set('poe2craft.build',state.build);if(state.builds){const i=state.builds.findIndex(x=>x.name===state.build.name);const c=JSON.parse(JSON.stringify(state.build));if(i>=0)state.builds[i]=c;else state.builds.push(c);store.set('poe2craft.builds',state.builds);if(typeof renderLib==='function')renderLib()}renderBuild();renderResult();renderCmp()}
 function renderBuild(){
   const b=state.build;$('#bname').textContent=b.name;$('#bname-in').value=b.name;
-  $('#bnotes').innerHTML=`<p>${esc(T(b.notes||'Keine Notizen.'))}</p>${(b.uniques||[]).length?`<h3>Uniques</h3><ul class="plain">${b.uniques.map(u=>`<li>${esc(T(u))}</li>`).join('')}</ul>`:''}${b.src&&b.src.startsWith('https://')?`<p class="small">${T('Quelle:')} <a href="${esc(b.src)}">${esc(b.src)}</a></p>`:''}`;
+  $('#bnotes').innerHTML=`<p>${esc(T(b.notes||'Keine Notizen.'))}</p>${(b.uniques||[]).length?`<h3>Uniques</h3><ul class="plain">${b.uniques.map(u=>`<li>${esc(T(u))}</li>`).join('')}</ul>`:''}${b.src&&b.src.startsWith('https://')?`<p class="small">${T('Quelle:')} <a href="${esc(b.src)}">${esc(b.src)}</a></p>`:''}${b.upd?`<p class="small mute">${esc(T('Guide-Stand: {0}',new Date(b.upd).toLocaleDateString(LG==='zh'?'zh-CN':LG)))}</p>`:''}`;if(typeof updBtn==='function')updBtn();
   $('#bslots').innerHTML=Object.entries(DB.slots).map(([k,s])=>{const p=b.slots[k]||(b.slots[k]={fit:[],ok:[]});
     const free=KEYS.filter(x=>!p.fit.includes(x)&&!p.ok.includes(x));
     return `<div class="slotrow"><strong>${esc(T(s.name))}</strong><div>${p.fit.map(x=>`<button class="chip fit" data-s="${k}" data-k="${esc(x)}">${esc(T(x))}</button>`).join('')}${p.ok.map(x=>`<button class="chip ok" data-s="${k}" data-k="${esc(x)}">${esc(T(x))}</button>`).join('')}</div>
@@ -1515,27 +1518,60 @@ $('#bslots').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!
 $('#bslots').addEventListener('change',e=>{const s=e.target.dataset.add;if(!s||!e.target.value)return;state.build.slots[s].fit.push(e.target.value);saveBuild()});
 $('#bname-in').addEventListener('change',e=>{state.build.name=e.target.value.trim()||'Mein Build';saveBuild()});
 $('#breset').addEventListener('click',()=>{state.build=JSON.parse(JSON.stringify(DEF_BUILD));saveBuild();$('#bstate').textContent=T('Auf Fubgun Lightning Arrow zurückgesetzt.')});
-$('#bimport').addEventListener('click',async()=>{
-  const txt=$('#btxt').value.trim();const st=$('#bstate');
-  if(txt.length<80){st.textContent=T('Bitte zuerst den Text der Build-Seite einfügen.');return}
-  st.textContent=T('KI liest den Build aus … das dauert etwa eine halbe Minute.');$('#bimport').disabled=true;
-  try{
-    const s=await sampler();if(!s){st.textContent=aiMsg(T('Der KI-Zugriff ist in dieser Ansicht nicht verfügbar.'));return}
-    const prompt=`Lies aus diesem Path-of-Exile-2-Build-Guide heraus, welche Item-Mods pro Slot zum Build passen. Antworte NUR mit JSON in genau dieser Form:
+async function aiBuild(txt){
+  const s=await sampler();if(!s)return null;
+  const prompt=`Lies aus diesem Path-of-Exile-2-Build-Guide heraus, welche Item-Mods pro Slot zum Build passen. Antworte NUR mit JSON in genau dieser Form:
 {"name":"Buildname","notes":"2-4 Sätze auf ${LANG_AI[LG]}: Kernidee, Attributziele, Besonderheiten beim Gear","uniques":["Unique (wofür)"],"slots":{"bow":{"fit":[],"ok":[]},"quiver":{"fit":[],"ok":[]},"helmet":{"fit":[],"ok":[]},"body":{"fit":[],"ok":[]},"gloves":{"fit":[],"ok":[]},"boots":{"fit":[],"ok":[]},"amulet":{"fit":[],"ok":[]},"ring":{"fit":[],"ok":[]},"belt":{"fit":[],"ok":[]},"jewel":{"fit":[],"ok":[]},"other":{"fit":[],"ok":[]}}}
 "fit" = Mods, die der Guide für den Slot ausdrücklich will oder die klar zum Schaden/Überleben des Builds passen. "ok" = brauchbar zum Mitnehmen, aber nicht Ziel. Verwende in fit/ok AUSSCHLIESSLICH diese Bezeichnungen: ${JSON.stringify(KEYS)}. Sagt der Guide zu einem Slot nichts, nimm Leben und Resistenzen als fit. Nutzt der Build keinen Bogen, lass bow und quiver leer oder fülle sie sinngemäß für seine Waffe.
 
 GUIDE-TEXT:
 ${txt.slice(0,60000)}`;
-    const v=await s.json(prompt,{modelTier:'complex',cache:false});
-    if(!v||!v.slots)throw {message:'Antwort ohne Slot-Daten'};
-    const typed=$('#bname-in').value.trim();
-    const nb={name:typed&&typed!==state.build.name?typed:String(v.name||'Importierter Build'),notes:String(v.notes||''),uniques:(Array.isArray(v.uniques)?v.uniques:[]).map(String).slice(0,12),src:'',slots:{}};
-    for(const k of Object.keys(DB.slots)){const p=v.slots[k]||{};const f=(Array.isArray(p.fit)?p.fit:[]).filter(x=>KEYS.includes(x));nb.slots[k]={fit:f,ok:(Array.isArray(p.ok)?p.ok:[]).filter(x=>KEYS.includes(x)&&!f.includes(x))}}
-    state.build=nb;saveBuild();st.textContent=T('Build übernommen: {0}. Prüf unten die Prioritäten und pass sie bei Bedarf an.',nb.name);if(!Object.keys(state.gear).length){st.textContent+=' '+T('Als Nächstes trägst du deine angelegte Ausrüstung ein.');setTimeout(onbStart,1500)}
-  }catch(err){st.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Konnte den Build nicht auslesen:')+' '+(err?.message||'?')}
-  finally{$('#bimport').disabled=false}
+  const v=await s.json(prompt,{modelTier:'complex',cache:false});
+  if(!v||!v.slots)throw {message:'Antwort ohne Slot-Daten'};
+  const nb={name:String(v.name||'Importierter Build'),notes:String(v.notes||''),uniques:(Array.isArray(v.uniques)?v.uniques:[]).map(String).slice(0,12),src:'',upd:new Date().toISOString().slice(0,10),slots:{}};
+  for(const k of Object.keys(DB.slots)){const p=v.slots[k]||{};const f=(Array.isArray(p.fit)?p.fit:[]).filter(x=>KEYS.includes(x));nb.slots[k]={fit:f,ok:(Array.isArray(p.ok)?p.ok:[]).filter(x=>KEYS.includes(x)&&!f.includes(x))}}
+  return nb}
+function aiErr(err){return err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Konnte den Build nicht auslesen:')+' '+(err?.message||'?')}
+function buildDiff(a,b){const R=[];
+  for(const [k,s] of Object.entries(DB.slots)){const pa=a.slots[k]||{fit:[],ok:[]},pb=b.slots[k]||{fit:[],ok:[]};const L=[];
+    const ra=x=>pa.fit.includes(x)?'fit':pa.ok.includes(x)?'ok':'',rb=x=>pb.fit.includes(x)?'fit':pb.ok.includes(x)?'ok':'';
+    for(const x of new Set([...pa.fit,...pa.ok,...pb.fit,...pb.ok])){const o=ra(x),n=rb(x);if(o===n)continue;
+      const lab=r=>T(r==='fit'?'passt':'okay');
+      L.push(!o?['good','+ '+T(x)+' ('+lab(n)+')']:!n?['bad','− '+T(x)]:[n==='fit'?'good':'',T('{0}: {1} statt {2}',T(x),lab(n),lab(o))])}
+    if(L.length)R.push([T(s.name),L])}
+  const un=u=>String(u).split(' (')[0].trim().toLowerCase();const ua=a.uniques||[],ub=b.uniques||[],na=ua.map(un),nbn=ub.map(un);const uL=[...ub.filter(u=>!na.includes(un(u))).map(u=>['good','+ '+u]),...ua.filter(u=>!nbn.includes(un(u))).map(u=>['bad','− '+u])];
+  if(uL.length)R.push([T('Uniques'),uL]);return R}
+function showDiff(R,name){const box=$('#bdiff');box.hidden=false;
+  box.innerHTML=`<h3>${esc(T('Was sich bei {0} geändert hat',name))}</h3>`+(R.length?R.map(([n,L])=>{const np=L.filter(x=>x[1].startsWith('+')).length,nm=L.filter(x=>x[1].startsWith('−')).length,nc=L.length-np-nm;return `<details class="bdslot"${L.length<=4?' open':''}><summary class="small"><b>${esc(n)}</b> · ${esc([np?T('{0} neu',np):'',nm?T('{0} weg',nm):'',nc?T('{0} anders gewichtet',nc):''].filter(Boolean).join(', '))}</summary><ul class="plain small">${L.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul></details>`}).join(''):`<p class="small">${esc(T('Keine Änderungen an den Prioritäten. Der Guide passt noch zu deinem gespeicherten Build.'))}</p>`)+`<button class="g" id="bdiffX" type="button">${esc(T('Ausblenden'))}</button>`}
+$('#bdiff').addEventListener('click',e=>{if(e.target.id==='bdiffX')$('#bdiff').hidden=true});
+$('#bimport').addEventListener('click',async()=>{
+  const txt=$('#btxt').value.trim();const st=$('#bstate');
+  if(txt.length<80){st.textContent=T('Bitte zuerst den Text der Build-Seite einfügen.');return}
+  st.textContent=T('KI liest den Build aus … das dauert etwa eine halbe Minute.');$('#bimport').disabled=$('#bupdate').disabled=true;$('#bdiff').hidden=true;
+  try{
+    const nb=await aiBuild(txt);if(!nb){st.textContent=aiMsg(T('Der KI-Zugriff ist in dieser Ansicht nicht verfügbar.'));return}
+    const typed=$('#bname-in').value.trim();if(typed&&typed!==state.build.name)nb.name=typed;
+    let dup=false;if(state.builds&&state.builds.some(x=>x.name===nb.name)){dup=nb.name;let n=2;while(state.builds.some(x=>x.name===nb.name+' ('+n+')'))n++;nb.name+=' ('+n+')'}
+    state.build=nb;saveBuild();st.textContent=T('Build übernommen: {0}. Prüf unten die Prioritäten und pass sie bei Bedarf an.',nb.name);if(dup)st.textContent+=' '+T('„{0}“ gab es schon, darum als neuer Eintrag gespeichert. Zum Überschreiben lade den alten Build und nutze „aktualisieren“.',dup);if(!Object.keys(state.gear).length){st.textContent+=' '+T('Als Nächstes trägst du deine angelegte Ausrüstung ein.');setTimeout(onbStart,1500)}
+  }catch(err){st.textContent=aiErr(err)}
+  finally{$('#bimport').disabled=$('#bupdate').disabled=false}
 });
+$('#bupdate').addEventListener('click',async()=>{
+  const txt=$('#btxt').value.trim();const st=$('#bstate');const cur=state.build;
+  if(txt.length<80){st.textContent=T('Kopiere die Guide-Seite von {0} neu und füge den Text oben ein, dann noch einmal klicken.',cur.name);$('#btxt').focus();return}
+  st.textContent=T('KI liest den neuen Stand von {0} aus … das dauert etwa eine halbe Minute.',cur.name);$('#bimport').disabled=$('#bupdate').disabled=true;$('#bdiff').hidden=true;
+  try{
+    const nb=await aiBuild(txt);if(!nb){st.textContent=aiMsg(T('Der KI-Zugriff ist in dieser Ansicht nicht verfügbar.'));return}
+    const old=JSON.parse(JSON.stringify(cur));const oldList=state.builds?JSON.parse(JSON.stringify(state.builds)):null;
+    nb.name=cur.name;nb.src=cur.src||'';
+    state.build=nb;saveBuild();
+    undoPush(T('Build aktualisiert'),()=>{state.build=old;if(oldList){state.builds=oldList;store.set('poe2craft.builds',oldList)}saveBuild();$('#bdiff').hidden=true;$('#bstate').textContent=T('Alter Stand von {0} wiederhergestellt.',old.name)});
+    const R=buildDiff(old,nb);showDiff(R,nb.name);
+    st.textContent=T('{0} ist aktualisiert (Stand {1}). Eigene Anpassungen an den Prioritäten wurden dabei überschrieben, mit Rückgängig holst du den alten Stand zurück.',nb.name,new Date().toLocaleDateString(LG==='zh'?'zh-CN':LG));
+  }catch(err){st.textContent=aiErr(err)}
+  finally{$('#bimport').disabled=$('#bupdate').disabled=false}
+});
+function updBtn(){const b=$('#bupdate');if(b)b.textContent=T('{0} aktualisieren',state.build.name.length>28?state.build.name.slice(0,26)+'…':state.build.name)}
 renderBuild();
 
 /* ===== Ausrüstung ===== */
