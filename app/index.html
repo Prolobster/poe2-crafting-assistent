@@ -145,6 +145,9 @@ button.g:hover{border-color:var(--gold)}
 .tip .m.imp{color:#b9b0a2}.tip .m.frac{color:#c9b38a}.tip .m.des{color:#c08ae6}.tip .m.rune{color:#9fd0e0}
 .tip .tag{font-size:11px;border:1px solid #4a3a26;border-radius:3px;padding:0 4px;color:#a89a85;flex:none}
 .tip .tag.hi{border-color:#7fd17f;color:#7fd17f}.tip .tag.mid{border-color:#e0c060;color:#e0c060}.tip .tag.lo{border-color:#e06a5a;color:#e06a5a}
+.lvslot{border-top:1px solid var(--line);padding:6px 0}.lvslot summary{cursor:pointer;padding:4px 0}ul.lvl li{padding:5px 0;font-size:14px;line-height:1.45;border-bottom:1px dashed var(--line)}ul.lvl li:last-child{border-bottom:0}#lvAIOut{white-space:pre-wrap;margin-top:8px}
+.news{margin:10px 0 4px;border:1px solid #c8a16566;background:#1d170f;border-radius:10px;padding:12px 14px}.news ul{margin:6px 0 4px 18px;padding:0}.news li{margin:3px 0;font-size:14px}
+#pcAIOut{white-space:pre-wrap;margin-top:8px;padding:8px;border-left:3px solid var(--line)}.pc a.lbtn{text-decoration:none}
 .chip{display:inline-flex;align-items:center;gap:4px;border-radius:14px;padding:4px 10px;margin:3px 4px 3px 0;font-size:13px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:32px}
 a.b{background:var(--gold);color:#1a120a;border-radius:6px;font:600 15px Inter,sans-serif;padding:10px 16px;min-height:44px}
 .chip input{width:18px;height:18px;margin:0}
@@ -264,6 +267,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <header><div class="wrap">
 <div class="top"><h1>Crafting-Assistent</h1><label class="lang">Sprache · Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="zh">简体中文</option></select><span>KI-übersetzt</span><button class="g aibtn" id="aiBtn" type="button">KI-Einstellungen</button><button class="g aibtn" id="tipsBtn" type="button" aria-pressed="true">Begriffe erklären: an</button><button class="g aibtn" id="fbBtn" type="button">Feedback</button></label></div>
 <p>Item im Spiel mit Strg+Alt+C kopieren (zeigt Präfix, Suffix und Tier), hier einfügen, bewerten lassen und den nächsten Crafting-Schritt planen. Bewertet wird gegen deinen Build: <strong id="bname"></strong>. <span id="dbstand"></span></p>
+<div id="newsBar" class="news" role="status" hidden></div>
 <nav role="tablist">
 <button role="tab" data-v="analyse" aria-selected="true">Analyse &amp; Chat</button>
 <button role="tab" data-v="build" aria-selected="false">Mein Build</button>
@@ -374,6 +378,15 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <div class="row"><button class="g" id="pfUp" type="button">Jetzt sichern</button><button class="g" id="pfDown" type="button">Aus Konto laden</button></div></div>
 <p class="small" id="pfState"></p>
 </div>
+</div>
+<div class="box" id="lvBox" style="margin-top:18px">
+<h2>Leveling-Begleiter</h2>
+<p class="small">Trag dein aktuelles Level ein. Die App zeigt pro Slot, welche Mods aus deinem Build jetzt schon rollen können, welche Stufe (Tier) höchstens drin ist und ab welchem Item-Level die nächste Stufe kommt. Items, die du findest, haben ungefähr das Level des Gebiets, in der Kampagne also grob dein eigenes Level.</p>
+<div class="row" style="align-items:flex-end"><label class="small">Dein Level<br><input type="number" id="lvIn" min="1" max="100" inputmode="numeric" style="width:96px"></label><button class="g" id="lvMinus" type="button">−5</button><button class="g" id="lvPlus" type="button">+5</button><label class="small">Item-Level prüfen<br><input type="number" id="lvIl" min="1" max="100" inputmode="numeric" style="width:96px" placeholder="= Level"></label></div>
+<p class="small" id="lvPhase"></p>
+<div id="lvSlots"></div>
+<div class="row"><button class="g" id="lvAI" type="button">KI: Was zählt auf diesem Level?</button></div>
+<div id="lvAIOut" class="small" hidden></div>
 </div>
 <div class="box" style="margin-top:18px">
 <h2>Mod-Prioritäten pro Slot</h2>
@@ -588,7 +601,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <button class="g" id="fbClose">Schließen</button>
 </div></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button class="g" id="toastUndo">Rückgängig</button></div>
-<footer class="wrap foot"><details><summary>Datenschutz und Kontakt</summary>
+<footer class="wrap foot"><p><button class="g" id="newsOpen" type="button">Was ist neu?</button> <span class="small mute" id="appVer"></span></p><details><summary>Datenschutz und Kontakt</summary>
 <p>Der Betreiber dieser Seite erhebt und speichert keine personenbezogenen Daten. Es gibt kein Konto, keinen Login, kein Tracking und keine Werbung.</p>
 <p><b>Im Browser:</b> Builds, Items, Ausrüstung und Einstellungen speichert die Seite nur im lokalen Speicher deines Browsers. Du löschst sie, indem du die Websitedaten im Browser löschst.</p>
 <p><b>Profil-Code:</b> Der Code enthält nur diese Spieldaten, keine Namen oder Adressen. Er wird nirgends hochgeladen. Wer den Code hat, kann dein Profil laden, teile ihn also nur bewusst.</p>
@@ -1147,10 +1160,63 @@ const MODS=[
 const CLASSMAP=[[/bow|bogen|bögen/i,'bow'],[/quiver|köcher/i,'quiver'],[/helmet|helm/i,'helmet'],[/body armour|körperrüstung|brust/i,'body'],[/gloves|handschuh/i,'gloves'],[/boots|stiefel/i,'boots'],[/amulet|amulett/i,'amulet'],[/ring/i,'ring'],[/belt|gürtel/i,'belt'],[/jewel|juwel/i,'jewel']];
 const RAR={rare:'rare',selten:'rare',magic:'magic',magisch:'magic',unique:'unique',einzigartig:'unique',normal:'normal'};
 
+// Deutsche Spieltexte: Mods, Basen, Uniques (Daten: de.json aus Exiled-Exchange-2, MIT)
+let DEUR=null,DE=null,DEP=null,DEF=null,DER=null,DEB=null,DEBR=null,DEU=null,DES=null;
+const DE_TOK=/[+-]?(?:\d+(?:[.,]\d+)?)?\([+-]?\d+(?:[.,]\d+)?\s*[-–]\s*[+-]?\d+(?:[.,]\d+)?\)|[+-]?\d+(?:[.,]\d+)?/g;
+function deKey(s,toks){return s.replace(DE_TOK,m=>{if(toks)toks.push(m);return '#'}).replace(/\+#/g,'#').replace(/\s+/g,' ').trim().toLowerCase()}
+const DE_NEG=[['increased','reduced'],['more','less'],['erhöht','verringert']];
+function deSwap(s){for(const [a,b] of DE_NEG){if(s.includes(a))return s.replace(a,b);if(s.includes(b))return s.replace(b,a)}return s}
+function deLoad(){if(DEP)return DEP;DEP=fetch('de.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  DE=d;DEF=new Map();DER=new Map();
+  for(const [g,e,neg] of [['Angriffe mit Bögen feuern einen zusätzlichen Pfeil','Bow Attacks fire an additional Arrow'],['Angriffe mit Armbrüsten feuern einen zusätzlichen Bolzen','Crossbow Attacks fire an additional Bolt'],...d.stats]){const kg=deKey(g),en=neg?deSwap(e):e,ke=deKey(en);
+    if((kg.match(/#/g)||[]).length!==(ke.match(/#/g)||[]).length)continue;
+    if(!DEF.has(kg))DEF.set(kg,en);if(!DER.has(ke)||!neg&&DER.get(ke).neg)DER.set(ke,{g,neg:!!neg})}
+  DEB=d.bases;DEBR={};for(const [g,[e]] of Object.entries(DEB))if(!DEBR[e])DEBR[e]=g;
+  DEU=d.uniques;DEUR={};for(const [g,e] of Object.entries(DEU))DEUR[e]=g;DES=Object.keys(DEB).sort((a,b)=>b.length-a.length);
+  deRefresh();return d}).catch(()=>{DEP=null});return DEP}
+function deRefresh(){try{if($('#itxt').value&&isDE($('#itxt').value))load($('#itxt').value);else renderResult();renderSaved();renderGear();if(MD){initExtras();if(typeof fillRowsKeep==='function'&&$('#bkBase').value!=='')fillRowsKeep($('#bkBase').value)}}catch(e){}}
+const isDE=t=>/^(gegenstandsklasse|seltenheit)\s*:/im.test(t);
+// eine deutsche Mod-Zeile ins Englische (null = unbekannt)
+function deLine(l){if(!DEF)return null;const toks=[];const en=DEF.get(deKey(l,toks));if(!en)return null;let i=0;
+  return en.replace(/#/g,()=>(toks[i++]??'#').replace(/(\d),(\d)/g,'$1.$2'))}
+// englische Vorlage/Zeile ins Deutsche, für die Anzeige
+function enDe(l){if(!DER||!l)return l;return l.split(' / ').map(p=>{const r=DER.get(deKey(p));if(!r)return p;const toks=p.match(new RegExp('\\+#|#|'+DE_TOK.source,'g'))||[];let i=0;
+  return r.g.replace(/[+]?#/g,()=>{let t=toks[i++];if(t==null)return '#';if(r.neg)t=t.replace(/^-/,'');return NUM(t).replace(/\.(?=\d)/g,',')})}).join(' / ')}
+const deUI=()=>LG==='de'&&!!DER;
+function MT(m){return deUI()?(m.o||enDe(m.t)):m.t}
+function ML(s){return deUI()?enDe(s):s}
+function BN(b){return deUI()&&b&&(DEBR[b]||DEUR[b])||b}
+const DE_FLAG={implizit:'implicit',rune:'rune',verzauberung:'enchant',verzaubert:'enchant',verstärkung:'enchant',brüchig:'fractured',gebrochen:'fractured',entweiht:'desecrated',angefertigt:'crafted'};
+const DE_RAR={normal:'Normal',magisch:'Magic',selten:'Rare',einzigartig:'Unique'};
+// ganzer Item-Text: Zeile für Zeile übersetzen, Originale merken
+function deText(txt){const orig=new Map();if(!DEF||!isDE(txt))return {txt,orig};
+  const L=txt.replace(/\r/g,'').split('\n');let head=true,cls=null,clsAt=-1,rar='';const out=[];
+  L.forEach((raw,idx)=>{const l=raw.trim();let m,o=raw;
+    if(/^-{4,}$/.test(l)){head=false;out.push(raw);return}
+    if(head){
+      if(m=l.match(/^gegenstandsklasse\s*:\s*(.*)$/i)){clsAt=out.length;out.push('Item Class: '+m[1]);return}
+      if(m=l.match(/^seltenheit\s*:\s*(.*)$/i)){rar=(m[1]||'').toLowerCase();out.push('Rarity: '+(DE_RAR[rar]||m[1]));return}
+      if(l){let e=null;
+        if(DEB[l]){e=DEB[l][0];cls=DEB[l][1]}
+        else if(DEU[l])e=DEU[l];
+        else if(rar==='magisch'){const b=DES.find(b=>l.includes(b));if(b){e=DEB[b][0];cls=DEB[b][1]}}
+        if(e){out.push(e);orig.set(e,l);return}}
+      out.push(raw);return}
+    if(m=l.match(/^gegenstandsstufe\s*:\s*(\d+)/i)){out.push('Item Level: '+m[1]);return}
+    if(/^(verderbt|korrumpiert)$/i.test(l)){out.push('Corrupted');return}
+    if(/^\{.*\}$/.test(l)){out.push(l.replace(/Präfix-Modifikator/i,'Prefix Modifier').replace(/Suffix-Modifikator/i,'Suffix Modifier').replace(/Impliziter Modifikator/i,'Implicit Modifier').replace(/Entweihte?r?s?\b/i,'Desecrated').replace(/Brüchige?r?s?\b/i,'Fractured').replace(/\bStufe\s*:/i,'Tier:').replace(/\bRang\s*:/i,'Rank:'));return}
+    if(l&&!/:\s/.test(l)){const fm=l.match(/\s*\(([^()]+)\)\s*$/);let core=l,fl='';
+      if(fm&&DE_FLAG[fm[1].toLowerCase()]){core=l.slice(0,fm.index);fl=' ('+DE_FLAG[fm[1].toLowerCase()]+')'}
+      const e=deLine(core);if(e){const t=e+fl;out.push(t);orig.set(t.replace(/\s*\((implicit|rune|enchant|fractured|desecrated|crafted)\)\s*$/i,''),core.trim());return}}
+    out.push(raw)});
+  if(clsAt>=0&&cls)out[clsAt]='Item Class: '+cls;
+  return {txt:out.join('\n'),orig}}
+
 function parse(txt){
+  if(txt&&isDE(txt)&&!DEF)deLoad();const DT=deText(txt||'');
   const it={raw:txt,name:'',base:'',rarity:'normal',cls:'',slot:'other',ilvl:0,corrupted:false,props:[],mods:[]};
   if(!txt.trim())return null;
-  const secs=txt.replace(/\r/g,'').split(/\n-{4,}\n?/).map(s=>s.split('\n').map(l=>l.trim()).filter(Boolean));
+  const secs=DT.txt.replace(/\r/g,'').split(/\n-{4,}\n?/).map(s=>s.split('\n').map(l=>l.trim()).filter(Boolean));
   const head=secs[0]||[];
   for(const l of head){
     let m;
@@ -1180,12 +1246,13 @@ function parse(txt){
       const mod={t:l.replace(/\s*\((implicit|implizit|rune|enchant|verzaubert|fractured|gebrochen|desecrated|entweiht|crafted)\)\s*$/i,''),flag:''};
       const fl=l.match(/\((implicit|implizit|rune|enchant|verzaubert|fractured|gebrochen|desecrated|entweiht|crafted)\)\s*$/i);
       if(fl)mod.flag=fl[1].toLowerCase();
+      {const o=DT.orig.get(mod.t);if(o)mod.o=o}
       if(meta){mod.a=meta.a;mod.tier=meta.t;mod.n=meta.n;if(meta.des)mod.flag=mod.flag||'desecrated';if(meta.frac)mod.flag=mod.flag||'fractured';mod.exact=meta.a!=='?';}
       if(/implicit|implizit/.test(mod.flag))mod.a='i';
       if(/rune|enchant|verzaubert/.test(mod.flag))mod.a='r';
-      const d=MODS.find(x=>x.re.test(mod.t));
+      const tq=mod.t.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,'');const d=MODS.find(x=>x.re.test(tq));
       mod.k=d?d.k:'';mod.w=d?d.w:1;
-      if(!mod.a){const g=affixFromData(mod.t);mod.a=g||(d?d.a:'?');if(g)mod.exact=true}
+      if(!mod.a){const g=affixFromData(tq);mod.a=g||(d?d.a:'?');if(g)mod.exact=true}
       if(/^(p|s|d)$/.test(mod.a)||mod.a==='?'){if(mod.a==='d')mod.a=d?d.a:'?';mod.des=/desecrat|entweih/.test(mod.flag)}
       if(meta&&meta.a==='?'&&!mod.exact){}
       if(!meta&&secIsJunk(l))continue;
@@ -1242,8 +1309,8 @@ function tipHTML(it){
   const ex=it.mods.filter(m=>m.a!=='i'&&m.a!=='r'), im=it.mods.filter(m=>m.a==='i'||m.a==='r');
   const ml=m=>{const c=/fractur|gebrochen/.test(m.flag)?'frac':m.des?'des':m.a==='i'?'imp':m.a==='r'?'rune':'';
     const tag=m.a==='p'?'P':m.a==='s'?'S':m.a==='i'?'impl':m.a==='r'?'Rune':'?';
-    return `<div class="m ${c}"><span class="tag ${m.a==='p'||m.a==='s'||m.a==='?'?(m.r==='fit'?'hi':m.r==='ok'?'mid':'lo'):''}" title="${T(m.r==='fit'?'passt zum Build':m.r==='ok'?'okay':'passt nicht')}">${tag}${m.tier?' T'+m.tier:''}${m.exact===false||(!m.exact&&/[ps]/.test(m.a))?'*':''}</span><span>${esc(m.t)}</span></div>`};
-  return `<div class="tip ${cls}"><div class="hd">${esc(it.name)}${it.base!==it.name?'<br>'+esc(it.base):''}</div>
+    return `<div class="m ${c}"><span class="tag ${m.a==='p'||m.a==='s'||m.a==='?'?(m.r==='fit'?'hi':m.r==='ok'?'mid':'lo'):''}" title="${T(m.r==='fit'?'passt zum Build':m.r==='ok'?'okay':'passt nicht')}">${tag}${m.tier?' T'+m.tier:''}${m.exact===false||(!m.exact&&/[ps]/.test(m.a))?'*':''}</span><span title="${esc(m.o||m.t)}">${esc(MT(m))}</span></div>`};
+  return `<div class="tip ${cls}"><div class="hd">${esc(BN(it.name))}${it.base!==it.name?'<br>'+esc(BN(it.base)):''}</div>
   ${it.props.length?`<div class="sec small">${it.props.slice(0,6).map(esc).join('<br>')}</div>`:''}
   ${im.length?`<div class="sec">${im.map(ml).join('')}</div>`:''}
   <div class="sec">${ex.map(ml).join('')||'<span class="small">'+T('keine Mods erkannt')+'</span>'}</div>
@@ -1262,7 +1329,7 @@ function renderResult(){
   <h3>${T('Passt es zu {0}?',esc(state.build.name))}</h3>
   ${[['Präfixe',e.fitP],['Suffixe',e.fitS]].concat(e.fitU.fit+e.fitU.ok+e.fitU.no?[['Ohne Präfix/Suffix-Info',e.fitU]]:[]).map(([n,f])=>`<div class="small">${T(n)}</div><div class="fitrow"><div class="good"><b>${f.fit}</b>${T('passt')}</div><div style="color:#c9a640"><b>${f.ok}</b>${T('okay')}</div><div class="bad"><b>${f.no}</b>${T('passt nicht')}</div></div>`).join('')}
   <div class="small">${it.mods.filter(m=>['p','s','?'].includes(m.a)&&m.r!=='no').map(m=>esc(T(m.k))+' ('+T(m.r==='fit'?'passt':'okay')+')').join(', ')||T('Kein Mod passt zu den Prioritäten.')}</div>
-  ${advHTML(it,e)}${eqHTML(it)}<h3>${T('Nächste Schritte')}</h3><ul class="plain">${e.tips.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
+  ${advHTML(it,e)}${typeof pcHTML==='function'?pcHTML(it,e):''}${eqHTML(it)}<h3>${T('Nächste Schritte')}</h3><ul class="plain">${e.tips.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
   if(typeof renderOnb==='function')try{renderOnb()}catch{}
 }
 
@@ -1330,7 +1397,7 @@ Adds 3 to 71 Lightning Damage
 function load(txt){
   const it=parse(txt);
   if(it){const sel=$('#slotSel').value;if(state.manualSlot)it.slot=sel;else $('#slotSel').value=it.slot}
-  state.cur=it;renderResult();if(typeof histNote==='function')histNote(it);
+  state.pcStep=0;state.cur=it;renderResult();if(typeof histNote==='function')histNote(it);
 }
 $('#itxt').value=SAMPLE;load(SAMPLE);
 $('#itxt').addEventListener('input',e=>{state.manualSlot=false;$('#sampleNote').hidden=true;load(e.target.value)});
@@ -1364,7 +1431,7 @@ function renderCmp(){
   if(items.length<2){$('#cmpSummary').innerHTML='<span class="mute">'+T('Wähle mindestens zwei Items.')+'</span>';return}
   const best=[...items].sort((a,b)=>(b.e.score??0)-(a.e.score??0));
   const keys=new Set(items.flatMap(x=>x.it.mods.map(m=>m.k).filter(Boolean)));
-  const rows=[...keys].map(k=>`<tr><td>${esc(T(k))}</td>${items.map(x=>{const m=x.it.mods.find(m=>m.k===k);return `<td>${m?esc(m.t):'<span class="mute">–</span>'}</td>`}).join('')}</tr>`).join('');
+  const rows=[...keys].map(k=>`<tr><td>${esc(T(k))}</td>${items.map(x=>{const m=x.it.mods.find(m=>m.k===k);return `<td>${m?esc(MT(m)):'<span class="mute">–</span>'}</td>`}).join('')}</tr>`).join('');
   $('#cmpSummary').innerHTML=`<p>${T('{0} liegt mit {1} Punkten vorn, {2} vor {3}.','<strong class="good">'+esc(best[0].it.name)+'</strong>',best[0].e.score,best[0].e.score-best[1].e.score,esc(best[1].it.name))}</p>
   ${items.map(x=>`<div class="small">${esc(x.it.name)}</div><div class="bar"><i style="width:${x.e.score??0}%"></i></div>`).join('')}
   <div class="scroll"><table><thead><tr><th>${T('Mod')}</th>${items.map(x=>`<th>${esc(x.it.name)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -1430,7 +1497,7 @@ renderWissen();
 
 /* item builder (Daten: mods.json) */
 var MD=null;
-const fetchMD=fetch('mods.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MD=d;d.groups.forEach(g=>{g.re=null});initBK();initExtras();if(state.cur&&!/^\{/m.test(state.cur.raw))load($('#itxt').value)}).catch(()=>{$('#bkState').textContent='Die Mod-Daten konnten nicht geladen werden.'});
+const fetchMD=fetch('mods.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MD=d;d.groups.forEach(g=>{g.re=null});initBK();initExtras();if(LG==='de')deLoad();renderLv();if(state.cur&&!/^\{/m.test(state.cur.raw))load($('#itxt').value)}).catch(()=>{$('#bkState').textContent='Die Mod-Daten konnten nicht geladen werden.'});
 function grpRe(g){if(g.re)return g.re;const parts=g.l.split(' / ').map(l=>l.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/#/g,'-?[\\d.]+'));return g.re=parts.map(x=>new RegExp('^'+x+'$','i'))}
 function affixFromData(t){
   if(!MD)return null;const line=t.split(' / ')[0].trim();const types=new Set();
@@ -1448,13 +1515,13 @@ function initBK(){
 function fillBases(){
   const c=MD.classes[+$('#bkCls').value];bk.cls=c;
   const subs=[...new Set(c.b.map(b=>b[1]))];
-  $('#bkBase').innerHTML=subs.map(s=>{const opts=c.b.map((b,i)=>[b,i]).filter(([b])=>b[1]===s).map(([b,i])=>`<option value="${i}">${esc(b[0])}${b[2]?' ('+T('Stufe {0}',b[2])+')':''}</option>`).join('');return s?`<optgroup label="${esc(s)}">${opts}</optgroup>`:opts}).join('');
+  $('#bkBase').innerHTML=subs.map(s=>{const opts=c.b.map((b,i)=>[b,i]).filter(([b])=>b[1]===s).map(([b,i])=>`<option value="${i}">${esc(BN(b[0]))}${b[2]?' ('+T('Stufe {0}',b[2])+')':''}</option>`).join('');return s?`<optgroup label="${esc(s)}">${opts}</optgroup>`:opts}).join('');
   const last=c.b.length-1;$('#bkBase').value=String(c.id==='bow'?Math.max(0,c.b.findIndex(b=>b[0]==='Gemini Bow')):last);
   bk.rows={p:[{},{},{}],s:[{},{},{}]};fillRows();
 }
 function pool(){const x=MD.xpools&&bk.base[6]!=null?MD.xpools[bk.base[6]]:[];return [...MD.pools[bk.base[4]],...x].map(i=>[i,MD.groups[i]])}
 function xTag(g){return g.x==='des'?T('Entweiht · {0}',g.xs):g.x==='ess'?T('Essenz'):''}
-function gLabel(g){return (g.x?'['+xTag(g)+'] ':'')+g.l}
+function gLabel(g){return (g.x?'['+xTag(g)+'] ':'')+ML(g.l)}
 function fillRows(){
   bk.base=bk.cls.b[+$('#bkBase').value];
   const il=+$('#bkIlvl').value||1, n=$('#bkRar').value==='rare'?3:1;
@@ -1509,6 +1576,7 @@ function saveBuild(){store.set('poe2craft.build',state.build);if(state.builds){c
 function renderBuild(){
   const b=state.build;$('#bname').textContent=b.name;$('#bname-in').value=b.name;
   $('#bnotes').innerHTML=`<p>${esc(T(b.notes||'Keine Notizen.'))}</p>${(b.uniques||[]).length?`<h3>Uniques</h3><ul class="plain">${b.uniques.map(u=>`<li>${esc(T(u))}</li>`).join('')}</ul>`:''}${b.src&&b.src.startsWith('https://')?`<p class="small">${T('Quelle:')} <a href="${esc(b.src)}">${esc(b.src)}</a></p>`:''}${b.upd?`<p class="small mute">${esc(T('Guide-Stand: {0}',new Date(b.upd).toLocaleDateString(LG==='zh'?'zh-CN':LG)))}</p>`:''}`;if(typeof updBtn==='function')updBtn();
+  if(typeof renderLv==='function')renderLv();
   $('#bslots').innerHTML=Object.entries(DB.slots).map(([k,s])=>{const p=b.slots[k]||(b.slots[k]={fit:[],ok:[]});
     const free=KEYS.filter(x=>!p.fit.includes(x)&&!p.ok.includes(x));
     return `<div class="slotrow"><strong>${esc(T(s.name))}</strong><div>${p.fit.map(x=>`<button class="chip fit" data-s="${k}" data-k="${esc(x)}">${esc(T(x))}</button>`).join('')}${p.ok.map(x=>`<button class="chip ok" data-s="${k}" data-k="${esc(x)}">${esc(T(x))}</button>`).join('')}</div>
@@ -1564,7 +1632,7 @@ $('#bupdate').addEventListener('click',async()=>{
   try{
     const nb=await aiBuild(txt);if(!nb){st.textContent=aiMsg(T('Der KI-Zugriff ist in dieser Ansicht nicht verfügbar.'));return}
     const old=JSON.parse(JSON.stringify(cur));const oldList=state.builds?JSON.parse(JSON.stringify(state.builds)):null;
-    nb.name=cur.name;nb.src=cur.src||'';
+    nb.name=cur.name;nb.src=cur.src||'';if(cur.lvl){nb.lvl=cur.lvl;nb.lvlAt=cur.lvlAt}
     state.build=nb;saveBuild();
     undoPush(T('Build aktualisiert'),()=>{state.build=old;if(oldList){state.builds=oldList;store.set('poe2craft.builds',oldList)}saveBuild();$('#bdiff').hidden=true;$('#bstate').textContent=T('Alter Stand von {0} wiederhergestellt.',old.name)});
     const R=buildDiff(old,nb);showDiff(R,nb.name);
@@ -1650,12 +1718,12 @@ function renderTrade(){
   if(!MD)return;const slot=$('#trSlot').value||'bow';const p=state.build.slots[slot]||{fit:[],ok:[]};
   const rows=[];for(const [lab,fit] of [...p.fit.map(x=>[x,1]),...p.ok.map(x=>[x,0])])for(const g of labelGroups(slot,lab))if(!rows.some(r=>r.g===g))rows.push({lab,fit,g});
   state.trRows=rows;
-  $('#trMods').innerHTML=rows.length?rows.map((r,i)=>`<div class="mrow" style="grid-template-columns:auto minmax(0,1fr) 90px;align-items:center"><input type="checkbox" data-tri="${i}" ${r.fit?'checked':''} style="width:20px;height:20px"><span class="small"><b style="color:${r.fit?'var(--good)':'#c9a640'}">${esc(T(r.lab))}</b><br>${esc(r.g.l)} <span class="mute">(${r.g.t==='p'?T('Präfix'):T('Suffix')})</span></span><input type="number" step="any" data-trv="${i}" value="${minOf(r.g)}" aria-label="Min"></div>`).join(''):`<p class="small">${T('Für diesen Slot stehen keine Mods im Build-Profil.')}</p>`;
+  $('#trMods').innerHTML=rows.length?rows.map((r,i)=>`<div class="mrow" style="grid-template-columns:auto minmax(0,1fr) 90px;align-items:center"><input type="checkbox" data-tri="${i}" ${r.fit?'checked':''} style="width:20px;height:20px"><span class="small"><b style="color:${r.fit?'var(--good)':'#c9a640'}">${esc(T(r.lab))}</b><br>${esc(ML(r.g.l))} <span class="mute">(${r.g.t==='p'?T('Präfix'):T('Suffix')})</span></span><input type="number" step="any" data-trv="${i}" value="${minOf(r.g)}" aria-label="Min"></div>`).join(''):`<p class="small">${T('Für diesen Slot stehen keine Mods im Build-Profil.')}</p>`;
   updTrade();
 }
 function tradeQuery(){
   const slot=$('#trSlot').value;const rows=state.trRows||[];const sel=[];
-  $$('#trMods [data-tri]').forEach(cb=>{if(cb.checked){const i=+cb.dataset.tri,v=$(`#trMods [data-trv="${i}"]`).value;sel.push({id:'explicit.stat_'+rows[i].g.th[0],value:v===''?{}:{min:+v}})}});
+  $$('#trMods [data-tri]').forEach(cb=>{if(cb.checked){const i=+cb.dataset.tri,v=$(`#trMods [data-trv="${i}"]`).value;const g=rows[i].g;const id=g.th&&g.th[0]?'explicit.stat_'+g.th[0]:(trId(g.l.split(' / ')[0],slot)||{}).id;if(id)sel.push({id,value:v===''?{}:{min:+v}})}});
   const n=Math.max(1,Math.min(sel.length,+$('#trCount').value||1));
   const q={query:{status:{option:'online'},stats:[{type:'count',value:{min:n},filters:sel}],filters:{type_filters:{filters:{category:{option:TR_CAT[slot]}}}}},sort:{price:'asc'}};
   const il=+$('#trIlvl').value;if(il)q.query.filters.type_filters.filters.ilvl={min:il};
@@ -1791,9 +1859,9 @@ function renderMarket(){
     const ex=it.mods.filter(m=>/^(p|s|\?)$/.test(m.a));
     const keep=ex.filter(m=>m.r!=='no').sort((x,y)=>(y.v||0)-(x.v||0)).slice(0,3);
     const off=ex.filter(m=>!keep.includes(m));
-    const li=m=>{const v=firstNum(m.t);const mn=v==null?'':Number.isInteger(v)&&Math.abs(v)<10?v:Math.abs(v)>=10?Math.floor(v*.85):Math.floor(v*.85*10)/10;return `<li><span>${esc(m.t)}${mn!==''?` <span class="mute">· ${esc(T('min. {0}',NUM(mn)))}</span>`:''}</span>${copyBtn(statName(m.t))}</li>`};
+    const li=m=>{const v=firstNum(m.t);const mn=v==null?'':Number.isInteger(v)&&Math.abs(v)<10?v:Math.abs(v)>=10?Math.floor(v*.85):Math.floor(v*.85*10)/10;return `<li><span>${esc(MT(m))}${mn!==''?` <span class="mute">· ${esc(T('min. {0}',NUM(mn)))}</span>`:''}</span>${copyBtn(statName(m.t))}</li>`};
     box.innerHTML=`<p class="small"><b class="good">${esc(T('Anlassen'))}</b></p><ul class="mkl">${keep.length?keep.map(li).join(''):`<li class="mute">${esc(T('Keine Mod passt zu deinem Build. Der Preis hängt dann vor allem an der Basis.'))}</li>`}</ul>`+
-      (off.length?`<p class="small"><b style="color:#c66">${esc(T('Ausschalten'))}</b></p><ul class="mkl">${off.map(m=>`<li><span class="mute">${esc(m.t)}</span></li>`).join('')}</ul>`:'')+
+      (off.length?`<p class="small"><b style="color:#c66">${esc(T('Ausschalten'))}</b></p><ul class="mkl">${off.map(m=>`<li><span class="mute">${esc(MT(m))}</span></li>`).join('')}</ul>`:'')+
       `<p class="small">${esc(T('Item-Level und Basistyp nur anlassen, wenn die Basis selbst gesucht ist, sonst findest du kaum Vergleiche.'))}</p>`;
   }
   renderBuy();calcPrice();
@@ -1806,18 +1874,20 @@ function renderBuy(){
 state.mk=store.get('poe2craft.market',{ex:'',ch:''});
 function calcPrice(){
   const ex=+$('#mkEx').value||0,ch=+$('#mkCh').value||0;store.set('poe2craft.market',{ex:$('#mkEx').value,ch:$('#mkCh').value});
-  const raw=$('#mkPrices').value;const out=$('#mkOut');const P=[];let skip=0;
+  $('#mkOut').innerHTML=mkSuggest($('#mkPrices').value,ex,ch);
+}
+function mkSuggest(raw,ex,ch){const P=[];let skip=0;
   for(const m of raw.matchAll(/(\d+(?:[.,]\d+)?)\s*([a-zäöü]*)/gi)){const n=+m[1].replace(',','.');const u=(m[2]||'div').toLowerCase();
     if(/^(d|div|divs|divine|divines|göttlich)/.test(u)||u==='')P.push(n);
     else if(/^(e|ex|exa|exalt|exalted|erhaben)/.test(u)){if(ex)P.push(n/ex);else skip++}
     else if(/^(c|ch|chaos)/.test(u)){if(ch)P.push(n/ch);else skip++}
     else skip++}
-  if(!P.length){out.innerHTML=`<p class="mute">${esc(T('Trag mindestens einen Preis ein.'))}</p>`+(skip?`<p class="small">${esc(T('{0} Preise ohne Wechselkurs übersprungen.',skip))}</p>`:'');return}
+  if(!P.length){return `<p class="mute">${esc(T('Trag mindestens einen Preis ein.'))}</p>`+(skip?`<p class="small">${esc(T('{0} Preise ohne Wechselkurs übersprungen.',skip))}</p>`:'');}
   P.sort((a,b)=>a-b);const med=a=>{const k=a.length;return k%2?a[(k-1)/2]:(a[k/2-1]+a[k/2])/2};
   const low=P.slice(0,Math.min(5,P.length));
   const fmt=d=>d<1&&ex?NUM(Math.round(d*ex))+' Exalted':NUM(Math.round(d*100)/100)+' Divine';
   const quick=P[0]*.95, fair=P.length>=3?med(P.slice(0,3)):P[0], hi=med(low)*1.1;
-  out.innerHTML=`<ul class="mkl"><li><span>${esc(T('Schnell verkaufen'))}</span><b>${esc(fmt(quick))}</b></li><li><span>${esc(T('Fairer Preis'))}</span><b class="good">${esc(fmt(fair))}</b></li><li><span>${esc(T('Wenn du warten kannst'))}</span><b>${esc(fmt(hi))}</b></li></ul><p class="small">${esc(T('Aus {0} Angeboten, günstigstes {1}. Angebote, die tagelang stehen, sind meist zu teuer.',P.length,fmt(P[0])))}${skip?' '+esc(T('{0} Preise ohne Wechselkurs übersprungen.',skip)):''}</p>`;
+  return `<ul class="mkl"><li><span>${esc(T('Schnell verkaufen'))}</span><b>${esc(fmt(quick))}</b></li><li><span>${esc(T('Fairer Preis'))}</span><b class="good">${esc(fmt(fair))}</b></li><li><span>${esc(T('Wenn du warten kannst'))}</span><b>${esc(fmt(hi))}</b></li></ul><p class="small">${esc(T('Aus {0} Angeboten, günstigstes {1}. Angebote, die tagelang stehen, sind meist zu teuer.',P.length,fmt(P[0])))}${skip?' '+esc(T('{0} Preise ohne Wechselkurs übersprungen.',skip)):''}</p>`;
 }
 $('#mkEx').value=state.mk.ex||'';$('#mkCh').value=state.mk.ch||'';
 ['#mkPrices','#mkEx','#mkCh'].forEach(id=>$(id).addEventListener('input',calcPrice));
@@ -1929,6 +1999,7 @@ function eqHTML(it){try{
   return `<div class="eq ${V[0]}"><h3>${T('Vergleich mit deiner Ausrüstung')}</h3><div class="eqv">${esc(T(V[1]))}</div><p class="small">${esc(T('Verglichen mit angelegt ({0}): {1}',sn,c.old.name||''))}</p><ul class="plain">${c.reasons.map(([cl,t])=>`<li class="${cl}">${esc(t)}</li>`).join('')}</ul>${c.verdict!=='down'?btn:''}</div>`}catch(e){return''}}
 function equipCur(k){if(!state.cur)return;{const old=state.gear[k];undoPush(T('Als angelegt gespeichert'),()=>{if(old)state.gear[k]=old;else delete state.gear[k];store.set('poe2craft.gear',state.gear);renderResult();renderOnb();if(typeof renderGear==='function')renderGear()})}state.gear[k]={txt:state.cur.raw};store.set('poe2craft.gear',state.gear);renderResult();renderOnb()}
 $('#result').addEventListener('click',e=>{const b=e.target.closest('[data-equip]');if(b)equipCur(b.dataset.equip)});
+$('#result').addEventListener('input',e=>{if(e.target.id==='pcOffers')pcSug()});
 /* ===== Bessere Mods: was statt schwacher Mods anstreben ===== */
 state.advAI={};
 function advPool(it){const c=MD&&classOf(it.slot);if(!c)return null;let b=null;const nm=(it.base||'').toLowerCase();
@@ -1955,12 +2026,12 @@ function advHTML(it,e){try{
   const tg=advTargets(it);if(!tg)return'';
   const ex=it.mods.filter(m=>['p','s','?'].includes(m.a));const weak=ex.filter(m=>m.r==='no');
   const open={p:e.openP,s:e.openS};
-  const li=o=>`<li class="${o.fit?'good':''}"><b>${esc(T(o.lab))}</b> <span class="mute">(${esc(T(o.fit?'passt':'okay'))})</span><br><span class="small">${esc(o.txt)} · T${o.tier}${o.tier>1?' · '+esc(T('beste Stufe ab ilvl {0}',o.need)):''}${o.ess?' · '+esc(T('per Essenz garantiert')):''}${o.des?' · '+esc(T('auch als entweihter Mod')):''}</span></li>`;
+  const li=o=>`<li class="${o.fit?'good':''}"><b>${esc(T(o.lab))}</b> <span class="mute">(${esc(T(o.fit?'passt':'okay'))})</span><br><span class="small">${esc(ML(o.txt))} · T${o.tier}${o.tier>1?' · '+esc(T('beste Stufe ab ilvl {0}',o.need)):''}${o.ess?' · '+esc(T('per Essenz garantiert')):''}${o.des?' · '+esc(T('auch als entweihter Mod')):''}</span></li>`;
   const blocks=[];
   for(const [side,name] of [['p','Präfix'],['s','Suffix']]){
     const w=weak.filter(m=>m.a===side||(m.a==='?'&&(MODS.find(x=>x.k===m.k)?.a||side)===side));
     if(!w.length&&!open[side])continue;
-    const head=[w.length?T('Schwach für {0}: {1}',state.build.name,w.map(m=>m.t).join('; ')):'',open[side]?T('{0} frei: {1}',T(name),open[side]):''].filter(Boolean);
+    const head=[w.length?T('Schwach für {0}: {1}',state.build.name,w.map(m=>MT(m)).join('; ')):'',open[side]?T('{0} frei: {1}',T(name),open[side]):''].filter(Boolean);
     blocks.push(`<div class="advs"><div class="small"><b>${esc(T(name))}</b> · ${head.map(esc).join(' · ')}</div>${tg[side].length?`<div class="small">${esc(T('Laut Build stattdessen anstreben (auf dieser Basis möglich):'))}</div><ul class="plain">${tg[side].map(li).join('')}</ul>`:`<p class="small mute">${esc(T('Dein Build-Profil nennt für diesen Slot keine weiteren {0}-Ziele, die auf dieser Basis rollen können.',T(name)))}</p>`}</div>`)}
   if(!blocks.length)return'';
   let how='';
@@ -1972,6 +2043,110 @@ function advHTML(it,e){try{
   return `<div class="eq adv"><h3>${esc(T('Was stattdessen?'))}</h3>${blocks.join('')}<p class="small">${esc(how)}</p>
   <div class="row">${aiOk?`<button class="g" id="advAIBtn" type="button">${esc(T(ai?'KI-Erklärung neu erstellen':'KI kurz erklären lassen'))}</button>`:''}<button class="g" id="advTrade" type="button">${esc(T('Im Handel nach diesen Mods suchen'))}</button></div>
   <div id="advAIOut" class="small"${ai?'':' hidden'}>${ai?esc(ai):''}</div></div>`}catch(err){return''}}
+// Leveling-Begleiter
+var LV_PH=[[15,'Frühe Akte: Die Waffe ist fast alles. Eine neue Bogen-Basis mit Zusatzschaden schlägt jedes andere Upgrade. Crafting lohnt kaum, nimm Items vom Boden und vom Händler.'],
+[44,'Mitte der Kampagne: Waffe bleibt Priorität. Widerstände langsam aufbauen, Bewegungsgeschwindigkeit an den Stiefeln. Günstige Crafts (Transmutation, Augmentation, Regal, kleine Essenzen) lohnen sich vor allem auf der Waffe.'],
+[64,'Späte Kampagne: Widerstände werden wichtig, im Endgame brauchst du 75 % gegen Feuer, Kälte und Blitz. Leben auf möglichst jedem Rüstungsteil.'],
+[79,'Frühe Maps: Ab Item-Level 65 sind viele hohe Stufen möglich. Crafting auf guten Basen lohnt sich jetzt.'],
+[100,'Endgame: Die besten Stufen (T1) brauchen bei vielen Mods Item-Level 75 bis 82. Für Top-Crafts Basen mit Item-Level 82 nehmen.']];
+function lvLevel(){const v=+state.build.lvl;return v>=1&&v<=100?v:0}
+function lvRows(slot,il){const p=state.build.slots[slot];if(!p||!MD)return[];const labs=[...p.fit.map(k=>[k,1]),...p.ok.map(k=>[k,0])].slice(0,7);const out=[];
+  for(const [k,fit] of labs){const gs=labelGroups(slot,k);if(!gs.length)continue;
+    const g=gs.slice().sort((a,b)=>b.tiers.length-a.tiers.length)[0];const ts=g.tiers;
+    let i=-1;ts.forEach((t,j)=>{if(t[1]<=il)i=j});
+    out.push({k,fit,g,first:ts[0][1],now:i<0?null:{no:tierNo(g,i),txt:ts[i][2]},next:i+1<ts.length?{no:tierNo(g,i+1),il:ts[i+1][1]}:null,t1:ts[ts.length-1][1]})}
+  return out}
+function renderLv(){if(!$('#lvBox')||!LV_PH)return;const L=lvLevel();$('#lvIn').value=L||'';
+  const il=+$('#lvIl').value||L;
+  if(!L){$('#lvPhase').textContent=T('Noch kein Level eingetragen.');$('#lvSlots').innerHTML='';return}
+  $('#lvPhase').innerHTML=`<b>${esc(T('Level {0}',L))}</b> · ${esc(T(LV_PH.find(x=>L<=x[0])[1]))}`+(il!==L?` <span class="mute">${esc(T('Geprüft wird Item-Level {0}.',il))}</span>`:'');
+  if(!MD){$('#lvSlots').innerHTML=`<p class="small mute">${esc(T('Die Mod-Daten laden noch …'))}</p>`;return}
+  const html=Object.entries(DB.slots).map(([s,d])=>{const R=lvRows(s,il);if(!R.length)return'';
+    return `<details class="lvslot"${['bow','body','boots'].includes(s)?' open':''}><summary><strong>${esc(T(d.name))}</strong> <span class="mute small">${esc(T('{0} von {1} Build-Mods schon möglich',R.filter(r=>r.now).length,R.length))}</span></summary><ul class="plain lvl">${R.map(r=>`<li class="${r.now?'':'mute'}"><b style="color:${r.fit?'var(--good)':'#c9a640'}">${r.fit?'★':'☆'} ${esc(T(r.k))}</b> · `+
+      (r.now?esc(T('jetzt bis T{0}: {1}',r.now.no,ML(r.now.txt))):esc(T('noch nicht möglich, erste Stufe (T{0}) ab Item-Level {1}',r.g.tiers.length,r.first))+` · <span class="mute">${esc(T('T1 ab Item-Level {0}',r.t1))}</span>`)+
+      (r.now&&r.next?` · <span class="mute">${esc(T('T{0} ab Item-Level {1}',r.next.no,r.next.il))}</span>`:'')+
+      (r.now&&r.now.no!==1&&r.next&&r.next.no!==1?` · <span class="mute">${esc(T('T1 ab Item-Level {0}',r.t1))}</span>`:'')+
+      (r.now&&r.now.no===1?` · <span style="color:var(--good)">${esc(T('beste Stufe möglich'))}</span>`:'')+`</li>`).join('')}</ul></details>`}).join('');
+  $('#lvSlots').innerHTML=html||`<p class="small">${esc(T('Für diesen Build stehen keine Mods im Profil.'))}</p>`}
+function lvSet(v){v=Math.max(1,Math.min(100,Math.round(+v)||0));if(!v)return;state.build.lvl=v;state.build.lvlAt=new Date().toISOString().slice(0,10);store.set('poe2craft.build',state.build);if(state.builds){const i=state.builds.findIndex(x=>x.name===state.build.name);if(i>=0){state.builds[i].lvl=v;state.builds[i].lvlAt=state.build.lvlAt;store.set('poe2craft.builds',state.builds)}}renderLv();if(typeof renderBuildHead==='function')renderBuildHead()}
+$('#lvIn').addEventListener('change',e=>lvSet(e.target.value));
+$('#lvMinus').addEventListener('click',()=>lvSet((lvLevel()||6)-5));
+$('#lvPlus').addEventListener('click',()=>lvSet((lvLevel()||0)+5));
+$('#lvIl').addEventListener('input',renderLv);
+$('#lvAI').addEventListener('click',async()=>{const out=$('#lvAIOut'),btn=$('#lvAI');const L=lvLevel();out.hidden=false;
+  if(!L){out.textContent=T('Trag zuerst dein Level ein.');return}
+  out.textContent=T('Denke nach …');btn.disabled=true;
+  try{const s=await sampler();if(!s){out.textContent=aiMsg();return}
+    const il=+$('#lvIl').value||L;const data={};for(const sl of Object.keys(DB.slots)){const R=lvRows(sl,il);if(R.length)data[sl]=R.map(r=>({mod:r.k,prio:r.fit?'fit':'ok',moeglich:r.now?('bis T'+r.now.no+' '+r.now.txt):'noch nicht (ab ilvl '+r.first+')',naechsteStufe:r.next?('T'+r.next.no+' ab ilvl '+r.next.il):null}))}
+    const q=`Der Spieler ist Level ${L} (Item-Level der Funde etwa ${il}). Sag in höchstens 8 kurzen Sätzen, welche Werte für den Build auf DIESEM Level am wichtigsten sind und worauf er beim Aufheben und Craften jetzt achten soll, Slot für Slot nur die wichtigsten. Nutze nur Mods, die laut dieser Tabelle auf dem Item-Level überhaupt möglich sind, und sag ehrlich, wenn etwas erst später geht: ${JSON.stringify(data)}`;
+    const r=await s([{role:'user',content:context()+'\n\nFRAGE:\n'+q}],{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+  catch(err){out.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Fehler:')+' '+(err?.message||'?')}
+  finally{btn.disabled=false}});
+// Hinweis auf neue App-Versionen
+const APP_VER='1.3';
+const NEWS=[['1.3','2026-12-14',['Deutscher Spielclient: Items mit deutschen Texten werden erkannt, Mods erscheinen in der ganzen App auf Deutsch.','Leveling-Begleiter im Reiter „Mein Build“: Level eintragen, sehen, welche Mods und Stufen jetzt möglich sind.','Preis-Check im Analysefenster: fertige Trade-Suche, gelockerte Suche und KI-Schätzung aus deinen Vergleichsangeboten.','Dieser Hinweis zeigt dir künftig, was sich nach einem Update geändert hat.']],
+['1.2','2026-12-14',['Crafting-Plan im Reiter „Wahrscheinlichkeiten“: Ziel-Mod wählen, Schritte mit Chance und Preis.','Builds aktualisieren, wenn sich der Guide ändert, mit Vergleich und Rückgängig.','„Was stattdessen?“ zeigt bessere Mods für deinen Build.','Spracheingabe für Items und den KI-Chat.']]];
+function newsHTML(list,all){return `<div class="newsin"><strong>${esc(all?T('Was ist neu'):T('Neu in der App (Version {0})',APP_VER))}</strong>`+list.map(([v,d,items])=>`${all||list.length>1?`<div class="small mute" style="margin-top:6px">${esc(T('Version {0}',v))} · ${esc(new Date(d).toLocaleDateString(LG==='zh'?'zh-CN':LG))}</div>`:''}<ul>${items.map(x=>`<li>${esc(T(x))}</li>`).join('')}</ul>`).join('')+
+  `<div class="row"><button class="b" id="newsOk" type="button">${esc(T('Verstanden'))}</button>${all?'':`<button class="g" id="newsAll" type="button">${esc(T('Alle Neuerungen'))}</button>`}</div></div>`}
+function newsShow(all){const seen=store.get('poe2craft.seen',null)||(localStorage.getItem('poe2craft.build')||localStorage.getItem('poe2craft.saved')?'1.2':null);const bar=$('#newsBar');
+  const vn=v=>v.split('.').map(Number).reduce((a,x)=>a*1000+x,0);
+  const list=all?NEWS:NEWS.filter(n=>!seen||vn(n[0])>vn(seen));
+  if(!all&&(!seen||!list.length)){if(!seen)store.set('poe2craft.seen',APP_VER);bar.hidden=true;return}
+  bar.innerHTML=newsHTML(list,all);bar.hidden=false}
+$('#newsBar').addEventListener('click',e=>{if(e.target.closest('#newsOk')){store.set('poe2craft.seen',APP_VER);$('#newsBar').hidden=true}else if(e.target.closest('#newsAll'))newsShow(true)});
+$('#newsOpen').addEventListener('click',()=>{newsShow(true);$('#newsBar').scrollIntoView({behavior:'smooth',block:'start'})});
+newsShow(false);
+$('#appVer').textContent=T('App-Version {0}',APP_VER);
+// Preis-Check
+let TRD=null;const trdP=fetch('trade.json').then(r=>r.ok?r.json():null).then(d=>{TRD=d&&d.s;return TRD}).catch(()=>null);
+const PC_WEAP=new Set(['bow','crossbow','spear','sword','axe','mace','dagger','claw','flail','staff','wand','sceptre','talisman','quiver']),PC_ARM=new Set(['helmet','body','gloves','boots','shield','focus']);
+function trId(text,slot){if(!TRD)return null;let k=text.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,'#').replace(/[+-]?\d+(?:\.\d+)?/g,'#').replace(/##/g,'#').replace(/\+#/g,'#').replace(/\s+/g,' ').trim().toLowerCase();let neg=false;
+  if(!TRD[k])for(const [a,b] of [['reduced','increased'],['less','more']])if(k.includes(a)&&TRD[k.replace(a,b)]){k=k.replace(a,b);neg=true;break}
+  const e=TRD[k];if(!e)return null;const id=(PC_WEAP.has(slot)&&e.w)||(PC_ARM.has(slot)&&e.a)||e.g||e.w||e.a;return id?{id:'explicit.stat_'+id,neg}:null}
+function pcVal(t){const n=[...t.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,'').matchAll(/-?\d+(?:\.\d+)?/g)].map(m=>+m[0]);if(!n.length)return null;return /^adds /i.test(t)&&n.length>=2?(n[0]+n[1])/2:n[0]}
+const PC_STEPS=['Alle wichtigen Mods, Werte ab 80 %','Werte ab 60 %','Ohne den unwichtigsten Mod, Werte ab 60 %','Ohne die zwei unwichtigsten Mods, Werte ab 60 %'];
+function pcMods(it){const ex=it.mods.filter(m=>['p','s','?'].includes(m.a));
+  return ex.map(m=>{const d=MODS.find(x=>x.re.test(m.t.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,'')));return {m,w:d?d.w:2,tr:trId(m.t,it.slot),v:pcVal(m.t)}})
+    .filter(x=>x.tr&&!x.tr.neg&&x.v!=null&&x.v>0&&(x.w>=4||x.m.tier&&x.m.tier<=2)).sort((a,b)=>b.w-a.w||(a.m.tier||9)-(b.m.tier||9)).slice(0,5)}
+function pcQuery(it,step){const M=pcMods(it);const keep=step>=2?M.slice(0,Math.max(1,M.length-(step-1))):M;const f=step>=1?.6:.8;
+  const filters=keep.map(x=>({id:x.tr.id,value:{min:x.v>=10?Math.floor(x.v*f):Math.floor(x.v*f*10)/10}}));
+  const q={query:{status:{option:'online'},stats:[{type:'and',filters}]},sort:{price:'asc'}};
+  if(it.rarity==='unique'&&it.name){q.query.name=it.name;q.query.type=it.base;q.query.stats=[{type:'and',filters:[]}]}
+  else if(it.base&&it.base!==it.name&&!/\bof\b/i.test(it.base))q.query.type=it.base;
+  else if(typeof TR_CAT!=='undefined'&&TR_CAT[it.slot])q.query.filters={type_filters:{filters:{category:{option:TR_CAT[it.slot]}}}};
+  const lg=store.get('poe2craft.league','')||'Standard';
+  return {url:'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(lg)+'?q='+encodeURIComponent(JSON.stringify(q)),keep,all:M,lg}}
+function pcVerdict(it,e){if(it.rarity==='unique')return ['mid','Unique: Der Preis hängt nur vom Markt ab. Die Suche unten findet dasselbe Unique.'];
+  if(it.rarity==='normal')return ['bad','Eher Händler: Normale Items sind fast nur als Basis etwas wert (hohes Item-Level, gute Basis).'];
+  const M=pcMods(it);const top=M.filter(x=>x.m.tier&&x.m.tier<=2).length,good=M.filter(x=>x.w>=6).length;
+  if(top>=3||top>=2&&good>=3)return ['good','Genauer prüfen: Mehrere Top-Stufen auf wichtigen Mods, das Item kann viel wert sein.'];
+  if(top>=1&&good>=2||good>=3&&it.ilvl>=75)return ['mid','Lohnt sich zu listen: Ein paar gefragte Mods in guten Stufen.'];
+  return ['bad','Eher Händler: Zu wenige gefragte Mods in hohen Stufen.']}
+function pcHTML(it,e){try{if(!it||!state.pcOpen)return `<div class="row" style="margin-top:10px"><button class="g" id="pcOpen" type="button">${esc(T('Preis prüfen'))}</button></div>`;
+  const step=state.pcStep||0;const v=pcVerdict(it,e);const Q=pcQuery(it,step);const aiOk=!aiOff();const ai=state.pcAI&&state.pcAI[it.raw];
+  return `<div class="eq pc"><h3>${esc(T('Preis prüfen'))}</h3><p class="${v[0]}">${esc(T(v[1]))}</p>
+  <p class="small">${esc(T('Live-Preise kann die App nicht abrufen. Die Suche öffnet die offizielle Handelsseite mit passenden Filtern, dort siehst du echte Angebote (Login auf pathofexile.com nötig).'))}</p>
+  ${Q.keep.length||it.rarity==='unique'?`<p class="small"><b>${esc(T('Suche {0} von {1}',step+1,PC_STEPS.length))}:</b> ${esc(T(PC_STEPS[step]))}${it.rarity==='unique'?'':'<br>'+Q.keep.map(x=>esc(MT(x.m))).join(' · ')}</p>`:`<p class="small">${esc(T('Keine gefragten Mods mit bekannter Handels-ID gefunden. Die Suche zeigt nur die Basis.'))}</p>`}
+  <div class="row"><a class="b lbtn" id="pcLink" href="${esc(Q.url)}" target="_blank" rel="noopener">${esc(T('Angebote auf der Handelsseite öffnen'))}</a>${step<PC_STEPS.length-1&&it.rarity!=='unique'?`<button class="g" id="pcLoose" type="button">${esc(T('Nichts gefunden? Suche lockern'))}</button>`:''}${step>0?`<button class="g" id="pcReset" type="button">${esc(T('Wieder streng suchen'))}</button>`:''}</div>
+  <p class="small mute">${esc(T('Liga: {0}. Ändern im Reiter Trade.',Q.lg))}</p>
+  <label class="small" for="pcOffers">${esc(T('Vergleichsangebote: 3 bis 5 ähnliche Angebote von der Handelsseite kopieren und hier einfügen, oder nur Preise eintippen (z. B. „5 div, 3 div, 4 div“).'))}</label>
+  <textarea id="pcOffers" style="min-height:80px" placeholder="${esc(T('Angebote oder Preise hier einfügen'))}">${esc(state.pcOff||'')}</textarea>
+  <div id="pcSug"></div>
+  <div class="row">${aiOk?`<button class="g" id="pcAI" type="button">${esc(T('KI-Preis schätzen'))}</button>`:''}</div>
+  <div id="pcAIOut" class="small"${ai?'':' hidden'}>${ai?esc(ai):''}</div></div>`}catch(err){return''}}
+function pcSug(){const el=$('#pcSug');if(!el)return;const raw=$('#pcOffers').value;state.pcOff=raw;
+  const P=[...raw.matchAll(/(\d+(?:[.,]\d+)?)\s*[x×]?\s*(divine|divs?|göttlich\w*|exalted|exalt|exa|ex|erhaben\w*|chaos)\b/gi)].map(m=>m[1]+' '+m[2]);
+  if(!P.length){el.innerHTML='';return}const mk=store.get('poe2craft.market',{ex:'',ch:''});
+  el.innerHTML=`<p class="small"><b>${esc(T('Preisvorschlag aus deinen Vergleichen'))}</b></p>`+mkSuggest(P.join(' '),+mk.ex||0,+mk.ch||0)}
+async function pcAsk(){const it=state.cur;if(!it)return;const out=$('#pcAIOut'),btn=$('#pcAI');const off=$('#pcOffers').value.trim();out.hidden=false;
+  if(!off){out.textContent=T('Füg zuerst 3 bis 5 Vergleichsangebote ein. Ohne Marktdaten kann auch die KI keinen verlässlichen Preis nennen.');return}
+  out.textContent=T('Denke nach …');if(btn)btn.disabled=true;
+  try{const s=await sampler();if(!s){out.textContent=aiMsg();return}
+    const q=`Schätze einen Verkaufspreis für das AKTUELLE ITEM. Grundlage sind NUR diese Vergleichsangebote, die der Spieler von der offiziellen Handelsseite kopiert hat (aktuelle Liga):\n"""${off.slice(0,6000)}"""\nVergleiche Mod für Mod (Stufen, Werte, fehlende oder zusätzliche Mods) und gib: 1) eine Preisspanne in derselben Währung wie die Angebote, 2) einen Vorschlag zum schnellen Verkauf, 3) in 2 bis 4 Sätzen warum. Wenn die Angebote kaum vergleichbar sind, sag das klar und nenne, welche Suche der Spieler lockern soll. Erfinde keine Marktpreise.`;
+    const r=await s([{role:'user',content:context()+'\n\nFRAGE:\n'+q}],{cache:false,onText:({text})=>{out.textContent=text}});
+    (state.pcAI||(state.pcAI={}))[it.raw]=r.text;out.textContent=r.text}
+  catch(err){out.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Fehler:')+' '+(err?.message||'?')}
+  finally{if(btn)btn.disabled=false}}
 async function advAsk(){const it=state.cur;if(!it)return;const out=$('#advAIOut'),btn=$('#advAIBtn');out.hidden=false;out.textContent=T('Denke nach …');if(btn)btn.disabled=true;
   try{const s=await sampler();if(!s){out.textContent=aiMsg();return}
     const tg=advTargets(it)||{p:[],s:[]};const weak=it.mods.filter(m=>['p','s','?'].includes(m.a)&&m.r==='no').map(m=>m.t);
@@ -2026,7 +2201,7 @@ function cpMods(){const it=cpItem(),sel=$('#cpMod');state.cpIt=it;
   const star=g=>{const d=MODS.find(d=>d.re.test(g.l.replace(/#/g,'1')));return d&&prof.fit.includes(d.k)?'★ ':d&&prof.ok.includes(d.k)?'☆ ':''};
   const all=[...A.P.groups,...A.P.x];const old=sel.value;
   const opt=g=>{const i=all.indexOf(g);const av=g.tiers.filter(t=>t[1]<=il);const pres=cpPresent(A,g);
-    const lab=star(g)+g.l+(av.length?' · '+T('bis T{0}',tierNo(g,av.length-1)):'');
+    const lab=star(g)+ML(g.l)+(av.length?' · '+T('bis T{0}',tierNo(g,av.length-1)):'');
     return `<option value="${i}"${!av.length&&!g.x?' disabled':''}>${esc(lab)}${pres?' · '+esc(T('schon drauf')):''}${!av.length&&!g.x?' · '+esc(T('Item-Level zu niedrig')):''}</option>`};
   const by=(arr,t)=>arr.filter(g=>g.t===t).sort((a,b)=>star(b).length-star(a).length||a.l.localeCompare(b.l));
   sel.innerHTML=`<option value="">${esc(T('Bitte wählen …'))}</option>`+
@@ -2035,9 +2210,9 @@ function cpMods(){const it=cpItem(),sel=$('#cpMod');state.cpIt=it;
     (A.P.x.some(g=>g.x==='des')?`<optgroup label="${esc(T('Entweiht (Abyss-Knochen)'))}">${A.P.x.filter(g=>g.x==='des').map(opt).join('')}</optgroup>`:'')+
     (A.P.x.some(g=>g.x==='ess')?`<optgroup label="${esc(T('Nur per Essenz'))}">${A.P.x.filter(g=>g.x==='ess').map(opt).join('')}</optgroup>`:'');
   if(old&&[...sel.options].some(o=>o.value===old))sel.value=old;
-  const row=x=>`<li class="${x.m.r==='fit'?'good':x.m.r==='no'?'bad':''}"><span class="tag">${x.side==='p'?'P':x.side==='s'?'S':'?'}${x.m.tier?' T'+x.m.tier:''}</span> ${esc(x.m.t)}${x.frac?' <span class="mute">('+esc(T('gebrochen'))+')</span>':''}${x.des?' <span class="mute">('+esc(T('entweiht'))+')</span>':''}</li>`;
+  const row=x=>`<li class="${x.m.r==='fit'?'good':x.m.r==='no'?'bad':''}"><span class="tag">${x.side==='p'?'P':x.side==='s'?'S':'?'}${x.m.tier?' T'+x.m.tier:''}</span> ${esc(MT(x.m))}${x.frac?' <span class="mute">('+esc(T('gebrochen'))+')</span>':''}${x.des?' <span class="mute">('+esc(T('entweiht'))+')</span>':''}</li>`;
   const rar={normal:T('Normal'),magic:T('Magisch'),rare:T('Selten (Rare)'),unique:T('Unique')}[it.rarity]||it.rarity;
-  $('#cpItem').innerHTML=`<p class="small"><b>${esc(it.name||it.base)}</b>${it.base&&it.base!==it.name?' · '+esc(it.base):''} · ${esc(rar)} · ${esc(T('Item-Level'))} ${it.ilvl||'?'}${it.corrupted?' · <span class="bad">'+esc(T('Korrumpiert'))+'</span>':''}</p>`+
+  $('#cpItem').innerHTML=`<p class="small"><b>${esc(it.name||it.base)}</b>${it.base&&it.base!==it.name?' · '+esc(BN(it.base)):''} · ${esc(rar)} · ${esc(T('Item-Level'))} ${it.ilvl||'?'}${it.corrupted?' · <span class="bad">'+esc(T('Korrumpiert'))+'</span>':''}</p>`+
     (A.max?`<p class="small">${esc(T('Präfixe {0} von {1}, Suffixe {2} von {3}.',A.nP,A.max,A.nS,A.max))}${A.nU?' '+esc(T('{0} Mods ohne Präfix/Suffix-Angabe: Für genaue Pläne im Spiel mit Strg+Alt+C kopieren.',A.nU)):''}</p>`:'')+
     (A.mods.length?`<ul class="plain cpmods">${A.mods.map(row).join('')}</ul>`:'')+
     `<p class="small mute">${esc(T('★ = passt zu deinem Build, ☆ = okay. Die Liste enthält nur Mods, die laut Spieldaten auf genau dieser Basis rollen können.'))}</p>`;
@@ -2045,7 +2220,7 @@ function cpMods(){const it=cpItem(),sel=$('#cpMod');state.cpIt=it;
 function cpTiers(){const A=state.cpA,it=state.cpIt,sel=$('#cpTier');const all=A?[...A.P.groups,...A.P.x]:[];const g=all[+$('#cpMod').value];
   if(!g||g.x){sel.innerHTML=`<option value="99">${esc(T('Egal'))}</option>`;sel.disabled=true;cpPlan();return}
   sel.disabled=false;const il=it.ilvl||100;const old=sel.value;
-  sel.innerHTML=`<option value="99">${esc(T('Egal, Hauptsache der Mod'))}</option>`+g.tiers.map((t,i)=>({t,no:tierNo(g,i)})).filter(x=>x.t[1]<=il).reverse().map(x=>`<option value="${x.no}">${esc(T('mindestens T{0}: {1}',x.no,x.t[2]))}</option>`).join('');
+  sel.innerHTML=`<option value="99">${esc(T('Egal, Hauptsache der Mod'))}</option>`+g.tiers.map((t,i)=>({t,no:tierNo(g,i)})).filter(x=>x.t[1]<=il).reverse().map(x=>`<option value="${x.no}">${esc(T('mindestens T{0}: {1}',x.no,ML(x.t[2])))}</option>`).join('');
   if([...sel.options].some(o=>o.value===old))sel.value=old;cpPlan()}
 function cpPlan(){const out=$('#cpOut'),it=state.cpIt,A=state.cpA;if(!it||!A){out.innerHTML='';return}
   const all=[...A.P.groups,...A.P.x];const g=all[+$('#cpMod').value];
@@ -2060,7 +2235,7 @@ function cpPlan(){const out=$('#cpOut'),it=state.cpIt,A=state.cpA;if(!it||!A){ou
   const pres=cpPresent(A,g);
   if(it.rarity==='unique'){out.innerHTML=`<p>${esc(T('Uniques haben feste Mods und lassen sich so nicht craften.'))}</p>`;return}
   if(it.corrupted){out.innerHTML=`<p class="bad">${esc(T('Korrumpiert: Das Item lässt sich nicht mehr verändern. Such ein Ersatz-Item mit diesem Mod im Handel.'))}</p>`;return}
-  if(pres){st(T('Der Mod ist schon drauf ({0}).',pres.m.t));st(T('Bessere Werte innerhalb derselben Stufe: Divine Orb würfelt die Zahlen aller Mods neu. Lohnt sich erst, wenn das Item fertig ist.'),cpEx(109));
+  if(pres){st(T('Der Mod ist schon drauf ({0}).',MT(pres.m)));st(T('Bessere Werte innerhalb derselben Stufe: Divine Orb würfelt die Zahlen aller Mods neu. Lohnt sich erst, wenn das Item fertig ist.'),cpEx(109));
     if(pres.m.tier&&pres.m.tier>1)st(T('Für eine höhere Stufe müsstest du den Mod entfernen und neu treffen. Das lohnt sich fast nie, außer das Item ist sonst perfekt.'));}
   else if(g.x==='des'){
     if(it.rarity!=='rare')st(T('Erst zum Rare machen: Orb of Transmutation, Orb of Augmentation, dann Regal Orb (oder direkt Orb of Alchemy).'),cpEx(CP_EX.transmute+CP_EX.aug+CP_EX.regal));
@@ -2120,7 +2295,7 @@ function cpPlan(){const out=$('#cpOut'),it=state.cpIt,A=state.cpA;if(!it||!A){ou
           if(!removable.length){st(T('Alle {0}e sind gebrochen und lassen sich nicht entfernen. Der Mod passt nicht mehr auf dieses Item.',sn))}
           else{
             if(low&&allLvl&&low.side===side&&low.m.r==='no'){
-              st(T('Omen of Whittling aktivieren: Der nächste Chaos Orb entfernt garantiert den Mod mit der niedrigsten Stufe, hier „{0}“.',low.m.t),'≈ '+cpEx(CP_EX.oWhittle));
+              st(T('Omen of Whittling aktivieren: Der nächste Chaos Orb entfernt garantiert den Mod mit der niedrigsten Stufe, hier „{0}“.',MT(low.m)),'≈ '+cpEx(CP_EX.oWhittle));
               st(T('Chaos Orb benutzen: entfernt diesen Mod und würfelt einen neuen.')+(freeO>0?' '+T('Achtung: Die andere Seite hat Platz, der neue Mod kann auch dort landen.'):''),T('Treffer: {0} ({1})',cpPct(pAdd),cpOdds(pAdd)));
               loop=loop||{p:pAdd,cost:CP_EX.chaos+CP_EX.oWhittle,what:'Chaos + Whittling'};
             } else {
@@ -2132,7 +2307,7 @@ function cpPlan(){const out=$('#cpOut'),it=state.cpIt,A=state.cpA;if(!it||!A){ou
               st(T('{0} benutzen.',b[0]),T('Treffer: {0} ({1})',cpPct(b[1].p),cpOdds(b[1].p)));
               loop=loop||{p:b[1].p,cost:CP_EX.annul+CP_EX.oAnnSide+b[2]+(freeO>0?CP_EX.oExSide:0),what:'Annul + Omen + '+b[0]};
               alts.push(T('Schneller, aber gröber: Omen of {0} Erasure + Chaos Orb entfernt einen zufälligen {1} und würfelt sofort neu (Treffer {2}). Kostet pro Versuch ca. {3}, im Schnitt grob {4}.',SD,sn,cpPct(pAdd),cpEx(CP_EX.chaos+CP_EX.oErase),pAdd>0?cpEx((CP_EX.chaos+CP_EX.oErase)/pAdd):'–'));
-              if(weak.length&&low&&allLvl&&low.side===side&&low.m.r==='no')alts.push(T('Der Mod mit der niedrigsten Stufe ist „{0}“. Omen of Whittling + Chaos Orb würde genau den entfernen.',low.m.t));
+              if(weak.length&&low&&allLvl&&low.side===side&&low.m.r==='no')alts.push(T('Der Mod mit der niedrigsten Stufe ist „{0}“. Omen of Whittling + Chaos Orb würde genau den entfernen.',MT(low.m)));
               if(!allLvl)notes.push(T('Für das gezielte Entfernen mit Omen of Whittling braucht die App die Stufen aller Mods: Item im Spiel mit Strg+Alt+C kopieren.'));
             }
             if(removable.length>1&&removable.some(x=>x.m.r==='fit'))notes.push(T('Du hast gute Mods auf dieser Seite. Mit 4 oder mehr brechbaren Mods kann ein Fracturing Orb einen davon vorher dauerhaft schützen (Chance 1 zu Zahl der brechbaren Mods).'));
@@ -2156,6 +2331,10 @@ $('#cpMod').addEventListener('change',cpTiers);$('#cpTier').addEventListener('ch
 document.querySelector('nav [data-v="rechner"]').addEventListener('click',()=>cpFill());
 $('#result').addEventListener('click',e=>{
   if(e.target.closest('#advAIBtn'))advAsk();
+  else if(e.target.closest('#pcOpen')){state.pcOpen=true;state.pcStep=0;renderResult();setTimeout(()=>{$('.pc')?.scrollIntoView({behavior:'smooth',block:'start'});pcSug()},50)}
+  else if(e.target.closest('#pcLoose')){state.pcStep=Math.min(PC_STEPS.length-1,(state.pcStep||0)+1);renderResult();pcSug()}
+  else if(e.target.closest('#pcReset')){state.pcStep=0;renderResult();pcSug()}
+  else if(e.target.closest('#pcAI'))pcAsk();
   else if(e.target.closest('#advTrade')){const it=state.cur;if(!it)return;const sel=$('#trSlot');if([...sel.options].some(o=>o.value===it.slot))sel.value=it.slot;
     renderTrade();const tb=document.querySelector('nav [data-v="trade"]');if(tb)tb.click()}});
 /* Onboarding */
@@ -2317,7 +2496,7 @@ function context(){
   const saved=state.saved.slice(0,6).map(s=>`[${DB.slots[s.slot]?.name}]\n${s.txt}`).join('\n\n---\n\n');
   return `Du bist ein erfahrener Crafting-Berater für Path of Exile 2, Version 1.0 (Dezember 2026). Antworte auf ${LANG_AI[LG]}, knapp und praktisch, Itemnamen, Orbs, Omen und Mods so wie im englischen Spielclient, mit nummerierten Schritten, wenn du einen Crafting-Plan gibst. Nenne für jeden Schritt eine geschätzte Chance und ob ein Omen nötig ist. Sag klar, dass Mod-Gewichte nicht öffentlich sind und deine Prozente Schätzungen sind. Erfinde keine Mods oder Mechaniken; wenn du unsicher bist, sag es. Nutze die Datenbasis unten als Stand der Dinge, sie hat Vorrang vor älterem Wissen (z. B. aus 0.1–0.5). Kein Markdown-Fettdruck, keine Tabellen.
 
-Spieler: ${DB.build.liga}, spielt solo, wenig Zeit für Meta. Verfolgter Build: ${state.build.name}. Build-Notizen: ${state.build.notes||'-'}. Uniques im Build: ${(state.build.uniques||[]).join(', ')||'-'}. Mod-Prioritäten pro Slot (fit = passt, ok = okay zum Mitnehmen; bewerte Items danach): ${JSON.stringify(state.build.slots)}
+Spieler: ${DB.build.liga}, spielt solo, wenig Zeit für Meta. Verfolgter Build: ${state.build.name}.${state.build.lvl?' Aktuelles Charakter-Level: '+state.build.lvl+'.':''} Build-Notizen: ${state.build.notes||'-'}. Uniques im Build: ${(state.build.uniques||[]).join(', ')||'-'}. Mod-Prioritäten pro Slot (fit = passt, ok = okay zum Mitnehmen; bewerte Items danach): ${JSON.stringify(state.build.slots)}
 
 DATENBASIS (JSON):
 ${JSON.stringify({meta:DB.meta,patch:DB.patch,currencies:DB.currencies,omens:DB.omens,essences:DB.essences,bones:DB.bones,paths:DB.paths,slots:DB.slots})}
@@ -2351,7 +2530,7 @@ async function ask(q){
 $('#chatf').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value;$('#q').value='';ask(q)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatf').requestSubmit()}});
 $('#chips').addEventListener('click',e=>{const q=e.target.dataset.q;if(q)ask(q)});
-function setLang(l,user){LG=l;store.set('poe2craft.lang',l);$('#langSel').value=l;if(typeof tipsClear==='function')tipsClear();applyStatic();if(typeof renderGloss==='function'){renderGloss();tipsBtn()}if(typeof renderLib==='function')renderLib();fillSlotSel();renderResult();renderSaved();calc();renderBuild();renderWissen();renderGear();if(MD){initExtras();const c=$('#bkCls').value;$('#bkCls').innerHTML=MD.classes.map((c,i)=>`<option value="${i}">${esc(T(c.de))}</option>`).join('');$('#bkCls').value=c;const b=$('#bkBase').value;fillRowsKeep(b)}if(state.chat.length===0)hello.textContent=T('Hallo! Füg links ein Item ein und frag mich, ob es gut ist oder wie du es weiter craftest. Ich rechne mit den Daten dieser Seite und sage dir, wo Zahlen nur geschätzt sind.');if(user&&l!=='de')translateDB()}
+function setLang(l,user){LG=l;if(typeof newsShow==='function'&&!$('#newsBar').hidden)newsShow($('#newsBar').querySelector('#newsAll')==null);if(typeof APP_VER!=='undefined')$('#appVer').textContent=T('App-Version {0}',APP_VER);if(l==='de'&&MD)deLoad();store.set('poe2craft.lang',l);$('#langSel').value=l;if(typeof tipsClear==='function')tipsClear();applyStatic();if(typeof renderGloss==='function'){renderGloss();tipsBtn()}if(typeof renderLib==='function')renderLib();fillSlotSel();renderResult();renderSaved();calc();renderBuild();renderWissen();renderGear();if(MD){initExtras();const c=$('#bkCls').value;$('#bkCls').innerHTML=MD.classes.map((c,i)=>`<option value="${i}">${esc(T(c.de))}</option>`).join('');$('#bkCls').value=c;const b=$('#bkBase').value;fillRowsKeep(b)}if(state.chat.length===0)hello.textContent=T('Hallo! Füg links ein Item ein und frag mich, ob es gut ist oder wie du es weiter craftest. Ich rechne mit den Daten dieser Seite und sage dir, wo Zahlen nur geschätzt sind.');if(user&&l!=='de')translateDB()}
 function fillRowsKeep(b){const rows=JSON.parse(JSON.stringify(bk.rows));fillBases();$('#bkBase').value=b;bk.rows=rows;fillRows()}
 $('#langSel').addEventListener('change',e=>setLang(e.target.value,true));
 $('#wissenTrBtn').addEventListener('click',translateDB);

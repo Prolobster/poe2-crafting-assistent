@@ -67,6 +67,7 @@ Beiträge sind willkommen. Bitte zuerst [CONTRIBUTING.md](CONTRIBUTING.md) lesen
 
 - [ ] Vorschläge aus der Beta in die stabile Version übernehmen
 - [ ] Trade-Suche gegen die 1.0-Handelsseite testen
+- [ ] Preis-Check mit Live-Angeboten: Angebote über einen eigenen Server von der Handelsseite holen, statt sie einzufügen
 - [ ] **Eigene Website mit KI-Anbindung** (später). Geplant sind drei Optionen, zwischen denen Spieler wählen können:
   1. **Browser-Modell:** ein kostenloses KI-Modell, das lokal im Browser des Spielers läuft. Kein Schlüssel, kein Server, reicht für einfache Aufgaben.
   2. **Eigener API-Schlüssel:** Spieler tragen ihren eigenen Schlüssel (z. B. Anthropic oder Google) ein und zahlen ihre Nutzung selbst. Der Schlüssel bleibt im Browser.
@@ -74,7 +75,7 @@ Beiträge sind willkommen. Bitte zuerst [CONTRIBUTING.md](CONTRIBUTING.md) lesen
 
 ## Hinweise
 
-Dies ist ein Fan-Projekt und steht in keiner Verbindung zu Grinding Gear Games. Path of Exile ist eine Marke von Grinding Gear Games. Mod- und Basisdaten stammen aus Path of Building PoE2 (MIT-Lizenz). Die Crafting-Wahrscheinlichkeiten sind Schätzungen, da die echten Mod-Gewichte nicht veröffentlicht sind.
+Dies ist ein Fan-Projekt und steht in keiner Verbindung zu Grinding Gear Games. Path of Exile ist eine Marke von Grinding Gear Games. Mod- und Basisdaten stammen aus Path of Building PoE2 (MIT-Lizenz). Deutsche Mod-Texte und Trade-Stat-IDs stammen aus Exiled-Exchange-2 (MIT-Lizenz), siehe [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md). Die Crafting-Wahrscheinlichkeiten sind Schätzungen, da die echten Mod-Gewichte nicht veröffentlicht sind.
 
 ## Lizenz
 
