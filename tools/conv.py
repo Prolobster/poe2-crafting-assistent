@@ -108,6 +108,33 @@ for f in CL:
         sig=tuple(sorted(ids))
         if sig not in xpools: xpools[sig]=len(xpools)
         names[b['name']].append(xpools[sig])
+# --- Normale Essenz-Mods: welche Essenz garantiert welche Mod-Gruppe (und Stufe) je Klasse ---
+gkey={}
+SHIELD={'Armour':'TowerShield','Armour/Energy Shield':'CrestShield','Armour/Evasion':'Targe','Evasion':'Buckler'}  # Schild-Aufteilung 1.0
+for m in ML: gkey[m['id']]=(m['g'],m['t'],tmpl(m['lines']))
+EL=[(e['name'],e.get('mods',{})) for k,e in parse_return_table(open(D+'/Essence.lua',encoding='utf-8').read()).items() if k!='__arr' and isinstance(e,dict)]
+for f in CL:
+    ib=parse_itembases(open(f'{D}/Bases/{f}.lua',encoding='utf-8').read())
+    c=next(x for x in out if x['id']==f)
+    keys=set()
+    for b in ib.values():
+        if b.get('hidden'): continue
+        st=b.get('subType','') or ''
+        keys|={b.get('type',''),st,SHIELD.get(st,'') if b.get('type')=='Shield' else ''}
+    E={}
+    for en,ms in EL:
+        for it,mid in ms.items():
+            if it=='__arr' or it not in keys or mid not in gkey: continue
+            gk='|'.join(gkey[mid])
+            if gk not in gid: continue
+            tl=[t for t in groups[gk]['tiers']]
+            lv=next((m['lvl'] for m in ML if m['id']==mid),0)
+            idx=next((i for i,t in enumerate(tl) if t[1]==lv),None)
+            if idx is None: continue
+            row=[en,len(tl)-idx]
+            L=E.setdefault(gid[gk],[])
+            if row not in L: L.append(row)
+    if E: c['e']={str(k):sorted(v,key=lambda r:r[1],reverse=True) for k,v in E.items()}
 XP=[None]*len(xpools)
 for sig,i in xpools.items(): XP[i]=list(sig)
 res={'charms':charms,'flasks':flasks,'src':'Path of Building PoE2 Spieldaten (Release 0.26.0, 14.12.2026, Spielversion 1.0)','groups':list(groups.values())+xlist,'pools':P,'xpools':XP,'classes':out}

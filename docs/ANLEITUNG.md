@@ -158,6 +158,27 @@ Trage deine Charakterstufe ein. Die App zeigt die besten Leben- und Mana-Flasks,
 
 ## Schritt 5: Chancen ausrechnen (Reiter „Wahrscheinlichkeiten“)
 
+### Crafting-Plan für dein Item
+
+Oben auf der Seite wählst du ein Item: das aktuelle aus der Analyse, ein angelegtes, ein gespeichertes oder du fügst eins direkt ein (am besten im Spiel mit Strg+Alt+C kopiert, dann kennt die App Präfix, Suffix und Stufe jedes Mods). Danach wählst du den **Ziel-Mod**. Die Liste enthält nur Mods, die laut Spieldaten auf genau dieser Basis möglich sind, getrennt nach Präfixen, Suffixen, entweihten Mods (Knochen) und Essenz-Mods. ★ heißt passt zu deinem Build, ☆ okay. Mods, die schon drauf sind oder für die das Item-Level nicht reicht, sind markiert. Unter „Gewünschte Stufe“ legst du fest, ob dir jede Stufe reicht oder ob es zum Beispiel mindestens T2 sein soll.
+
+Die App baut daraus einen Plan in der richtigen Reihenfolge:
+
+- **Normales oder magisches Item:** Gibt es eine Essenz für den Mod, kommt sie zuerst (Transmutation, dann Essenz). Sonst Transmutation und Augmentation, dann Regal Orb mit Coronation-Omen für die richtige Seite.
+- **Rare mit freiem Platz:** Exalted Orb, wenn nötig mit Sinistral- oder Dextral-Exaltation-Omen. Ist die andere Seite voll, braucht es kein Omen.
+- **Rare ohne freien Platz:** Ist der schwächste Mod der mit der niedrigsten Stufe, entfernt Omen of Whittling mit Chaos Orb genau diesen. Sonst Annulment mit Seiten-Omen und danach Exalted Orb, als schnellere Alternative Chaos Orb mit Erasure-Omen. Die App warnt, wenn das Entfernen wahrscheinlich einen guten Mod trifft.
+- **Entweihte Mods:** Knochen passend zum Slot, Necromancy-Omen für die Seite, bei Waffen und Schmuck das Omen für den gewünschten Abyss-Lord, dann im Well of Souls wählen.
+
+Zu jedem Schritt stehen Chance und grober Preis in Exalted Orbs. Der Kasten darunter rechnet aus, wie viele Versuche du im Schnitt brauchst und was das ungefähr kostet. Greater und Perfect Exalted Orbs schlägt die App vor, wenn sie sich für deine Wunsch-Stufe lohnen. Alle Chancen sind Schätzungen mit gleich gewichteten Mods, die Preise stammen aus den ersten Ligatagen und schwanken.
+
+### So funktioniert Crafting (für Einsteiger)
+
+Der aufklappbare Kasten erklärt in acht kurzen Abschnitten Seltenheit und Plätze, Präfix und Suffix, Stufen und Item-Level, die wichtigsten Orbs, Omen, Essenzen und Knochen, wie man Chancen liest und ein paar Faustregeln.
+
+### Freier Rechner
+
+Der Rechner darunter ist für Fälle, die der Plan nicht abdeckt. Dort gibst du Pool-Größe und gewünschte Mods selbst ein.
+
 Der Rechner sagt dir, wie oft du eine Crafting-Methode im Schnitt anwenden musst, bis die gewünschte Mod kommt.
 
 1. Wähle die **Methode**: Exalted Orb (fügt eine Mod hinzu), Chaos Orb (tauscht eine Mod), Knochen mit Well of Souls (eine aus drei), perfekte Essenz, Fracturing Orb, oder die neuen 1.0-Wege Forgemark, Burg-Schatzkammer und Runeforging.

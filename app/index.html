@@ -203,6 +203,7 @@ th{color:var(--gold);font-weight:600}
 .mrow .vals{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
 .mrow .vals input{width:90px}
 .eq{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0;background:var(--panel2)}.eq h3{margin-top:0}.eq.good{border-color:var(--good)}.eq.bad{border-color:var(--bad)}.eq.warn{border-color:#c9a640}
+#cpBox textarea{width:100%;margin-top:10px}.cpsteps li{margin:6px 0}.cpc{display:inline-block;margin-left:6px;padding:1px 8px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--gold,#c9a640)}.cploop{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.cploop .calcout{font-size:26px}.cpmods li{padding:3px 0}#cpLearn summary{cursor:pointer;list-style:none}#cpLearn summary::-webkit-details-marker{display:none}#cpLearn summary h2::before{content:'▸ ';color:var(--mute)}#cpLearn[open] summary h2::before{content:'▾ '}
 .adv .advs{margin:8px 0;padding-top:6px;border-top:1px dashed var(--line)}.adv .advs:first-of-type{border-top:0}.adv ul.plain li{margin:4px 0}#advAIOut{white-space:pre-wrap;margin-top:8px;padding:8px;border-left:3px solid var(--line)}
 .eqv{font:700 20px Inter,sans-serif;margin-bottom:4px}.eq.good .eqv{color:var(--good)}.eq.bad .eqv{color:var(--bad)}.eq.warn .eqv{color:#c9a640}
 .plain li.warn{color:#c9a640}
@@ -466,9 +467,41 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 </section>
 
 <section class="view" id="v-rechner">
+<div class="box" id="cpBox" style="margin-bottom:18px">
+<h2>Crafting-Plan für dein Item</h2>
+<p class="small">Wähle ein Item und den Mod, den du darauf haben willst. Die App zeigt nur Mods, die laut Spieldaten auf genau dieser Basis und diesem Item-Level möglich sind, und schlägt den sinnvollsten Weg mit Orbs und Omen vor, inklusive Chance und grobem Preis.</p>
+<div class="form2">
+<label>Item<select id="cpSrc"></select></label>
+<label>Ziel-Mod<select id="cpMod"></select></label>
+<label>Gewünschte Stufe<select id="cpTier"></select></label>
+</div>
+<textarea id="cpPaste" rows="5" hidden placeholder="Item hier einfügen (im Spiel mit Strg+Alt+C kopieren, dann Strg+V)"></textarea>
+<div id="cpItem" style="margin-top:10px"></div>
+<div id="cpOut"></div>
+</div>
+<details class="box" id="cpLearn" style="margin-bottom:18px">
+<summary><h2 style="display:inline">So funktioniert Crafting (für Einsteiger)</h2></summary>
+<h3>1. Seltenheit und Plätze</h3>
+<p class="small">Normale Items (weiß) haben keine Mods. Magische Items (blau) haben höchstens 1 Präfix und 1 Suffix. Rare-Items (gelb) haben höchstens 3 Präfixe und 3 Suffixe, also 6 Mods. Seltenheit geht nur nach oben: Transmutation macht normal zu magisch, Augmentation füllt den zweiten Platz, Regal macht magisch zu Rare.</p>
+<h3>2. Präfix, Suffix und Mod-Gruppen</h3>
+<p class="small">Jeder Mod ist entweder Präfix oder Suffix. Ob ein Mod auf ein Item kommen kann, hängt von der Basis ab: Ein Ring kann zum Beispiel keine Bewegungsgeschwindigkeit bekommen. Jede Mod-Gruppe kann nur einmal auf einem Item sein, zwei Lebens-Mods gibt es also nicht.</p>
+<h3>3. Stufen (Tiers) und Item-Level</h3>
+<p class="small">Jeder Mod hat Stufen. T1 ist die beste. Hohe Stufen brauchen ein hohes Item-Level der Basis, oft 75 bis 82. Liegt das Item-Level darunter, kann die Stufe gar nicht kommen, egal wie oft du es versuchst. Greater und Perfect Orbs schließen schwache Stufen aus, dafür sind sie teurer.</p>
+<h3>4. Hinzufügen, entfernen, tauschen</h3>
+<p class="small">Exalted Orb fügt einem Rare einen zufälligen Mod hinzu. Orb of Annulment entfernt einen zufälligen Mod. Chaos Orb macht beides auf einmal: einen raus, einen neuen rein. Divine Orb würfelt nur die Zahlen neu, die Mods bleiben. Einen Orb, der ein magisches Item neu würfelt, gibt es in PoE2 nicht.</p>
+<h3>5. Omen steuern den Zufall</h3>
+<p class="small">Ein Omen liegt im Inventar, wird aktiviert und wirkt auf den nächsten passenden Orb. Sinistral heißt Präfix, Dextral heißt Suffix. Beispiel: Omen of Dextral Exaltation plus Exalted Orb fügt sicher ein Suffix hinzu. Omen of Sinistral Annulment plus Orb of Annulment entfernt sicher ein Präfix. Omen of Whittling sorgt dafür, dass der nächste Chaos Orb den Mod mit der niedrigsten Stufe entfernt.</p>
+<h3>6. Garantierte Mods: Essenzen und Knochen</h3>
+<p class="small">Normale, Lesser und Greater Essenzen machen ein magisches Item Rare und setzen einen festen Mod. Perfect-Essenzen wirken auf Rares, entfernen einen Mod und setzen einen Spezial-Mod. Abyss-Knochen fügen einen entweihten Mod hinzu, den du im Well of Souls aus drei Vorschlägen wählst.</p>
+<h3>7. Chancen richtig lesen</h3>
+<p class="small">„1 zu 8“ heißt: Im Schnitt brauchst du 8 Versuche. Nach 8 Versuchen hast du es zu etwa 63 %, nach 16 zu etwa 86 %. Pech gehört dazu. Die Prozente hier sind Schätzungen, weil GGG die Mod-Gewichte nicht veröffentlicht. Häufige Mods wie Leben und Resistenzen kommen in Wahrheit öfter, starke Mods seltener.</p>
+<h3>8. Faustregeln</h3>
+<ul class="plain small"><li>Erst die Basis: hohes Item-Level, passende Basis für deinen Build.</li><li>Gibt es eine Essenz für deinen wichtigsten Mod, fang damit an.</li><li>Gezielt statt blind: Omen kosten mehr, sparen aber meist viele Orbs.</li><li>Gute Mods früh schützen (Fracturing Orb bei 4 oder mehr Mods).</li><li>Divine Orb ganz am Ende, wenn alle Mods stehen.</li><li>Ist das Craften teurer als ein fertiges Item im Handel, kauf lieber.</li></ul>
+</details>
 <div class="grid">
 <div class="box">
-<h2>Chance pro Versuch</h2>
+<h2>Freier Rechner mit eigenen Zahlen</h2>
+<p class="small">Für Fälle, die der Plan oben nicht abdeckt. Trag ein, wie viele Mods auf der Seite möglich sind und wie viele davon du willst.</p>
 <div class="form2">
 <label>Methode<select id="cMeth" class="st">
 <option value="exalt">Exalted Orb (fügt 1 Mod hinzu)</option>
@@ -570,7 +603,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <script type="application/json" id="db">
 {
 "meta": {
-"version": "1.0.1",
+"version": "1.0.2",
 "stand": "2026-12-14",
 "hinweis": "Mod-Gewichte sind nicht öffentlich. Wahrscheinlichkeiten sind Schätzungen. Präfix/Suffix-Zuordnung ohne Strg+Alt+C ist geraten.",
 "quellen": [
@@ -736,10 +769,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 "Sanctification",
 "Nächster Divine auf Rare heiligt das Item"
 ],
-[
-"Recombination",
-"Nächste Rekombination ist 'Lucky'"
-]
+["Greater Annulment", "Nächster Orb of Annulment entfernt zwei Mods"],["Sinistral / Dextral Coronation", "Nächster Regal Orb fügt nur ein Präfix bzw. nur ein Suffix hinzu"]
 ],
 "essences": [
 [
@@ -1639,7 +1669,7 @@ dlr().then(d=>{if(d)$('#lfDl').hidden=false});
 $('#lfDl').addEventListener('click',async()=>{const d=await dlr();if(!d)return;try{await d.save({filename:'poe2-crafting-assistent.filter',data:$('#lfOut').value})}catch(e){$('#lfNote').textContent=T('Speichern abgebrochen. Nutze stattdessen Kopieren.')}});
 function initExtras(){
   $('#trSlot').innerHTML=Object.keys(TR_CAT).map(k=>`<option value="${k}">${esc(T(DB.slots[k].name))}</option>`).join('');
-  renderGear();renderTrade();renderLF();if(typeof renderMarket==='function')renderMarket();
+  renderGear();renderTrade();renderLF();if(typeof renderMarket==='function')renderMarket();if(typeof cpFill==='function')cpFill();
 }
 
 /* ===== Spracheingabe für den Baukasten ===== */
@@ -1906,6 +1936,180 @@ async function advAsk(){const it=state.cur;if(!it)return;const out=$('#advAIOut'
     state.advAI[it.raw]=r.text;out.textContent=r.text;if(btn)btn.textContent=T('KI-Erklärung neu erstellen');
   }catch(err){out.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Fehler:')+' '+(err?.message||'?')}
   finally{if(btn)btn.disabled=false}}
+/* ===== Crafting-Plan: Ziel-Mod auf ein konkretes Item bringen ===== */
+// Grobe Preise in Exalted Orbs, Stand erste Ligatage (13.12.2026), schwanken stark
+const CP_EX={transmute:.1,aug:.1,regal:.25,alch:1,exalt:1,gexalt:12,pexalt:58,chaos:5,annul:12,oExSide:8,oAnnSide:175,oErase:220,oWhittle:260,oCrys:50,bone:15,ess:1};
+const CP_MIN={exalt:0,gexalt:35,pexalt:50};
+state.cpSrc='cur';state.cpPaste='';
+function cpNorm(s){return s.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,'').replace(/(?<![\w#])[+-]?\d+(\.\d+)?/g,m=>m[0]==='+'?'+#':m[0]==='-'?'-#':'#').replace(/\s+/g,' ').trim().toLowerCase()}
+function cpItems(){const L=[];
+  if(state.cur)L.push(['cur',T('Aktuelles Item aus der Analyse: {0}',state.cur.name||state.cur.base),state.cur.raw,state.cur.slot]);
+  if(typeof GSLOTS!=='undefined')GSLOTS.forEach(([k,n,s])=>{const g=state.gear[k];if(g){const it=parse(g.txt);if(it)L.push(['g:'+k,T('Angelegt')+' · '+T(n)+': '+(it.name||it.base),g.txt,s])}});
+  (state.saved||[]).forEach(s=>{const it=parse(s.txt);if(it)L.push(['s:'+s.id,T('Gespeichert')+': '+(it.name||it.base),s.txt,s.slot])});
+  L.push(['paste',T('Anderes Item hier einfügen …'),state.cpPaste,null]);return L}
+function cpItem(){const L=cpItems();let e=L.find(x=>x[0]===state.cpSrc);if(!e){e=L[0];state.cpSrc=e[0]}
+  if(!e[2])return null;const it=parse(e[2]);if(!it)return null;if(e[3])it.slot=e[3];
+  for(const [re,s] of CLASSMAP){if(re.test(it.cls||it.base)){it.slot=e[3]||s;break}}
+  if(state.build)it.mods.forEach(m=>rateMod(m,it.slot));return it}
+function cpAnalyse(it){const P=advPool(it);if(!P)return null;const all=[...P.groups,...P.x];
+  const mods=it.mods.filter(m=>['p','s','?'].includes(m.a)).map(m=>{const n=cpNorm(m.t);const g=all.find(g=>cpNorm(g.l)===n)||null;
+    const side=m.a!=='?'?m.a:g?g.t:'?';const lvl=g&&m.tier&&g.tiers[g.tiers.length-m.tier]?g.tiers[g.tiers.length-m.tier][1]:null;
+    return {m,g,side,lvl,frac:/fractur|gebrochen/.test(m.flag),des:!!m.des}});
+  const max=it.rarity==='rare'?3:it.rarity==='magic'?1:0;
+  const nP=mods.filter(x=>x.side==='p').length,nS=mods.filter(x=>x.side==='s').length,nU=mods.filter(x=>x.side==='?').length;
+  return {P,mods,max,nP,nS,nU,freeP:Math.max(0,max-nP-Math.ceil(nU/2)),freeS:Math.max(0,max-nS-Math.floor(nU/2))}}
+function cpPresent(A,g){const d=MODS.find(d=>d.re.test(g.l.replace(/#/g,'1')));return A.mods.find(x=>x.g===g||(!x.g&&d&&x.m.k===d.k))}
+function cpChance(it,A,g,maxTier,minLvl){const il=it.ilvl||100,side=g.t;
+  const have=new Set(A.mods.map(x=>x.g).filter(Boolean));
+  const fits=h=>h.tiers.some(t=>t[1]<=il&&t[1]>=minLvl);
+  const N=A.P.groups.filter(h=>h.t===side&&!have.has(h)&&fits(h)).length;
+  const No=A.P.groups.filter(h=>h.t!==side&&!have.has(h)&&fits(h)).length;
+  const ok=g.tiers.map((t,i)=>({t,no:tierNo(g,i)})).filter(x=>x.t[1]<=il&&x.t[1]>=minLvl);
+  const good=ok.filter(x=>x.no<=maxTier).length;const share=ok.length?good/ok.length:0;
+  return {N,No,share,p:N&&fits(g)?share/N:0,pBoth:N+No&&fits(g)?share/(N+No):0}}
+const cpPct=p=>p>=.995?'100 %':p<=0?'0 %':NUM((p*100).toFixed(p<.1?1:0))+' %';
+const cpOdds=p=>p>0?T('ca. 1 zu {0}',Math.max(1,Math.round(1/p))):T('nicht möglich');
+const cpEx=x=>x<1?NUM(x.toFixed(1))+' Ex':Math.round(x)+' Ex';
+function cpBone(slot){return /bow|quiver|crossbow|spear|sword|axe|mace|dagger|claw|flail|staff|wand|sceptre|talisman/.test(slot)?'Jawbone':/amulet|ring|belt/.test(slot)?'Collarbone':slot==='jewel'?'Cranium':'Rib'}
+function cpFill(){if(!MD||!$('#cpSrc'))return;const L=cpItems();
+  $('#cpSrc').innerHTML=L.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');$('#cpSrc').value=state.cpSrc;if($('#cpSrc').value!==state.cpSrc){state.cpSrc=L[0][0];$('#cpSrc').value=state.cpSrc}
+  $('#cpPaste').hidden=state.cpSrc!=='paste';cpMods()}
+function cpMods(){const it=cpItem(),sel=$('#cpMod');state.cpIt=it;
+  if(!it){sel.innerHTML='';$('#cpItem').innerHTML=`<p class="small mute">${esc(T(state.cpSrc==='paste'?'Füge oben ein Item ein (im Spiel mit Strg+Alt+C kopieren).':'Noch kein Item da. Füge in der Analyse ein Item ein, speichere eins oder wähle „Anderes Item hier einfügen“.'))}</p>`;$('#cpOut').innerHTML='';return}
+  const A=cpAnalyse(it);state.cpA=A;
+  if(!A){sel.innerHTML='';$('#cpItem').innerHTML=`<p class="small">${esc(T('Für diese Item-Klasse gibt es keine Mod-Daten.'))}</p>`;$('#cpOut').innerHTML='';return}
+  const il=it.ilvl||100;const prof=state.build.slots[it.slot]||{fit:[],ok:[]};
+  const star=g=>{const d=MODS.find(d=>d.re.test(g.l.replace(/#/g,'1')));return d&&prof.fit.includes(d.k)?'★ ':d&&prof.ok.includes(d.k)?'☆ ':''};
+  const all=[...A.P.groups,...A.P.x];const old=sel.value;
+  const opt=g=>{const i=all.indexOf(g);const av=g.tiers.filter(t=>t[1]<=il);const pres=cpPresent(A,g);
+    const lab=star(g)+g.l+(av.length?' · '+T('bis T{0}',tierNo(g,av.length-1)):'');
+    return `<option value="${i}"${!av.length&&!g.x?' disabled':''}>${esc(lab)}${pres?' · '+esc(T('schon drauf')):''}${!av.length&&!g.x?' · '+esc(T('Item-Level zu niedrig')):''}</option>`};
+  const by=(arr,t)=>arr.filter(g=>g.t===t).sort((a,b)=>star(b).length-star(a).length||a.l.localeCompare(b.l));
+  sel.innerHTML=`<option value="">${esc(T('Bitte wählen …'))}</option>`+
+    `<optgroup label="${esc(T('Präfixe (auf dieser Basis möglich)'))}">${by(A.P.groups,'p').map(opt).join('')}</optgroup>`+
+    `<optgroup label="${esc(T('Suffixe (auf dieser Basis möglich)'))}">${by(A.P.groups,'s').map(opt).join('')}</optgroup>`+
+    (A.P.x.some(g=>g.x==='des')?`<optgroup label="${esc(T('Entweiht (Abyss-Knochen)'))}">${A.P.x.filter(g=>g.x==='des').map(opt).join('')}</optgroup>`:'')+
+    (A.P.x.some(g=>g.x==='ess')?`<optgroup label="${esc(T('Nur per Essenz'))}">${A.P.x.filter(g=>g.x==='ess').map(opt).join('')}</optgroup>`:'');
+  if(old&&[...sel.options].some(o=>o.value===old))sel.value=old;
+  const row=x=>`<li class="${x.m.r==='fit'?'good':x.m.r==='no'?'bad':''}"><span class="tag">${x.side==='p'?'P':x.side==='s'?'S':'?'}${x.m.tier?' T'+x.m.tier:''}</span> ${esc(x.m.t)}${x.frac?' <span class="mute">('+esc(T('gebrochen'))+')</span>':''}${x.des?' <span class="mute">('+esc(T('entweiht'))+')</span>':''}</li>`;
+  const rar={normal:T('Normal'),magic:T('Magisch'),rare:T('Selten (Rare)'),unique:T('Unique')}[it.rarity]||it.rarity;
+  $('#cpItem').innerHTML=`<p class="small"><b>${esc(it.name||it.base)}</b>${it.base&&it.base!==it.name?' · '+esc(it.base):''} · ${esc(rar)} · ${esc(T('Item-Level'))} ${it.ilvl||'?'}${it.corrupted?' · <span class="bad">'+esc(T('Korrumpiert'))+'</span>':''}</p>`+
+    (A.max?`<p class="small">${esc(T('Präfixe {0} von {1}, Suffixe {2} von {3}.',A.nP,A.max,A.nS,A.max))}${A.nU?' '+esc(T('{0} Mods ohne Präfix/Suffix-Angabe: Für genaue Pläne im Spiel mit Strg+Alt+C kopieren.',A.nU)):''}</p>`:'')+
+    (A.mods.length?`<ul class="plain cpmods">${A.mods.map(row).join('')}</ul>`:'')+
+    `<p class="small mute">${esc(T('★ = passt zu deinem Build, ☆ = okay. Die Liste enthält nur Mods, die laut Spieldaten auf genau dieser Basis rollen können.'))}</p>`;
+  cpTiers()}
+function cpTiers(){const A=state.cpA,it=state.cpIt,sel=$('#cpTier');const all=A?[...A.P.groups,...A.P.x]:[];const g=all[+$('#cpMod').value];
+  if(!g||g.x){sel.innerHTML=`<option value="99">${esc(T('Egal'))}</option>`;sel.disabled=true;cpPlan();return}
+  sel.disabled=false;const il=it.ilvl||100;const old=sel.value;
+  sel.innerHTML=`<option value="99">${esc(T('Egal, Hauptsache der Mod'))}</option>`+g.tiers.map((t,i)=>({t,no:tierNo(g,i)})).filter(x=>x.t[1]<=il).reverse().map(x=>`<option value="${x.no}">${esc(T('mindestens T{0}: {1}',x.no,x.t[2]))}</option>`).join('');
+  if([...sel.options].some(o=>o.value===old))sel.value=old;cpPlan()}
+function cpPlan(){const out=$('#cpOut'),it=state.cpIt,A=state.cpA;if(!it||!A){out.innerHTML='';return}
+  const all=[...A.P.groups,...A.P.x];const g=all[+$('#cpMod').value];
+  if(!g||$('#cpMod').value===''){out.innerHTML=`<p class="small mute">${esc(T('Wähle einen Ziel-Mod, dann erscheint hier der Plan.'))}</p>`;return}
+  const maxTier=+$('#cpTier').value||99, il=it.ilvl||100, side=g.t, sn=T(side==='p'?'Präfix':'Suffix'), SD=side==='p'?'Sinistral':'Dextral';
+  const steps=[],notes=[],alts=[];let loop=null;
+  const st=(t,c)=>steps.push([t,c||'']);
+  const free=side==='p'?A.freeP:A.freeS, freeO=side==='p'?A.freeS:A.freeP;
+  const sideMods=A.mods.filter(x=>x.side===side), removable=sideMods.filter(x=>!x.frac);
+  const best=g.tiers.filter(t=>t[1]<=il);
+  if(!g.x&&best.length<g.tiers.length)notes.push(T('Mit Item-Level {0} geht höchstens T{1}. T1 braucht Item-Level {2}.',it.ilvl||'?',tierNo(g,best.length-1),g.tiers[g.tiers.length-1][1]));
+  const pres=cpPresent(A,g);
+  if(it.rarity==='unique'){out.innerHTML=`<p>${esc(T('Uniques haben feste Mods und lassen sich so nicht craften.'))}</p>`;return}
+  if(it.corrupted){out.innerHTML=`<p class="bad">${esc(T('Korrumpiert: Das Item lässt sich nicht mehr verändern. Such ein Ersatz-Item mit diesem Mod im Handel.'))}</p>`;return}
+  if(pres){st(T('Der Mod ist schon drauf ({0}).',pres.m.t));st(T('Bessere Werte innerhalb derselben Stufe: Divine Orb würfelt die Zahlen aller Mods neu. Lohnt sich erst, wenn das Item fertig ist.'),cpEx(109));
+    if(pres.m.tier&&pres.m.tier>1)st(T('Für eine höhere Stufe müsstest du den Mod entfernen und neu treffen. Das lohnt sich fast nie, außer das Item ist sonst perfekt.'));}
+  else if(g.x==='des'){
+    if(it.rarity!=='rare')st(T('Erst zum Rare machen: Orb of Transmutation, Orb of Augmentation, dann Regal Orb (oder direkt Orb of Alchemy).'),cpEx(CP_EX.transmute+CP_EX.aug+CP_EX.regal));
+    if(A.mods.some(x=>x.des))notes.push(T('Das Item hat schon einen entweihten Mod. Omen of Light mit Orb of Annulment entfernt gezielt nur den entweihten Mod.'));
+    const N=A.P.x.filter(h=>h.x==='des'&&h.t===side&&(h.xs===g.xs||!/Ulaman|Kurgal|Amanamu/.test(g.xs))).length||1;
+    if(free<=0&&it.rarity==='rare')st(T('Kein {0} frei: Ein Knochen würde zuerst einen zufälligen Mod entfernen. Mach vorher Platz mit Omen of {1} Annulment + Orb of Annulment.',sn,SD),cpEx(CP_EX.annul+CP_EX.oAnnSide));
+    const lord={Ulaman:'Sovereign',Amanamu:'Liege',Kurgal:'Blackblooded'}[g.xs];
+    st(T('Omen of {0} Necromancy aktivieren, damit der Knochen ein {1} hinzufügt.',SD,sn)+(lord?' '+T('Dazu Omen of the {0}: garantiert einen {1}-Mod (nur Waffen und Schmuck).',lord,g.xs):''));
+    st(T('{0} benutzen: Preserved {1} ab Item-Level 65, Gnawed {1} bis 64, Ancient {1} nur Mods ab Stufe 40.',T('Knochen'),cpBone(it.slot)),'≈ '+cpEx(CP_EX.bone));
+    const p=1-(1-1/N)**3;loop={p,cost:CP_EX.bone+CP_EX.oExSide,what:T('Knochen + Omen')};
+    st(T('Im Well of Souls den verdeckten Mod aufdecken und aus drei Vorschlägen wählen. Mit Omen of Abyssal Echoes darfst du einmal neu würfeln.'),T('Chance auf deinen Mod unter den drei: {0}',cpPct(p)));
+  } else if(g.x==='ess'){
+    const ess=(g.xs||'').split(' / ');
+    if(it.rarity!=='rare')st(T('Erst zum Rare machen: Orb of Transmutation, Orb of Augmentation, dann Regal Orb.'),cpEx(CP_EX.transmute+CP_EX.aug+CP_EX.regal));
+    st(T('Omen of {0} Crystallisation aktivieren: Die Essenz entfernt dann nur ein {1}.',SD,sn),'≈ '+cpEx(CP_EX.oCrys));
+    st(T('{0} benutzen: entfernt einen zufälligen {1} und setzt den Mod garantiert.',ess.join(' / '),sn),T('garantiert'));
+    if(removable.length>1)notes.push(T('Welcher {0} rausfliegt, ist Zufall (1 zu {1}). Gebrochene Mods sind geschützt.',sn,removable.length));
+  } else {
+    const cls=classOf(it.slot), E=(cls&&cls.e&&cls.e[MD.groups.indexOf(g)])||[];
+    const ess=E.filter(r=>r[1]<=maxTier);const essOk=ess.length?(maxTier>=99?ess[ess.length-1]:ess[0]):null;
+    const c0=cpChance(it,A,g,maxTier,0), cG=cpChance(it,A,g,maxTier,CP_MIN.gexalt), cP=cpChance(it,A,g,maxTier,CP_MIN.pexalt);
+    const exOpt=(ov=0)=>{let o=[['Exalted Orb',c0,CP_EX.exalt]];if(cG.p>c0.p*1.15)o.push(['Greater Exalted Orb',cG,CP_EX.gexalt]);if(cP.p>Math.max(c0.p,cG.p)*1.15)o.push(['Perfect Exalted Orb',cP,CP_EX.pexalt]);
+      return o.sort((a,b)=>(ov+a[2])/(a[1].p||1e-9)-(ov+b[2])/(b[1].p||1e-9))};
+    if(it.rarity==='normal'||it.rarity==='magic'){
+      if(essOk){
+        if(it.rarity==='normal')st(T('Orb of Transmutation: macht das Item magisch.'),cpEx(CP_EX.transmute));
+        st(T('{0} benutzen: macht das Item Rare und setzt den Mod garantiert als T{1}.',essOk[0],essOk[1]),T('garantiert'));
+        st(T('Danach die übrigen Plätze füllen: Wähle hier deinen nächsten Ziel-Mod, der Plan rechnet dann mit dem Rare weiter.'));
+        if(E.length>1)notes.push(T('Essenzen für diesen Mod: {0}. Je besser die Essenz, desto höher die Stufe und der Preis.',E.map(r=>r[0]+' (T'+r[1]+')').join(', ')));
+        notes.push(T('Essenzen gehen nur auf magische Items. Auf einem Rare entfernt eine Perfect-Essenz einen Mod, setzt aber einen anderen Spezial-Mod.'));
+      } else {
+        if(it.rarity==='normal')st(T('Orb of Transmutation, dann Orb of Augmentation: magisch mit einem Präfix und einem Suffix.'),cpEx(CP_EX.transmute+CP_EX.aug));
+        const pR=c0.p;st(T('Omen of {0} Coronation aktivieren, dann Regal Orb: macht das Item Rare und fügt garantiert ein {1} hinzu.',SD,sn),T('Treffer: {0} ({1})',cpPct(pR),cpOdds(pR)));
+        st(T('Klappt es nicht, weiter wie unten bei Rare: freie {0}-Plätze mit Exalted Orb füllen.',sn));
+        if(E.length)notes.push(T('Eine Essenz für deine gewünschte Stufe gibt es nicht. Vorhanden: {0}.',E.map(r=>r[0]+' (T'+r[1]+')').join(', ')));
+        notes.push(T('In PoE2 gibt es keinen Orb of Alteration. Ein magisches Item kann man nicht neu würfeln, nur aufwerten.'));
+      }
+    }
+    if(it.rarity==='rare'){
+      const ov=free>0?(freeO>0?CP_EX.oExSide:0):CP_EX.annul+CP_EX.oAnnSide+(freeO>0?CP_EX.oExSide:0);const o=exOpt(ov),b=o[0];
+      if(free>0){
+        const needOmen=freeO>0;const p=needOmen?b[1].p:b[1].p;const p0=b[1].pBoth;
+        if(needOmen)st(T('Omen of {0} Exaltation aktivieren: Der nächste Exalted Orb fügt nur ein {1} hinzu.',SD,sn),'≈ '+cpEx(CP_EX.oExSide));
+        else notes.push(T('Die andere Seite ist voll, darum landet jeder Exalted Orb automatisch auf der {0}-Seite. Ein Omen brauchst du nicht.',sn));
+        st(T('{0} benutzen.',b[0]),T('Treffer: {0} ({1})',cpPct(p),cpOdds(p)));
+        if(free>1)st(T('Daneben: Bis zu {0} Versuche auf diesem Item, weil jeder Fehlschlag einen der {0} freien Plätze füllt. Chance, dass einer davon trifft: {1}.',free,cpPct(1-(1-p)**free)));
+        if(needOmen&&p0>0)notes.push(T('Ohne Omen: {0} pro Exalted Orb, weil der Mod dann auf beiden Seiten landen kann.',cpPct(p0)));
+        loop={p,cost:CP_EX.annul+CP_EX.oAnnSide+b[2]+(needOmen?CP_EX.oExSide:0),what:T('nach den freien Plätzen: Annul + Omen + {0}',b[0]),first:free===1?T('Der erste Versuch kostet nur {0}, danach wird es teurer:',cpEx(b[2]+(needOmen?CP_EX.oExSide:0))):T('Die ersten {0} Versuche kosten nur je {1}, danach wird es teurer:',free,cpEx(b[2]+(needOmen?CP_EX.oExSide:0)))};
+        st(T('Kein Treffer, bis die {0}-Seite voll ist? Dann einen schwachen {0} gezielt entfernen (Omen of {1} Annulment + Orb of Annulment) und wieder versuchen. Lade das Item dann neu, der Plan zeigt den Tausch-Weg.',sn,SD));
+      }
+      {
+        const low=A.mods.filter(x=>x.lvl!=null&&!x.frac).sort((a,b)=>a.lvl-b.lvl)[0];
+        const allLvl=A.mods.filter(x=>!x.frac).every(x=>x.lvl!=null);
+        const weak=removable.filter(x=>x.m.r==='no');
+        const pAdd=freeO>0?b[1].pBoth:b[1].p;
+        if(free<=0){
+          if(!removable.length){st(T('Alle {0}e sind gebrochen und lassen sich nicht entfernen. Der Mod passt nicht mehr auf dieses Item.',sn))}
+          else{
+            if(low&&allLvl&&low.side===side&&low.m.r==='no'){
+              st(T('Omen of Whittling aktivieren: Der nächste Chaos Orb entfernt garantiert den Mod mit der niedrigsten Stufe, hier „{0}“.',low.m.t),'≈ '+cpEx(CP_EX.oWhittle));
+              st(T('Chaos Orb benutzen: entfernt diesen Mod und würfelt einen neuen.')+(freeO>0?' '+T('Achtung: Die andere Seite hat Platz, der neue Mod kann auch dort landen.'):''),T('Treffer: {0} ({1})',cpPct(pAdd),cpOdds(pAdd)));
+              loop=loop||{p:pAdd,cost:CP_EX.chaos+CP_EX.oWhittle,what:'Chaos + Whittling'};
+            } else {
+              const k=removable.length;
+              st(T('Omen of {0} Annulment aktivieren, dann Orb of Annulment: entfernt einen zufälligen {1} (jeder der {2} mit gleicher Chance).',SD,sn,k),'≈ '+cpEx(CP_EX.annul+CP_EX.oAnnSide));
+              if(!weak.length)notes.unshift(T('Achtung: Alle {0}e auf dem Item passen zu deinem Build. Das Entfernen trifft immer einen guten Mod. Prüfe, ob sich der Tausch lohnt, oder such ein besseres Item im Handel.',sn));
+              else if(weak.length<k)notes.unshift(T('Nur {0} von {1} {2}en ist schwach. Mit {3} zu {1} trifft das Entfernen einen guten Mod.',weak.length,k,sn,k-weak.length));
+              if(freeO>0)st(T('Omen of {0} Exaltation aktivieren.',SD),'≈ '+cpEx(CP_EX.oExSide));
+              st(T('{0} benutzen.',b[0]),T('Treffer: {0} ({1})',cpPct(b[1].p),cpOdds(b[1].p)));
+              loop=loop||{p:b[1].p,cost:CP_EX.annul+CP_EX.oAnnSide+b[2]+(freeO>0?CP_EX.oExSide:0),what:'Annul + Omen + '+b[0]};
+              alts.push(T('Schneller, aber gröber: Omen of {0} Erasure + Chaos Orb entfernt einen zufälligen {1} und würfelt sofort neu (Treffer {2}). Kostet pro Versuch ca. {3}, im Schnitt grob {4}.',SD,sn,cpPct(pAdd),cpEx(CP_EX.chaos+CP_EX.oErase),pAdd>0?cpEx((CP_EX.chaos+CP_EX.oErase)/pAdd):'–'));
+              if(weak.length&&low&&allLvl&&low.side===side&&low.m.r==='no')alts.push(T('Der Mod mit der niedrigsten Stufe ist „{0}“. Omen of Whittling + Chaos Orb würde genau den entfernen.',low.m.t));
+              if(!allLvl)notes.push(T('Für das gezielte Entfernen mit Omen of Whittling braucht die App die Stufen aller Mods: Item im Spiel mit Strg+Alt+C kopieren.'));
+            }
+            if(removable.length>1&&removable.some(x=>x.m.r==='fit'))notes.push(T('Du hast gute Mods auf dieser Seite. Mit 4 oder mehr brechbaren Mods kann ein Fracturing Orb einen davon vorher dauerhaft schützen (Chance 1 zu Zahl der brechbaren Mods).'));
+          }
+        }
+      }
+      if(b[0]!=='Exalted Orb')notes.push(T('{0} würfelt nur Mods ab Stufe {1}. Das wirft schwache Stufen raus und erhöht deine Chance auf {2} statt {3} pro Versuch.',b[0],CP_MIN[b[0]==='Greater Exalted Orb'?'gexalt':'pexalt'],cpPct(b[1].p),cpPct(c0.p)));
+      if(cG.p===0&&c0.p>0)notes.push(T('Greater und Perfect Exalted Orbs helfen hier nicht, weil deine Wunsch-Stufe darunter liegt oder das Item-Level nicht reicht.'));
+    }
+    notes.push(T('Pool der {0}-Seite: {1} mögliche Mod-Gruppen, die noch nicht drauf sind. Jede Gruppe kann nur einmal auf einem Item sein.',sn,c0.N));
+  }
+  if(it.rarity==='rare'&&A.mods.length>=4&&!g.x)notes.push(T('Am Ende, wenn alle Mods stehen: Divine Orb für bessere Zahlen, letzter freier Platz gern mit einem Knochen ({0}).',cpBone(it.slot)));
+  const exp=loop&&loop.p>0?`<div class="cploop"><div class="calcout">${loop.p>=.5?cpPct(loop.p):cpOdds(loop.p)}</div><div class="small">${loop.first?esc(loop.first)+' ':''}${esc(loop.p>=.5?T('Pro Versuch ({0}): {1}. Meist klappt es im ersten oder zweiten Versuch.',loop.what,cpPct(loop.p)):T('Pro Versuch ({0}): {1}. Im Schnitt {2} Versuche, das sind grob {3}. Nach {2} Versuchen hast du es zu etwa 63 %, nach doppelt so vielen zu etwa 86 %.',loop.what,cpPct(loop.p),Math.ceil(1/loop.p),cpEx(loop.cost/loop.p)))}</div></div>`:'';
+  out.innerHTML=`<h3>${esc(T('Dein Plan'))}</h3><ol class="steps cpsteps">${steps.map(([t,c])=>`<li>${esc(t)}${c?` <span class="cpc">${esc(c)}</span>`:''}</li>`).join('')}</ol>${exp}`+
+    (alts.length?`<h3>${esc(T('Alternativen'))}</h3><ul class="plain">${alts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'')+
+    (notes.length?`<h3>${esc(T('Gut zu wissen'))}</h3><ul class="plain">${notes.map(a=>`<li class="small">${esc(a)}</li>`).join('')}</ul>`:'')+
+    `<p class="small mute">${esc(T('Chancen sind Schätzungen: GGG veröffentlicht die Mod-Gewichte nicht. Die App rechnet jede mögliche Mod-Gruppe und jede Stufe gleich wahrscheinlich. In Wahrheit sind häufige Mods (Leben, Resistenzen) wahrscheinlicher und hohe Stufen seltener. Preise in Exalted Orbs (Ex) sind grobe Werte aus den ersten Ligatagen und schwanken stark.'))}</p>`}
+$('#cpSrc').addEventListener('change',e=>{state.cpSrc=e.target.value;$('#cpPaste').hidden=state.cpSrc!=='paste';cpMods()});
+$('#cpPaste').addEventListener('input',e=>{state.cpPaste=e.target.value;cpMods()});
+$('#cpMod').addEventListener('change',cpTiers);$('#cpTier').addEventListener('change',cpPlan);
+document.querySelector('nav [data-v="rechner"]').addEventListener('click',()=>cpFill());
 $('#result').addEventListener('click',e=>{
   if(e.target.closest('#advAIBtn'))advAsk();
   else if(e.target.closest('#advTrade')){const it=state.cur;if(!it)return;const sel=$('#trSlot');if([...sel.options].some(o=>o.value===it.slot))sel.value=it.slot;
