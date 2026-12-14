@@ -57,7 +57,60 @@ for k,b in fb.items():
         c=b['charm'];charms.append([b['name'],b.get('implicit',''),' / '.join(c.get('buff',{}).get('__arr',[])),c.get('duration'),c.get('chargesUsed'),c.get('chargesMax'),b.get('req',{}).get('level',0) if isinstance(b.get('req'),dict) else 0])
     elif b.get('flask'):
         f=b['flask'];flasks.append([b['name'],b.get('subType',''),f.get('life') or f.get('mana') or 0,f.get('duration'),f.get('chargesUsed'),f.get('chargesMax'),b.get('req',{}).get('level',0) if isinstance(b.get('req'),dict) else 0])
-res={'charms':charms,'flasks':flasks,'src':'Path of Building PoE2 Spieldaten (Release 0.26.0, 14.12.2026, Spielversion 1.0)','groups':list(groups.values()),'pools':P,'classes':out}
+
+# --- Sonder-Mods: entweiht (Abyss/Knochen, ModVeiled.lua) und Essenz-exklusiv (Essence.lua) ---
+VL=[]
+for k,m in parse_return_table(open(D+'/ModVeiled.lua',encoding='utf-8').read()).items():
+    if k=='__arr' or not isinstance(m,dict) or m.get('type') not in ('Prefix','Suffix'): continue
+    wk=m.get('weightKey',{}).get('__arr',[]); wv=m.get('weightVal',{}).get('__arr',[])
+    if not any(wv): continue
+    aff=m.get('affix','')
+    src='Breach' if 'breach_desecration' in wk else next((L for L in ('Ulaman','Kurgal','Amanamu') if L in aff),'Abyss')
+    VL.append({'id':k,'t':m['type'][0].lower(),'aff':aff,'lvl':m.get('level',1),'g':m.get('group',''),'lines':m['__arr'],'wk':wk,'wv':wv,'tags':m.get('modTags',{}).get('__arr',[]),'src':src})
+MI=parse_return_table(open(D+'/ModItem.lua',encoding='utf-8').read())
+ESS={}
+for k,e in parse_return_table(open(D+'/Essence.lua',encoding='utf-8').read()).items():
+    if k=='__arr' or not isinstance(e,dict): continue
+    for itype,mid in e.get('mods',{}).items():
+        if itype=='__arr': continue
+        m=MI.get(mid)
+        if not isinstance(m,dict) or m.get('type') not in ('Prefix','Suffix'): continue
+        if any(m.get('weightVal',{}).get('__arr',[])): continue  # normaler Mod, steht schon im Pool
+        ESS.setdefault(itype,[]).append((e['name'],mid,m))
+xgroups={};xpools={};xlist=[]
+def xg(key,mk):
+    if key not in xgroups: xgroups[key]=len(groups)+len(xlist); xlist.append(mk())
+    return xgroups[key]
+for f in CL:
+    ib=parse_itembases(open(f'{D}/Bases/{f}.lua',encoding='utf-8').read())
+    c=next(x for x in out if x['id']==f); names={b[0]:b for b in c['b']}
+    for k,b in ib.items():
+        if b.get('hidden') or b['name'] not in names: continue
+        tags={t for t,v in b.get('tags',{}).items() if v is True}
+        ids=set()
+        G={}
+        for m in VL:
+            if weight(m,tags)>0: G.setdefault((m['src'],m['g'],m['t'],tmpl(m['lines'])),[]).append(m)
+        for key,tl in G.items():
+            tl=sorted(tl,key=lambda m:m['lvl'])
+            ids.add(xg(('des',)+key,lambda:{'t':key[2],'l':key[3],'tags':tl[0]['tags'],'th':'','x':'des','xs':key[0],'tiers':[[m['aff'],m['lvl'],' / '.join(m['lines'])] for m in tl]}))
+        E={}
+        for en,mid,m in ESS.get(b.get('type',''),[]):
+            E.setdefault((m['type'][0].lower(),tmpl(m['__arr'])),[]).append((en,mid,m))
+        for key,el in E.items():
+            def mk(key=key,el=el):
+                seen={};T=[]
+                for en,mid,m in el:
+                    if mid in seen: continue
+                    seen[mid]=1;T.append([en,1,' / '.join(m['__arr'])])
+                return {'t':key[0],'l':key[1],'tags':el[0][2].get('modTags',{}).get('__arr',[]),'th':'','x':'ess','xs':' / '.join(sorted({e for e,_,_ in el})),'tiers':T}
+            ids.add(xg(('ess',b.get('type',''))+key,mk))
+        sig=tuple(sorted(ids))
+        if sig not in xpools: xpools[sig]=len(xpools)
+        names[b['name']].append(xpools[sig])
+XP=[None]*len(xpools)
+for sig,i in xpools.items(): XP[i]=list(sig)
+res={'charms':charms,'flasks':flasks,'src':'Path of Building PoE2 Spieldaten (Release 0.26.0, 14.12.2026, Spielversion 1.0)','groups':list(groups.values())+xlist,'pools':P,'xpools':XP,'classes':out}
 json.dump(res,open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
 print(len(ML),'mods',len(groups),'groups',len(pools),'pools',os.path.getsize(OUT),'bytes')
 for c in out: print(c['id'],len(c['b']),end='; ')

@@ -1008,7 +1008,7 @@ const DB=JSON.parse($('#db').textContent);
 
 /* mod dictionary: k=label, re=regex EN|DE, a=affix guess (p/s/?), w=value for LA Deadeye 0..10 */
 const MODS=[
-{k:'Projektil-Stufen',re:/level of all projectile skills|stufe(n)? aller projektilfertigkeit/i,a:'s',w:10},
+{k:'Projektil-Stufen',re:/level of all (projectile|attack) skills|stufe(n)? aller (projektil|angriffs)fertigkeit/i,a:'s',w:10},
 {k:'Zusätzliche Pfeile',re:/additional arrows?|additional projectile|zusätzliche[nrs]? (pfeil|projektil)/i,a:'s',w:9},
 {k:'Angriffsgeschwindigkeit',re:/increased attack speed|erhöhte angriffsgeschwindigkeit/i,a:'s',w:8},
 {k:'% Physischer Schaden',re:/increased physical damage|erhöhter physischer schaden/i,a:'p',w:7},
@@ -1366,7 +1366,9 @@ function fillBases(){
   const last=c.b.length-1;$('#bkBase').value=String(c.id==='bow'?Math.max(0,c.b.findIndex(b=>b[0]==='Gemini Bow')):last);
   bk.rows={p:[{},{},{}],s:[{},{},{}]};fillRows();
 }
-function pool(){return MD.pools[bk.base[4]].map(i=>[i,MD.groups[i]])}
+function pool(){const x=MD.xpools&&bk.base[6]!=null?MD.xpools[bk.base[6]]:[];return [...MD.pools[bk.base[4]],...x].map(i=>[i,MD.groups[i]])}
+function xTag(g){return g.x==='des'?T('Entweiht · {0}',g.xs):g.x==='ess'?T('Essenz'):''}
+function gLabel(g){return (g.x?'['+xTag(g)+'] ':'')+g.l}
 function fillRows(){
   bk.base=bk.cls.b[+$('#bkBase').value];
   const il=+$('#bkIlvl').value||1, n=$('#bkRar').value==='rare'?3:1;
@@ -1375,15 +1377,15 @@ function fillRows(){
     const avail=pool().filter(([i,g])=>g.t===t&&g.tiers[0][1]<=il);
     const box=$(t==='p'?'#bkP':'#bkS');
     box.innerHTML=Array.from({length:n},(_,r)=>{const st=bk.rows[t][r];
-      const used=bk.rows[t].filter((x,j)=>j!==r&&j<n).map(x=>x.g);
+      const used=bk.rows[t].filter((x,j)=>j!==r&&j<n).map(x=>x.g);const xUsed=new Set(['p','s'].flatMap(tt=>bk.rows[tt].slice(0,n).filter((x,j)=>!(tt===t&&j===r)&&x.g!=null).map(x=>MD.groups[x.g].x).filter(Boolean)));
       const g=st.g!=null&&avail.some(([i])=>i===st.g)?MD.groups[st.g]:null;if(!g)st.g=null;
       let tiers='',vals='';
       if(g){const ok=g.tiers.map((x,i)=>[x,i]).filter(([x])=>x[1]<=il);if(st.ti==null||!ok.some(([,i])=>i===st.ti))st.ti=ok[ok.length-1][1];
-        tiers=`<select data-t="${t}" data-r="${r}" data-k="ti" aria-label="Tier">${ok.slice().reverse().map(([x,i])=>`<option value="${i}" ${i===st.ti?'selected':''}>T${tierNo(g,i)} (${T('ab ilvl {0}',x[1])}) ${esc(x[0])}</option>`).join('')}</select>`;
+        tiers=`<select data-t="${t}" data-r="${r}" data-k="ti" aria-label="Tier">${ok.slice().reverse().map(([x,i])=>`<option value="${i}" ${i===st.ti?'selected':''}>${g.x==='ess'?esc(x[0]):(g.x?esc(xTag(g)):'T'+tierNo(g,i))+' ('+T('ab ilvl {0}',x[1])+') '+esc(x[0])}</option>`).join('')}</select>`;
         const tx=g.tiers[st.ti][2];const rg=[...tx.matchAll(/\((-?[\d.]+)-(-?[\d.]+)\)/g)];
         if(!st.v||st.v.length!==rg.length||st.vt!==st.ti){st.v=rg.map(m=>{const a=+m[1],b=+m[2],int=!/\./.test(m[1]+m[2]);return int?Math.round((a+b)/2):Math.round((a+b)/2*10)/10});st.vt=st.ti}
         vals=`<div class="vals">${esc(tx)}${rg.map((m,j)=>`<input type="number" step="any" data-t="${t}" data-r="${r}" data-k="v${j}" value="${st.v[j]}" aria-label="${T('Wert {0}',j+1)}" title="${m[1]} – ${m[2]}">`).join('')}</div>`}
-      return `<div class="mrow"><select data-t="${t}" data-r="${r}" data-k="g" aria-label="${T(t==='p'?'Präfix':'Suffix')} ${r+1}"><option value="">${T(t==='p'?'Präfix':'Suffix')} ${r+1}: ${T('leer')}</option>${avail.map(([i,gg])=>`<option value="${i}" ${i===st.g?'selected':''} ${used.includes(i)?'disabled':''}>${esc(gg.l)}</option>`).join('')}</select>${tiers}${vals}</div>`}).join('');
+      return `<div class="mrow"><select data-t="${t}" data-r="${r}" data-k="g" aria-label="${T(t==='p'?'Präfix':'Suffix')} ${r+1}"><option value="">${T(t==='p'?'Präfix':'Suffix')} ${r+1}: ${T('leer')}</option>${(()=>{const o=x=>avail.filter(([,gg])=>(gg.x||'')===x).map(([i,gg])=>`<option value="${i}" ${i===st.g?'selected':''} ${used.includes(i)||(gg.x&&xUsed.has(gg.x))?'disabled':''}>${esc(gLabel(gg))}</option>`).join('');const a=o(''),d=o('des'),e=o('ess');return a+(d?`<optgroup label="${esc(T('Entweiht (Abyss-Knochen), max. 1'))}">${d}</optgroup>`:'')+(e?`<optgroup label="${esc(T('Nur per Essenz, max. 1'))}">${e}</optgroup>`:'')})()}</select>${tiers}${vals}</div>`}).join('');
   }
   bkText();
 }
@@ -1393,7 +1395,7 @@ function bkText(){
   if(rar==='rare')L.push(T('Selbst erstellt'));L.push(bk.base[0],'--------',`Item Level: ${il}`,'--------');
   if(bk.base[3])L.push('{ Implicit Modifier }',bk.base[3].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,(m,a,b)=>String(Math.round((+a+ +b)/2)))+' (implicit)','--------');
   for(const t of ['p','s'])bk.rows[t].slice(0,n).forEach(st=>{if(st.g==null)return;const g=MD.groups[st.g],x=g.tiers[st.ti];let j=0;
-    L.push(`{ ${t==='p'?'Prefix':'Suffix'} Modifier "${x[0]}" (Tier: ${tierNo(g,st.ti)}) }`,x[2].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,()=>String(st.v[j++])))});
+    L.push(g.x==='des'?`{ Desecrated ${t==='p'?'Prefix':'Suffix'} Modifier "${x[0]}" }`:g.x==='ess'?`{ ${t==='p'?'Prefix':'Suffix'} Modifier "${x[0]}" }`:`{ ${t==='p'?'Prefix':'Suffix'} Modifier "${x[0]}" (Tier: ${tierNo(g,st.ti)}) }`,x[2].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,()=>String(st.v[j++])))});
   const bm=(bk.base[5]||'').match(/Phys\s+(\d+)\s*[–-]\s*(\d+).*?([\d.]+)\s*Angriffe\/s/);
   if(bm){let ip=0,ap=[0,0],as=0;const el={};const ml=L.filter((x,i)=>i>0&&/^\{ (Prefix|Suffix)/.test(L[i-1]));
     for(const x of ml){let m;if(m=x.match(/^(\d+)% increased Physical Damage$/i))ip+=+m[1];else if(m=x.match(/^Adds (\d+) to (\d+) Physical Damage$/i)){ap[0]+=+m[1];ap[1]+=+m[2]}
@@ -1612,7 +1614,7 @@ function vcApply(ci,bi,il,rar,mods){
   if(il)$('#bkIlvl').value=String(Math.max(1,Math.min(86,Math.round(il))));
   if(rar==='rare'||rar==='magic')$('#bkRar').value=rar;
   bk.base=bk.cls.b[+$('#bkBase').value];
-  const ilv=+$('#bkIlvl').value||1,n=$('#bkRar').value==='rare'?3:1,avail=new Set(MD.pools[bk.base[4]]),miss=[];
+  const ilv=+$('#bkIlvl').value||1,n=$('#bkRar').value==='rare'?3:1,avail=new Set(pool().map(([i])=>i)),miss=[];
   bk.rows={p:[{},{},{}],s:[{},{},{}]};
   for(const m of mods||[]){const gi=+m.g,g=MD.groups[gi];
     if(!g||!avail.has(gi)){miss.push(m.said||(g&&g.l)||'?');continue}
@@ -1640,9 +1642,9 @@ async function vcFill(){
     const ci=MD.classes.findIndex(c=>c.id===a?.cls);
     if(ci<0){st.textContent=T('Item-Klasse nicht erkannt. Nenne die Klasse oder den Basistyp deutlicher.');return}
     const c=MD.classes[ci];st.textContent=T('KI ordnet Basis und Mods zu …');
-    const gids=new Set();c.b.forEach(b=>MD.pools[b[4]].forEach(i=>gids.add(i)));
+    const gids=new Set();c.b.forEach(b=>[...MD.pools[b[4]],...(MD.xpools&&b[6]!=null?MD.xpools[b[6]]:[])].forEach(i=>gids.add(i)));
     const bases=c.b.map((b,i)=>`${i}: ${b[0]}${b[1]?' ('+b[1]+')':''}`).join('\n');
-    const groups=[...gids].map(i=>`${i}: [${MD.groups[i].t==='p'?'prefix':'suffix'}] ${MD.groups[i].l}`).join('\n');
+    const groups=[...gids].map(i=>`${i}: [${MD.groups[i].t==='p'?'prefix':'suffix'}${MD.groups[i].x==='des'?', desecrated '+MD.groups[i].xs:MD.groups[i].x==='ess'?', essence only':''}] ${MD.groups[i].l}`).join('\n');
     const b=await s.json(`A Path of Exile 2 player described one item of class "${CLS_EN[c.id]||c.id}".\nDescription:\n"""${txt}"""\n\nBase types (index: name):\n${bases}\n\nPossible modifiers (index: [side] English text, # = number):\n${groups}\n\nMatch the description. German or other-language mod names must be mapped to the English modifier with the same meaning (for example "erhöhter physischer Schaden" = "#% increased Physical Damage", "Angriffsgeschwindigkeit" = "#% increased Attack Speed", "Feuerresistenz" = "+#% to Fire Resistance", "zu Leben" = "+# to maximum Life"). Return only JSON: {"base": base index or null if no base was named, "mods": [{"g": modifier index, "v": [the numbers said, in the order of the # in the text], "said": the words the player used}]}. List each modifier once, at most 3 prefixes and 3 suffixes. Leave out what does not match any modifier.`,{modelTier:'default',cache:false});
     const bi=Number.isInteger(b?.base)?b.base:null;
     const miss=vcApply(ci,bi,+a.ilvl||null,a.rarity,Array.isArray(b?.mods)?b.mods:[]);
