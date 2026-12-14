@@ -120,7 +120,8 @@ main{padding:18px 16px 40px}
 .box{background:linear-gradient(180deg,#1b1611,#141009);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:inset 0 1px 0 #c8a16522,0 10px 30px #0006}
 h1{text-shadow:0 0 24px #c8a16544}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.lang{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute)}
+.lang{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;font-size:12px;color:var(--mute);max-width:560px}
+.lang .aibtn{min-height:38px;padding:6px 10px;font-size:13px}
 .lang select{width:auto;padding:8px 10px;font-size:15px}
 textarea,input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
 textarea{min-height:180px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}
@@ -193,6 +194,10 @@ th{color:var(--gold);font-weight:600}
 .form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .form2 label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
 .mode{display:flex;gap:6px;margin-bottom:10px}.mode button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.share{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px}.share textarea{min-height:140px;font-size:13px}
+.hist{margin-top:10px}.hist summary{cursor:pointer;color:var(--gold);font-size:14px;padding:6px 0}.hist #histList{display:flex;flex-direction:column;gap:4px;margin:6px 0}.hist .hi{display:flex;gap:8px;align-items:center;text-align:left;width:100%}.hist .hi b{font-weight:600}.hist .hi .small{margin-left:auto}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);border-radius:8px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100vw - 24px)}.toast[hidden]{display:none}
+.pasterow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.pasterow .small{flex:1 1 220px}
 .mrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr);gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 .mrow select,.mrow input{font-size:14px;padding:7px}
 .mrow .vals{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
@@ -219,12 +224,42 @@ th{color:var(--gold);font-weight:600}
 details summary{cursor:pointer;color:var(--gold);min-height:32px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+abbr.tip{background:none;font:inherit;color:inherit;text-decoration:underline dotted var(--gold);text-underline-offset:3px;cursor:help;border:0}
+abbr.tip:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:2px}
+#tipPop{position:fixed;z-index:70;background:#241c14;border:1px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.6)}
+#tipPop b{display:block;color:var(--gold);margin-bottom:3px}#tipPop[hidden]{display:none}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:10px 0 0}
+.gloss .gl{border:1px solid var(--line);border-radius:6px;padding:8px 10px}.gloss dt{color:var(--gold);font-weight:600}.gloss dd{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.fbl{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+a.fba{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:6px;text-decoration:none;font:600 15px Inter,sans-serif;padding:8px 12px}
+a.fba.b{background:var(--gold);color:#1a120a}a.fba.g{border:1px solid var(--line);color:var(--ink)}a.fba:hover{border-color:var(--gold)}
+/* Handy */
+select,input,textarea{max-width:100%}
+@media(max-width:600px){
+header{padding:14px 12px 0}
+header h1{font-size:26px;line-height:1.1}
+.top{align-items:center}
+.lang{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.lang select{padding:6px 8px}
+.lang .aibtn{min-height:38px;padding:6px 10px}
+header p{font-size:14px;margin:6px 0 8px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(14,12,10,.97);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom);scroll-snap-type:x proximity;box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+nav button{scroll-snap-align:center;font-size:14px;padding:12px 10px;border-bottom:0;border-top:3px solid transparent}
+nav button[aria-selected=true]{border-top-color:var(--gold)}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(70px + env(safe-area-inset-bottom))}
+.box{padding:14px 12px}
+#itxt{min-height:150px}
+.row>button{flex:1 1 auto}
+.slotrow select{width:100%}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><h1>Crafting-Assistent</h1><label class="lang">Sprache · Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="zh">简体中文</option></select><span>KI-übersetzt</span><button class="g aibtn" id="aiBtn" type="button">KI-Einstellungen</button></label></div>
+<div class="top"><h1>Crafting-Assistent</h1><label class="lang">Sprache · Language<select id="langSel"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="zh">简体中文</option></select><span>KI-übersetzt</span><button class="g aibtn" id="aiBtn" type="button">KI-Einstellungen</button><button class="g aibtn" id="tipsBtn" type="button" aria-pressed="true">Begriffe erklären: an</button><button class="g aibtn" id="fbBtn" type="button">Feedback</button></label></div>
 <p>Item im Spiel mit Strg+Alt+C kopieren (zeigt Präfix, Suffix und Tier), hier einfügen, bewerten lassen und den nächsten Crafting-Schritt planen. Bewertet wird gegen deinen Build: <strong id="bname"></strong>. <span id="dbstand"></span></p>
 <nav role="tablist">
 <button role="tab" data-v="analyse" aria-selected="true">Analyse &amp; Chat</button>
@@ -246,8 +281,8 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 <h2>Item</h2>
 <div class="mode" role="tablist"><button class="g" data-m="paste" aria-pressed="true">Einfügen</button><button class="g" data-m="build" aria-pressed="false">Selbst zusammenstellen</button></div>
 <div id="mPaste">
-<label for="itxt" class="small">Strg+Alt+C im Spiel, dann hier Strg+V. Englischer oder deutscher Client.</label>
-<textarea id="itxt" spellcheck="false"></textarea>
+<div class="pasterow"><button id="pasteBtn" class="g">Einfügen</button><span class="small" id="pasteHint">Strg+Alt+C im Spiel, dann hier klicken oder irgendwo auf der Seite Strg+V drücken. Englischer oder deutscher Client.</span></div>
+<textarea id="itxt" spellcheck="false" aria-label="Item-Text"></textarea>
 </div>
 <div id="mBuild" hidden>
 <p class="small" id="bkState">Lade Basistypen und Mods …</p>
@@ -273,8 +308,12 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 <select id="slotSel" style="width:auto"></select>
 <button class="b" id="save">Speichern für Vergleich</button>
 <button class="g" id="clear">Leeren</button>
+<button class="g" id="undoBtn" disabled title="Strg+Z">↶ Rückgängig</button>
+<button class="g" id="shareBtn">Teilen</button>
 </div>
+<div class="share" id="shareBox" hidden><p class="small" id="shareState"></p><textarea id="shareTxt" readonly aria-label="Text zum Teilen"></textarea><div class="row"><button class="b" id="shareCopy">Text kopieren</button><button class="g" id="shareLink">Nur Link kopieren</button><button class="g" id="shareClose">Schließen</button></div></div>
 <p class="small" id="sampleNote">Beispiel-Item zum Ausprobieren eingefügt.</p>
+<details class="hist" id="histBox"><summary>Verlauf <span id="histN"></span></summary><div id="histList"></div><button class="g" id="histClr">Verlauf leeren</button></details>
 </div>
 <div class="box" style="margin-top:18px" id="result"></div>
 </div>
@@ -465,6 +504,7 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 </section>
 
 <section class="view" id="v-wissen">
+<div class="box" id="glossBox" style="margin-bottom:18px"><h2>Begriffe von A bis Z</h2><p class="small">Für Einsteiger: Gepunktet unterstrichene Wörter in der ganzen App erklären sich beim Antippen oder Drüberfahren. Abschalten kannst du das oben mit „Begriffe erklären“.</p><dl class="gloss" id="glossList"></dl></div>
 <div class="box" id="wissenTr" hidden style="margin-bottom:18px"><p class="small">Die Inhalte dieser Seite werden von der Datenbasis auf Deutsch geliefert und bei Bedarf mit KI übersetzt.</p><button class="b" id="wissenTrBtn">Mit KI übersetzen</button> <span class="small" id="wissenTrState"></span></div>
 <div class="box"><h2>Was sich in 1.0 am Crafting geändert hat</h2><ul class="plain" id="patchList"></ul><p class="small" id="patchSrc"></p></div>
 <div class="grid" style="margin-top:18px">
@@ -500,6 +540,16 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 <div class="row"><button class="b" id="aiOn" type="button">KI nutzen, wenn verfügbar</button><button class="g" id="aiOff" type="button">Ohne KI weiter</button></div>
 </div></div>
 
+
+<div class="ovl" id="fbOvl" role="dialog" aria-modal="true" aria-labelledby="fbTitle" hidden><div class="ovbox">
+<h2 id="fbTitle">Feedback geben</h2>
+<p class="small">Fehler, Wünsche und veraltete Daten sammeln wir öffentlich als Issues im GitHub-Projekt. Du brauchst dafür ein kostenloses GitHub-Konto. Das Formular ist schon vorausgefüllt, du ergänzt nur noch, was passiert ist.</p>
+<label class="small" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="fbItem" style="width:20px;height:20px"> Aktuelles Item mitschicken</label>
+<div class="fbl"><a class="b fba" id="fbBug" target="_blank" rel="noopener">Fehler melden</a><a class="g fba" id="fbWish" target="_blank" rel="noopener">Funktion wünschen</a><a class="g fba" id="fbData" target="_blank" rel="noopener">Daten veraltet</a></div>
+<p class="small">Bitte keine persönlichen Daten ins Issue schreiben: Es ist für alle sichtbar.</p>
+<button class="g" id="fbClose">Schließen</button>
+</div></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button class="g" id="toastUndo">Rückgängig</button></div>
 <footer class="wrap foot"><details><summary>Datenschutz und Kontakt</summary>
 <p>Der Betreiber dieser Seite erhebt und speichert keine personenbezogenen Daten. Es gibt kein Konto, keinen Login, kein Tracking und keine Werbung.</p>
 <p><b>Im Browser:</b> Builds, Items, Ausrüstung und Einstellungen speichert die Seite nur im lokalen Speicher deines Browsers. Du löschst sie, indem du die Websitedaten im Browser löschst.</p>
@@ -1000,6 +1050,7 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 </script>
 
 <script src="i18n.js"></script>
+<script src="gloss.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1008,7 +1059,7 @@ const DB=JSON.parse($('#db').textContent);
 
 /* mod dictionary: k=label, re=regex EN|DE, a=affix guess (p/s/?), w=value for LA Deadeye 0..10 */
 const MODS=[
-{k:'Projektil-Stufen',re:/level of all projectile skills|stufe(n)? aller projektilfertigkeit/i,a:'s',w:10},
+{k:'Projektil-Stufen',re:/level of all (projectile|attack) skills|stufe(n)? aller (projektil|angriffs)fertigkeit/i,a:'s',w:10},
 {k:'Zusätzliche Pfeile',re:/additional arrows?|additional projectile|zusätzliche[nrs]? (pfeil|projektil)/i,a:'s',w:9},
 {k:'Angriffsgeschwindigkeit',re:/increased attack speed|erhöhte angriffsgeschwindigkeit/i,a:'s',w:8},
 {k:'% Physischer Schaden',re:/increased physical damage|erhöhter physischer schaden/i,a:'p',w:7},
@@ -1190,7 +1241,7 @@ let LG=store.get('poe2craft.lang',null)||((navigator.language||'de').slice(0,2) 
 function T(s,...a){let r=(LG!=='de'&&DICT[LG]&&DICT[LG][s])||s;return a.length?r.replace(/\{(\d)\}/g,(m,i)=>a[i]):r}
 const NUM=x=>LG==='de'||LG==='es'||LG==='fr'?String(x).replace('.',','):String(x);
 const STAT=[],STATA=[];
-{const skip='script,style,textarea,select:not(.st),#result,#log,#savedList,#cmpSummary,#cmpOut,#patchList,#patchSrc,#tCur,#tOmen,#tEss,#tBone,#boneSteps,#paths,#bnotes,#bslots,#bkP,#bkS,#cOut1,#cOut2,#cOut2l,#cOut3,#dbstand,#bname,#onb,#blSel,#blState,#pfState,#mkItem,#mkOut,#mkBuy,#vcState,#bkInfo,#bkSrc,#bstate,#bkState,#wissenTrState,#langSel';
+{const skip='script,style,textarea,select:not(.st),#result,#glossList,#tipsBtn,#shareState,#histList,#toastTxt,#histN,#log,#savedList,#cmpSummary,#cmpOut,#patchList,#patchSrc,#tCur,#tOmen,#tEss,#tBone,#boneSteps,#paths,#bnotes,#bslots,#bkP,#bkS,#cOut1,#cOut2,#cOut2l,#cOut3,#dbstand,#bname,#onb,#blSel,#blState,#pfState,#mkItem,#mkOut,#mkBuy,#vcState,#bkInfo,#bkSrc,#bstate,#bkState,#wissenTrState,#langSel';
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.trim()&&!n.parentElement.closest(skip))STAT.push([n,n.nodeValue])}
  for(const el of document.querySelectorAll('[placeholder],[aria-label],[data-q],[title]'))for(const a of ['placeholder','aria-label','data-q','title'])if(el.hasAttribute(a)&&!el.closest('#result,#bslots,#bkP,#bkS'))STATA.push([el,a,el.getAttribute(a)]);}
 function applyStatic(){document.documentElement.lang=LG==='zh'?'zh-Hans':LG;for(const [n,o] of STAT){const t=o.trim();n.nodeValue=o.replace(t,T(t))}for(const [el,a,o] of STATA)el.setAttribute(a,T(o));$('#dbstand').textContent=T('Datenbasis: Version {0}, Stand {1}.',DB.meta.version,DB.meta.stand.split('-').reverse().join('.'))}
@@ -1244,12 +1295,12 @@ Adds 3 to 71 Lightning Damage
 function load(txt){
   const it=parse(txt);
   if(it){const sel=$('#slotSel').value;if(state.manualSlot)it.slot=sel;else $('#slotSel').value=it.slot}
-  state.cur=it;renderResult();
+  state.cur=it;renderResult();if(typeof histNote==='function')histNote(it);
 }
 $('#itxt').value=SAMPLE;load(SAMPLE);
 $('#itxt').addEventListener('input',e=>{state.manualSlot=false;$('#sampleNote').hidden=true;load(e.target.value)});
 $('#slotSel').addEventListener('change',()=>{state.manualSlot=true;if(state.cur){state.cur.slot=$('#slotSel').value;renderResult()}});
-$('#clear').addEventListener('click',()=>{$('#itxt').value='';$('#sampleNote').hidden=true;load('');$('#itxt').focus()});
+$('#clear').addEventListener('click',()=>{const old=$('#itxt').value;if(old.trim()&&typeof undoPush==='function')undoPush(T('Item geleert'),()=>setItemText(old));$('#itxt').value='';$('#sampleNote').hidden=true;load('');$('#itxt').focus()});
 $('#save').addEventListener('click',()=>{
   if(!state.cur)return;
   state.saved.unshift({id:Date.now(),txt:state.cur.raw,slot:state.cur.slot,at:new Date().toLocaleString('de-DE')});
@@ -1259,7 +1310,7 @@ $('#save').addEventListener('click',()=>{
 
 /* tabs */
 $$('nav button').forEach(b=>b.addEventListener('click',()=>{
-  $$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));if(matchMedia('(max-width:600px)').matches){try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}window.scrollTo(0,0)}
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='gear')renderGear();if(b.dataset.v==='trade'){renderTrade();renderLF()}
 }));
 
@@ -1271,7 +1322,7 @@ function renderSaved(){
   renderCmp();
 }
 $('#savedList').addEventListener('change',e=>{const id=+e.target.dataset.id;if(!id)return;e.target.checked?state.sel.add(id):state.sel.delete(id);if(state.sel.size>3){state.sel.delete(id);e.target.checked=false}renderCmp()});
-$('#savedList').addEventListener('click',e=>{const id=+e.target.dataset.del;if(!id)return;e.preventDefault();state.saved=state.saved.filter(s=>s.id!==id);state.sel.delete(id);store.set('poe2craft.saved',state.saved);renderSaved()});
+$('#savedList').addEventListener('click',e=>{const id=+e.target.dataset.del;if(!id)return;e.preventDefault();{const old=state.saved.slice();undoPush(T('Gespeichertes Item gelöscht'),()=>{state.saved=old;store.set('poe2craft.saved',old);renderSaved();renderCmp()})}state.saved=state.saved.filter(s=>s.id!==id);state.sel.delete(id);store.set('poe2craft.saved',state.saved);renderSaved()});
 function renderCmp(){
   const items=state.saved.filter(s=>state.sel.has(s.id)).map(s=>{const it=parse(s.txt);it.slot=s.slot;return {it,e:evaluate(it)}});
   $('#cmpOut').innerHTML=items.map(({it,e})=>`<div class="box">${tipHTML(it)}<div class="verdict"><div class="score">${e.score??'–'}<small>${T('von 100')}</small></div><div><strong>${esc(e.verdict)}</strong><div class="small">${T('{0} P / {1} S frei',e.openP,e.openS)}</div></div></div></div>`).join('');
@@ -1366,7 +1417,9 @@ function fillBases(){
   const last=c.b.length-1;$('#bkBase').value=String(c.id==='bow'?Math.max(0,c.b.findIndex(b=>b[0]==='Gemini Bow')):last);
   bk.rows={p:[{},{},{}],s:[{},{},{}]};fillRows();
 }
-function pool(){return MD.pools[bk.base[4]].map(i=>[i,MD.groups[i]])}
+function pool(){const x=MD.xpools&&bk.base[6]!=null?MD.xpools[bk.base[6]]:[];return [...MD.pools[bk.base[4]],...x].map(i=>[i,MD.groups[i]])}
+function xTag(g){return g.x==='des'?T('Entweiht · {0}',g.xs):g.x==='ess'?T('Essenz'):''}
+function gLabel(g){return (g.x?'['+xTag(g)+'] ':'')+g.l}
 function fillRows(){
   bk.base=bk.cls.b[+$('#bkBase').value];
   const il=+$('#bkIlvl').value||1, n=$('#bkRar').value==='rare'?3:1;
@@ -1375,15 +1428,15 @@ function fillRows(){
     const avail=pool().filter(([i,g])=>g.t===t&&g.tiers[0][1]<=il);
     const box=$(t==='p'?'#bkP':'#bkS');
     box.innerHTML=Array.from({length:n},(_,r)=>{const st=bk.rows[t][r];
-      const used=bk.rows[t].filter((x,j)=>j!==r&&j<n).map(x=>x.g);
+      const used=bk.rows[t].filter((x,j)=>j!==r&&j<n).map(x=>x.g);const xUsed=new Set(['p','s'].flatMap(tt=>bk.rows[tt].slice(0,n).filter((x,j)=>!(tt===t&&j===r)&&x.g!=null).map(x=>MD.groups[x.g].x).filter(Boolean)));
       const g=st.g!=null&&avail.some(([i])=>i===st.g)?MD.groups[st.g]:null;if(!g)st.g=null;
       let tiers='',vals='';
       if(g){const ok=g.tiers.map((x,i)=>[x,i]).filter(([x])=>x[1]<=il);if(st.ti==null||!ok.some(([,i])=>i===st.ti))st.ti=ok[ok.length-1][1];
-        tiers=`<select data-t="${t}" data-r="${r}" data-k="ti" aria-label="Tier">${ok.slice().reverse().map(([x,i])=>`<option value="${i}" ${i===st.ti?'selected':''}>T${tierNo(g,i)} (${T('ab ilvl {0}',x[1])}) ${esc(x[0])}</option>`).join('')}</select>`;
+        tiers=`<select data-t="${t}" data-r="${r}" data-k="ti" aria-label="Tier">${ok.slice().reverse().map(([x,i])=>`<option value="${i}" ${i===st.ti?'selected':''}>${g.x==='ess'?esc(x[0]):(g.x?esc(xTag(g)):'T'+tierNo(g,i))+' ('+T('ab ilvl {0}',x[1])+') '+esc(x[0])}</option>`).join('')}</select>`;
         const tx=g.tiers[st.ti][2];const rg=[...tx.matchAll(/\((-?[\d.]+)-(-?[\d.]+)\)/g)];
         if(!st.v||st.v.length!==rg.length||st.vt!==st.ti){st.v=rg.map(m=>{const a=+m[1],b=+m[2],int=!/\./.test(m[1]+m[2]);return int?Math.round((a+b)/2):Math.round((a+b)/2*10)/10});st.vt=st.ti}
         vals=`<div class="vals">${esc(tx)}${rg.map((m,j)=>`<input type="number" step="any" data-t="${t}" data-r="${r}" data-k="v${j}" value="${st.v[j]}" aria-label="${T('Wert {0}',j+1)}" title="${m[1]} – ${m[2]}">`).join('')}</div>`}
-      return `<div class="mrow"><select data-t="${t}" data-r="${r}" data-k="g" aria-label="${T(t==='p'?'Präfix':'Suffix')} ${r+1}"><option value="">${T(t==='p'?'Präfix':'Suffix')} ${r+1}: ${T('leer')}</option>${avail.map(([i,gg])=>`<option value="${i}" ${i===st.g?'selected':''} ${used.includes(i)?'disabled':''}>${esc(gg.l)}</option>`).join('')}</select>${tiers}${vals}</div>`}).join('');
+      return `<div class="mrow"><select data-t="${t}" data-r="${r}" data-k="g" aria-label="${T(t==='p'?'Präfix':'Suffix')} ${r+1}"><option value="">${T(t==='p'?'Präfix':'Suffix')} ${r+1}: ${T('leer')}</option>${(()=>{const o=x=>avail.filter(([,gg])=>(gg.x||'')===x).map(([i,gg])=>`<option value="${i}" ${i===st.g?'selected':''} ${used.includes(i)||(gg.x&&xUsed.has(gg.x))?'disabled':''}>${esc(gLabel(gg))}</option>`).join('');const a=o(''),d=o('des'),e=o('ess');return a+(d?`<optgroup label="${esc(T('Entweiht (Abyss-Knochen), max. 1'))}">${d}</optgroup>`:'')+(e?`<optgroup label="${esc(T('Nur per Essenz, max. 1'))}">${e}</optgroup>`:'')})()}</select>${tiers}${vals}</div>`}).join('');
   }
   bkText();
 }
@@ -1393,7 +1446,7 @@ function bkText(){
   if(rar==='rare')L.push(T('Selbst erstellt'));L.push(bk.base[0],'--------',`Item Level: ${il}`,'--------');
   if(bk.base[3])L.push('{ Implicit Modifier }',bk.base[3].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,(m,a,b)=>String(Math.round((+a+ +b)/2)))+' (implicit)','--------');
   for(const t of ['p','s'])bk.rows[t].slice(0,n).forEach(st=>{if(st.g==null)return;const g=MD.groups[st.g],x=g.tiers[st.ti];let j=0;
-    L.push(`{ ${t==='p'?'Prefix':'Suffix'} Modifier "${x[0]}" (Tier: ${tierNo(g,st.ti)}) }`,x[2].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,()=>String(st.v[j++])))});
+    L.push(g.x==='des'?`{ Desecrated ${t==='p'?'Prefix':'Suffix'} Modifier "${x[0]}" }`:g.x==='ess'?`{ ${t==='p'?'Prefix':'Suffix'} Modifier "${x[0]}" }`:`{ ${t==='p'?'Prefix':'Suffix'} Modifier "${x[0]}" (Tier: ${tierNo(g,st.ti)}) }`,x[2].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,()=>String(st.v[j++])))});
   const bm=(bk.base[5]||'').match(/Phys\s+(\d+)\s*[–-]\s*(\d+).*?([\d.]+)\s*Angriffe\/s/);
   if(bm){let ip=0,ap=[0,0],as=0;const el={};const ml=L.filter((x,i)=>i>0&&/^\{ (Prefix|Suffix)/.test(L[i-1]));
     for(const x of ml){let m;if(m=x.match(/^(\d+)% increased Physical Damage$/i))ip+=+m[1];else if(m=x.match(/^Adds (\d+) to (\d+) Physical Damage$/i)){ap[0]+=+m[1];ap[1]+=+m[2]}
@@ -1498,7 +1551,7 @@ function renderGear(){
 function saveGear(){store.set('poe2craft.gear',state.gear);renderGear()}
 $('#gearSlots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gcur){if(!state.cur)return;state.gear[b.dataset.gcur]={txt:state.cur.raw};saveGear()}
-  if(b.dataset.gdel){delete state.gear[b.dataset.gdel];saveGear()}});
+  if(b.dataset.gdel){const k=b.dataset.gdel,old=state.gear[k];delete state.gear[k];saveGear();if(old)undoPush(T('Ausrüstung entfernt'),()=>{state.gear[k]=old;saveGear()})}});
 $('#gearSlots').addEventListener('change',e=>{const k=e.target.dataset.gsav;if(!k||!e.target.value)return;const s=state.saved.find(x=>x.id===+e.target.value);if(s){state.gear[k]={txt:s.txt};saveGear()}});
 $('#gearTargets').addEventListener('change',e=>{const k=e.target.dataset.tg;if(!k)return;state.tg[k]=+e.target.value||0;store.set('poe2craft.targets',state.tg);renderGear()});
 $('#gearExtra').addEventListener('change',e=>{const k=e.target.dataset.gx;if(!k)return;state.gx[k]=+e.target.value||0;store.set('poe2craft.gearx',state.gx);renderGear()});
@@ -1612,7 +1665,7 @@ function vcApply(ci,bi,il,rar,mods){
   if(il)$('#bkIlvl').value=String(Math.max(1,Math.min(86,Math.round(il))));
   if(rar==='rare'||rar==='magic')$('#bkRar').value=rar;
   bk.base=bk.cls.b[+$('#bkBase').value];
-  const ilv=+$('#bkIlvl').value||1,n=$('#bkRar').value==='rare'?3:1,avail=new Set(MD.pools[bk.base[4]]),miss=[];
+  const ilv=+$('#bkIlvl').value||1,n=$('#bkRar').value==='rare'?3:1,avail=new Set(pool().map(([i])=>i)),miss=[];
   bk.rows={p:[{},{},{}],s:[{},{},{}]};
   for(const m of mods||[]){const gi=+m.g,g=MD.groups[gi];
     if(!g||!avail.has(gi)){miss.push(m.said||(g&&g.l)||'?');continue}
@@ -1640,9 +1693,9 @@ async function vcFill(){
     const ci=MD.classes.findIndex(c=>c.id===a?.cls);
     if(ci<0){st.textContent=T('Item-Klasse nicht erkannt. Nenne die Klasse oder den Basistyp deutlicher.');return}
     const c=MD.classes[ci];st.textContent=T('KI ordnet Basis und Mods zu …');
-    const gids=new Set();c.b.forEach(b=>MD.pools[b[4]].forEach(i=>gids.add(i)));
+    const gids=new Set();c.b.forEach(b=>[...MD.pools[b[4]],...(MD.xpools&&b[6]!=null?MD.xpools[b[6]]:[])].forEach(i=>gids.add(i)));
     const bases=c.b.map((b,i)=>`${i}: ${b[0]}${b[1]?' ('+b[1]+')':''}`).join('\n');
-    const groups=[...gids].map(i=>`${i}: [${MD.groups[i].t==='p'?'prefix':'suffix'}] ${MD.groups[i].l}`).join('\n');
+    const groups=[...gids].map(i=>`${i}: [${MD.groups[i].t==='p'?'prefix':'suffix'}${MD.groups[i].x==='des'?', desecrated '+MD.groups[i].xs:MD.groups[i].x==='ess'?', essence only':''}] ${MD.groups[i].l}`).join('\n');
     const b=await s.json(`A Path of Exile 2 player described one item of class "${CLS_EN[c.id]||c.id}".\nDescription:\n"""${txt}"""\n\nBase types (index: name):\n${bases}\n\nPossible modifiers (index: [side] English text, # = number):\n${groups}\n\nMatch the description. German or other-language mod names must be mapped to the English modifier with the same meaning (for example "erhöhter physischer Schaden" = "#% increased Physical Damage", "Angriffsgeschwindigkeit" = "#% increased Attack Speed", "Feuerresistenz" = "+#% to Fire Resistance", "zu Leben" = "+# to maximum Life"). Return only JSON: {"base": base index or null if no base was named, "mods": [{"g": modifier index, "v": [the numbers said, in the order of the # in the text], "said": the words the player used}]}. List each modifier once, at most 3 prefixes and 3 suffixes. Leave out what does not match any modifier.`,{modelTier:'default',cache:false});
     const bi=Number.isInteger(b?.base)?b.base:null;
     const miss=vcApply(ci,bi,+a.ilvl||null,a.rarity,Array.isArray(b?.mods)?b.mods:[]);
@@ -1712,11 +1765,11 @@ $('#blLoad').addEventListener('click',()=>{const b=state.builds[+$('#blSel').val
 let delArm=null;
 $('#blDel').addEventListener('click',()=>{const i=+$('#blSel').value;const b=state.builds[i];if(!b)return;
   if(delArm!==i){delArm=i;$('#blDel').textContent=T('Wirklich löschen?');setTimeout(()=>{delArm=null;$('#blDel').textContent=T('Löschen')},3000);return}
-  delArm=null;$('#blDel').textContent=T('Löschen');state.builds.splice(i,1);store.set('poe2craft.builds',state.builds);renderLib();$('#blState').textContent=T('Gelöscht: {0}.',b.name)});
+  delArm=null;$('#blDel').textContent=T('Löschen');{const old=JSON.parse(JSON.stringify(state.builds));undoPush(T('Build gelöscht'),()=>{state.builds=old;store.set('poe2craft.builds',old);renderLib()})}state.builds.splice(i,1);store.set('poe2craft.builds',state.builds);renderLib();$('#blState').textContent=T('Gelöscht: {0}.',b.name)});
 renderLib();
 
 /* ===== Profil: Code, Datei, Claude-Konto ===== */
-const PF_KEYS=['saved','build','builds','gear','gearx','targets','charms','lf','league','market','lang','ai'];
+const PF_KEYS=['saved','build','builds','gear','gearx','targets','charms','lf','league','market','lang','ai','hist','tips'];
 function pfCollect(){const d={};for(const k of PF_KEYS){try{const v=localStorage.getItem('poe2craft.'+k);if(v!=null)d[k]=JSON.parse(v)}catch{}}return {v:1,app:'poe2craft',t:new Date().toISOString().slice(0,10),d}}
 const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s)};
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -1799,7 +1852,7 @@ function eqHTML(it){try{
   if(!c.old)return `<div class="eq"><h3>${T('Vergleich mit deiner Ausrüstung')}</h3><p class="small">${esc(T('Für {0} ist noch kein angelegtes Item gespeichert. Speichere dein aktuelles Item, dann vergleicht die App jedes neue Item automatisch damit.',sn))}</p>${btn}</div>`;
   const V={up:['good','Upgrade, lohnt sich'],warn:['warn','Upgrade, aber mit Lücke'],same:['','Ungefähr gleichwertig'],down:['bad','Kein Upgrade, lohnt sich nicht']}[c.verdict];
   return `<div class="eq ${V[0]}"><h3>${T('Vergleich mit deiner Ausrüstung')}</h3><div class="eqv">${esc(T(V[1]))}</div><p class="small">${esc(T('Verglichen mit angelegt ({0}): {1}',sn,c.old.name||''))}</p><ul class="plain">${c.reasons.map(([cl,t])=>`<li class="${cl}">${esc(t)}</li>`).join('')}</ul>${c.verdict!=='down'?btn:''}</div>`}catch(e){return''}}
-function equipCur(k){if(!state.cur)return;state.gear[k]={txt:state.cur.raw};store.set('poe2craft.gear',state.gear);renderResult();renderOnb()}
+function equipCur(k){if(!state.cur)return;{const old=state.gear[k];undoPush(T('Als angelegt gespeichert'),()=>{if(old)state.gear[k]=old;else delete state.gear[k];store.set('poe2craft.gear',state.gear);renderResult();renderOnb();if(typeof renderGear==='function')renderGear()})}state.gear[k]={txt:state.cur.raw};store.set('poe2craft.gear',state.gear);renderResult();renderOnb()}
 $('#result').addEventListener('click',e=>{const b=e.target.closest('[data-equip]');if(b)equipCur(b.dataset.equip)});
 /* Onboarding */
 state.onbSkip=new Set();
@@ -1823,6 +1876,131 @@ $('#onb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function onbStart(){store.set('poe2craft.onb','active');state.onbSkip.clear();document.querySelector('nav [data-v="analyse"]').click();renderOnb();$('#onb').scrollIntoView({behavior:'smooth',block:'start'})}
 $('#onbGo').addEventListener('click',onbStart);$('#gearOnb').addEventListener('click',onbStart);
 renderOnb();
+
+/* clipboard */
+function takeItem(txt){
+  if(!txt||!txt.trim())return false;
+  if(state.mode!=='paste'){const b=document.querySelector('.mode button[data-m="paste"]');if(b)b.click()}
+  const tb=document.querySelector('[role=tab][data-v="analyse"]');if(tb&&tb.getAttribute('aria-selected')!=='true')tb.click();
+  itemSwap(txt.replace(/\r/g,''));$('#itxt').value=txt.replace(/\r/g,'');state.manualSlot=false;$('#sampleNote').hidden=true;load($('#itxt').value);
+  const it=state.cur;$('#pasteHint').textContent=it?T('Item übernommen: {0}',it.name||it.base):T('Das sieht nicht nach einem Item aus. Kopiere es im Spiel mit Strg+Alt+C.');
+  return true;
+}
+$('#pasteBtn').addEventListener('click',async()=>{
+  try{if(navigator.clipboard&&navigator.clipboard.readText){const t=await navigator.clipboard.readText();if(takeItem(t))return}}catch(e){}
+  const ta=$('#itxt');ta.focus();ta.select();$('#pasteHint').textContent=T('Der Browser erlaubt hier kein direktes Lesen. Drück jetzt Strg+V (am Handy: lange tippen, Einfügen).');
+});
+$('#itxt').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(t&&/\n/.test(t)){e.preventDefault();takeItem(t)}});
+document.addEventListener('paste',e=>{
+  const tg=e.target;if(tg&&(tg.closest('input,textarea,select,[contenteditable]')))return;
+  const t=e.clipboardData&&e.clipboardData.getData('text');if(!t||!/(item class|gegenstandsklasse|rarity|seltenheit)\s*:/i.test(t))return;
+  e.preventDefault();takeItem(t);
+});
+
+/* undo + history */
+state.undo=[];state.hist=store.get('poe2craft.hist',[]);let toastT=null;
+function undoPush(label,fn){state.undo.push({label,fn});if(state.undo.length>30)state.undo.shift();$('#undoBtn').disabled=false;
+  $('#toastTxt').textContent=label;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,8000)}
+function undoDo(){const u=state.undo.pop();$('#undoBtn').disabled=!state.undo.length;$('#toast').hidden=true;if(!u)return;u.fn();
+  $('#pasteHint').textContent=T('Rückgängig gemacht: {0}',u.label)}
+$('#undoBtn').addEventListener('click',undoDo);$('#toastUndo').addEventListener('click',undoDo);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!(e.target.closest&&e.target.closest('input,textarea,[contenteditable]'))&&state.undo.length){e.preventDefault();undoDo()}});
+function setItemText(txt){$('#itxt').value=txt;state.manualSlot=false;load(txt)}
+function itemSwap(newTxt,label){const old=$('#itxt').value;if(old.trim()&&old!==newTxt)undoPush(label||T('Item ersetzt'),()=>{if(state.mode!=='paste'){const b=document.querySelector('.mode button[data-m="paste"]');if(b)b.click()}setItemText(old)})}
+let histT=null;
+function histNote(it){if(!it||!it.raw||it.raw===SAMPLE||!(it.mods||[]).length)return;clearTimeout(histT);histT=setTimeout(()=>{
+  const raw=it.raw.trim();state.hist=state.hist.filter(h=>h.raw!==raw);state.hist.unshift({raw,name:it.name||it.base,base:it.base,slot:it.slot,at:Date.now()});
+  state.hist=state.hist.slice(0,20);store.set('poe2craft.hist',state.hist);renderHist()},1200)}
+function renderHist(){const L=$('#histList');$('#histN').textContent=state.hist.length?'('+state.hist.length+')':'';
+  L.innerHTML=state.hist.length?state.hist.map((h,i)=>`<button class="g hi" data-hi="${i}"><b>${esc(h.name||'?')}</b>${h.base&&h.base!==h.name?`<span>${esc(h.base)}</span>`:''}<span class="small">${new Date(h.at).toLocaleString(LG==='zh'?'zh-CN':LG,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></button>`).join(''):`<p class="small">${T('Noch leer. Jedes bewertete Item landet hier, die letzten 20.')}</p>`;
+  $('#histClr').hidden=!state.hist.length}
+$('#histList').addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(!b)return;const h=state.hist[+b.dataset.hi];if(h)takeItem(h.raw)});
+$('#histClr').addEventListener('click',()=>{const old=state.hist;state.hist=[];store.set('poe2craft.hist',[]);renderHist();undoPush(T('Verlauf geleert'),()=>{state.hist=old;store.set('poe2craft.hist',old);renderHist()})});
+renderHist();
+
+/* share */
+const SHARE_BASE='https://prolobster.github.io/poe2-crafting-assistent/';
+const b64u=u8=>b64e(u8).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64ud=s=>b64d(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4));
+async function shareEnc(txt){const raw=new TextEncoder().encode(txt);try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u(z)}catch{return 'r'+b64u(raw)}}
+async function shareDec(c){let u=b64ud(c.slice(1));if(c[0]==='z')u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());return new TextDecoder().decode(u)}
+let shareUrl='';
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch{const ta=$('#shareTxt');ta.focus();ta.select();try{return document.execCommand('copy')}catch{return false}}}
+$('#shareBtn').addEventListener('click',async()=>{
+  const it=state.cur;if(!it){$('#pasteHint').textContent=T('Füge zuerst ein Item ein.');return}
+  const e=evaluate(it);const raw=it.raw.replace(/\r/g,'').trim();
+  shareUrl=SHARE_BASE+'#i='+await shareEnc(raw);
+  const head=`**${it.name||it.base}**${it.base&&it.base!==it.name?' ('+it.base+')':''}${it.ilvl?', ilvl '+it.ilvl:''}${e.score!=null?' · '+T('Wertung {0}/100 für {1}',e.score,state.build.name):''}`;
+  const body=head+'\n```\n'+raw.replace(/```/g,"'''")+'\n```\n'+T('Im Crafting-Assistent öffnen:')+' <'+shareUrl+'>';
+  $('#shareTxt').value=body;$('#shareBox').hidden=false;
+  const ok=await copyTxt(body);
+  $('#shareState').textContent=(ok?T('Kopiert. In Discord einfach einfügen.'):T('Markiere den Text und kopiere ihn mit Strg+C.'))+' '+T('Der Link öffnet das Item in der Web-Version, ganz ohne Anmeldung. Wer die App schon hat, kann den Item-Text auch direkt mit Strg+V einfügen.');
+});
+$('#shareCopy').addEventListener('click',async()=>{const ok=await copyTxt($('#shareTxt').value);$('#shareState').textContent=ok?T('Kopiert. In Discord einfach einfügen.'):T('Markiere den Text und kopiere ihn mit Strg+C.')});
+$('#shareLink').addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText(shareUrl);ok=true}catch{}$('#shareState').textContent=ok?T('Link kopiert.'):shareUrl});
+$('#shareClose').addEventListener('click',()=>{$('#shareBox').hidden=true});
+async function shareOpen(){const m=location.hash.match(/^#i=([zr][A-Za-z0-9_-]+)$/);if(!m)return;
+  try{const t=await shareDec(m[1]);if(t&&takeItem(t)){$('#pasteHint').textContent=T('Geteiltes Item geöffnet: {0}',(state.cur&&(state.cur.name||state.cur.base))||'');history.replaceState(null,'',location.pathname+location.search)}}catch(e){$('#pasteHint').textContent=T('Der geteilte Link ist unvollständig oder beschädigt.')}}
+shareOpen();addEventListener('hashchange',shareOpen);
+
+/* Einsteiger-Tipps */
+const GL=window.GLOSS||[];const LI={de:0,en:1,es:2,fr:3,zh:4};
+const TIP_SKIP='script,style,textarea,input,select,option,button,a,code,pre,h1,h2,h3,h4,dt,nav,abbr,#glossBox,.tip,#tipPop,#itxt,#shareTxt,.toast,[contenteditable],summary,.chip,.slot';
+const TIP_BOX='.box,.ovbox,header,footer,.view,#onb';
+let tipsOn=store.get('poe2craft.tips','on')!=='off';
+const TIP_ALIAS=[];for(const g of GL)for(const a of g.a)TIP_ALIAS.push([a,g]);
+TIP_ALIAS.sort((x,y)=>y[0].length-x[0].length);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const cjk=a=>/[　-鿿]/.test(a);
+const TIP_RE=new RegExp(TIP_ALIAS.map(([a])=>cjk(a)?reEsc(a):'(?<![\\p{L}\\d-])'+reEsc(a)+'(?![\\p{L}\\d])').join('|'),'giu');
+const TIP_MAP=new Map(TIP_ALIAS.map(([a,g])=>[a.toLowerCase(),g]));
+let tipBusy=false,tipQ=0;
+function tipsScan(){if(!tipsOn||tipBusy)return;tipBusy=true;try{
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const todo=[];let n;
+  while(n=w.nextNode()){const p=n.parentElement;if(!p||!n.nodeValue.trim()||p.closest(TIP_SKIP)||p.closest('[hidden]'))continue;TIP_RE.lastIndex=0;if(TIP_RE.test(n.nodeValue))todo.push(n)}
+  for(const node of todo){const box=node.parentElement.closest(TIP_BOX)||document.body;const s=node.nodeValue;const used=new Set(),picks=[];const re=new RegExp(TIP_RE.source,'giu');let m;
+    while(m=re.exec(s)){const g=TIP_MAP.get(m[0].toLowerCase());if(!g||used.has(g.k)||box.querySelector('abbr.tip[data-k="'+g.k+'"]'))continue;used.add(g.k);picks.push([m.index,m[0].length,g])}
+    for(const [i,l,g] of picks.reverse()){const rest=node.splitText(i);rest.splitText(l);const ab=document.createElement('abbr');ab.className='tip';ab.dataset.k=g.k;ab.tabIndex=0;rest.replaceWith(ab);ab.appendChild(rest)}
+  }}finally{tipBusy=false}}
+function tipsClear(){const all=[...document.querySelectorAll('abbr.tip')].reverse();for(const ab of all){const prev=ab.previousSibling,next=ab.nextSibling;const t=ab.textContent;
+  if(prev&&prev.nodeType===3){prev.nodeValue+=t+(next&&next.nodeType===3?next.nodeValue:'');if(next&&next.nodeType===3)next.remove();ab.remove()}else ab.replaceWith(document.createTextNode(t))}tipHide()}
+const tipObs=new MutationObserver(ms=>{if(tipBusy||ms.every(x=>x.target===tipPop||tipPop.contains(x.target)))return;clearTimeout(tipQ);tipQ=setTimeout(tipsScan,120)});
+tipObs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+const tipPop=document.createElement('div');tipPop.id='tipPop';tipPop.setAttribute('role','tooltip');tipPop.hidden=true;document.body.appendChild(tipPop);
+let tipCur=null;
+function tipShow(ab){const g=GL.find(x=>x.k===ab.dataset.k);if(!g)return;const i=LI[LG]??0;tipCur=ab;
+  tipPop.innerHTML='<b>'+esc(g.n[i]||g.n[0])+'</b><span>'+esc(g.t[i]||g.t[0])+'</span>';tipPop.hidden=false;
+  const r=ab.getBoundingClientRect(),W=document.documentElement.clientWidth,pw=Math.min(300,W-16);tipPop.style.width=pw+'px';
+  const left=Math.max(8,Math.min(W-pw-8,r.left+r.width/2-pw/2));tipPop.style.left=left+'px';
+  const h=tipPop.offsetHeight;const top=r.top-h-8>8?r.top-h-8:r.bottom+8;tipPop.style.top=top+'px'}
+function tipHide(){tipPop.hidden=true;tipCur=null}
+document.addEventListener('mouseover',e=>{const ab=e.target.closest&&e.target.closest('abbr.tip');if(ab&&ab!==tipCur)tipShow(ab)});
+document.addEventListener('mouseout',e=>{const ab=e.target.closest&&e.target.closest('abbr.tip');if(ab&&!(e.relatedTarget&&ab.contains(e.relatedTarget)))tipHide()});
+document.addEventListener('focusin',e=>{const ab=e.target.closest&&e.target.closest('abbr.tip');if(ab)tipShow(ab)});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('abbr.tip'))tipHide()});
+document.addEventListener('click',e=>{const ab=e.target.closest&&e.target.closest('abbr.tip');if(ab){e.preventDefault();tipShow(ab);return}if(!e.target.closest('#tipPop'))tipHide()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
+addEventListener('scroll',()=>{if(tipCur)tipHide()},{passive:true});
+function tipsBtn(){$('#tipsBtn').textContent=tipsOn?T('Begriffe erklären: an'):T('Begriffe erklären: aus');$('#tipsBtn').setAttribute('aria-pressed',tipsOn)}
+$('#tipsBtn').addEventListener('click',()=>{tipsOn=!tipsOn;store.set('poe2craft.tips',tipsOn?'on':'off');if(tipsOn)tipsScan();else tipsClear();tipsBtn()});
+function renderGloss(){const i=LI[LG]??0;const L=GL.slice().sort((a,b)=>(a.n[i]||a.n[0]).localeCompare(b.n[i]||b.n[0],LG));
+  $('#glossList').innerHTML=L.map(g=>`<div class="gl"><dt>${esc(g.n[i]||g.n[0])}</dt><dd>${esc(g.t[i]||g.t[0])}</dd></div>`).join('')}
+renderGloss();tipsBtn();tipsScan();
+
+/* feedback */
+const FB_REPO='https://github.com/Prolobster/poe2-crafting-assistent/issues/new';
+function fbVer(){return window.claude?'Stabil (claude.ai)':'Beta (GitHub Pages)'}
+function fbLinks(){const q=o=>FB_REPO+'?'+Object.entries(o).filter(([,v])=>v).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  const ua=navigator.userAgent;const br=(/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'?')+(/Mobi/.test(ua)?' (Handy)':'')+', '+LG+', '+T('Datenbasis')+' '+DB.meta.version;
+  const item=$('#fbItem').checked&&state.cur?state.cur.raw.replace(/\r/g,'').trim().slice(0,3000):'';
+  $('#fbBug').href=q({template:'fehler.yml',title:'[Fehler] ',version:fbVer(),browser:br,item});
+  $('#fbWish').href=q({template:'wunsch.yml',title:'[Wunsch] '});
+  $('#fbData').href=q({template:'daten.yml',title:'[Daten] '})}
+$('#fbBtn').addEventListener('click',()=>{$('#fbItem').checked=false;$('#fbItem').disabled=!state.cur;fbLinks();$('#fbOvl').hidden=false;$('#fbClose').focus()});
+$('#fbItem').addEventListener('change',fbLinks);
+$('#fbClose').addEventListener('click',()=>{$('#fbOvl').hidden=true});
+$('#fbOvl').addEventListener('click',e=>{if(e.target.id==='fbOvl')$('#fbOvl').hidden=true;else if(e.target.closest('a.fba'))setTimeout(()=>$('#fbOvl').hidden=true,300)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fbOvl').hidden)$('#fbOvl').hidden=true});
 
 /* chat */
 const log=$('#log');
@@ -1869,7 +2047,7 @@ async function ask(q){
 $('#chatf').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value;$('#q').value='';ask(q)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatf').requestSubmit()}});
 $('#chips').addEventListener('click',e=>{const q=e.target.dataset.q;if(q)ask(q)});
-function setLang(l,user){LG=l;store.set('poe2craft.lang',l);$('#langSel').value=l;applyStatic();if(typeof renderLib==='function')renderLib();fillSlotSel();renderResult();renderSaved();calc();renderBuild();renderWissen();renderGear();if(MD){initExtras();const c=$('#bkCls').value;$('#bkCls').innerHTML=MD.classes.map((c,i)=>`<option value="${i}">${esc(T(c.de))}</option>`).join('');$('#bkCls').value=c;const b=$('#bkBase').value;fillRowsKeep(b)}if(state.chat.length===0)hello.textContent=T('Hallo! Füg links ein Item ein und frag mich, ob es gut ist oder wie du es weiter craftest. Ich rechne mit den Daten dieser Seite und sage dir, wo Zahlen nur geschätzt sind.');if(user&&l!=='de')translateDB()}
+function setLang(l,user){LG=l;store.set('poe2craft.lang',l);$('#langSel').value=l;if(typeof tipsClear==='function')tipsClear();applyStatic();if(typeof renderGloss==='function'){renderGloss();tipsBtn()}if(typeof renderLib==='function')renderLib();fillSlotSel();renderResult();renderSaved();calc();renderBuild();renderWissen();renderGear();if(MD){initExtras();const c=$('#bkCls').value;$('#bkCls').innerHTML=MD.classes.map((c,i)=>`<option value="${i}">${esc(T(c.de))}</option>`).join('');$('#bkCls').value=c;const b=$('#bkBase').value;fillRowsKeep(b)}if(state.chat.length===0)hello.textContent=T('Hallo! Füg links ein Item ein und frag mich, ob es gut ist oder wie du es weiter craftest. Ich rechne mit den Daten dieser Seite und sage dir, wo Zahlen nur geschätzt sind.');if(user&&l!=='de')translateDB()}
 function fillRowsKeep(b){const rows=JSON.parse(JSON.stringify(bk.rows));fillBases();$('#bkBase').value=b;bk.rows=rows;fillRows()}
 $('#langSel').addEventListener('change',e=>setLang(e.target.value,true));
 $('#wissenTrBtn').addEventListener('click',translateDB);
