@@ -27,6 +27,8 @@ Ausführlich: [Anleitung](docs/ANLEITUNG.md).
 
 Kein Konto, kein Login, kein Tracking. Builds, Items und Einstellungen liegen nur im Speicher des Browsers (`localStorage`). Mit dem Profil-Code lässt sich ein Profil auf ein anderes Gerät mitnehmen.
 
+Keine Cookies, keine Analytics, keine Verbindungen zu Drittanbietern beim Laden: die Schriften (Cinzel, Inter, SIL Open Font License) liegen in `app/fonts/`. Die vollständigen Hinweise stehen in der App unten unter „Datenschutz und Kontakt“; sie zeigen je nach Version (claude.ai oder GitHub Pages) den passenden Hosting-Abschnitt.
+
 ## Aufbau des Repositorys
 
 ```

@@ -6,9 +6,98 @@
 <title>PoE2 Crafting-Assistent</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="Ein Crafting-Assistent für Path of Exile 2: Items per Strg+C einfügen, per Dropdown oder Sprache zusammenstellen und gegen den eigenen Build (z. B. von mobalytics) bewerten lassen, mit passt, okay oder passt nicht pro Mod. Dazu Item-Vergleich, Ausrüstungs- und Resistenzübersicht, Charm-Planer, Wahrscheinlichkeitsrechner, Trade-Suche, Ingame-Markt-Helfer, Loot-Filter-Generator und KI-Crafting-Chat. Mehrere Builds speicherbar, Profil-Code ohne Login. Dunkles Spiel-Design.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* Cinzel und Inter, SIL Open Font License 1.1, lokal ausgeliefert (keine Verbindung zu Google) */
+/* latin-ext */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/cinzel-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/cinzel-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/cinzel-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/cinzel-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/inter-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/inter-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/inter-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/inter-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/inter-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/inter-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 :root{color-scheme:dark;--bg:#0e0c0a;--panel:#17130f;--panel2:#1f1913;--line:#3a2f22;--ink:#e8dfd0;--mute:#a89a85;--gold:#c8a165;--rare:#ffef7a;--magic:#8f9bff;--uniq:#d08a4a;--good:#7fd17f;--bad:#e06a5a;--frac:#c9b38a;--des:#b27bd6}
 :root[data-theme=light]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -411,14 +500,20 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 <div class="row"><button class="b" id="aiOn" type="button">KI nutzen, wenn verfügbar</button><button class="g" id="aiOff" type="button">Ohne KI weiter</button></div>
 </div></div>
 
-<footer class="wrap foot"><details><summary>Datenschutz</summary>
+<footer class="wrap foot"><details><summary>Datenschutz und Kontakt</summary>
 <p>Der Betreiber dieser Seite erhebt und speichert keine personenbezogenen Daten. Es gibt kein Konto, keinen Login, kein Tracking und keine Werbung.</p>
 <p><b>Im Browser:</b> Builds, Items, Ausrüstung und Einstellungen speichert die Seite nur im lokalen Speicher deines Browsers. Du löschst sie, indem du die Websitedaten im Browser löschst.</p>
 <p><b>Profil-Code:</b> Der Code enthält nur diese Spieldaten, keine Namen oder Adressen. Er wird nirgends hochgeladen. Wer den Code hat, kann dein Profil laden, teile ihn also nur bewusst.</p>
-<p><b>Claude-Konto:</b> Wenn du „Im Claude-Konto sichern“ nutzt, liegt dein Profil im privaten Bereich deines Claude-Kontos. Der Betreiber kann es nicht lesen.</p>
-<p><b>KI-Funktionen:</b> Beim KI-Berater, Build-Import, KI-Ausfüllen und Übersetzen wird der Text, den du eingibst, zusammen mit den Item-Daten an Claude von Anthropic geschickt. Die Spracheingabe wandelt deine Sprache im Browser über Claude in Text um. Diese Funktionen starten nur, wenn du sie anklickst.</p>
-<p><b>Hosting:</b> Die Seite läuft auf claude.ai. Beim Aufruf verarbeitet Anthropic technisch nötige Daten wie die IP-Adresse. Dafür gilt die <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Datenschutzerklärung von Anthropic</a>.</p>
+<p class="hostc"><b>Claude-Konto:</b> Wenn du „Im Claude-Konto sichern“ nutzt, liegt dein Profil im privaten Bereich deines Claude-Kontos. Der Betreiber kann es nicht lesen.</p>
+<p class="hostc"><b>KI-Funktionen:</b> Beim KI-Berater, Build-Import, KI-Ausfüllen und Übersetzen wird der Text, den du eingibst, zusammen mit den Item-Daten an Claude von Anthropic geschickt. Die Spracheingabe wandelt deine Sprache im Browser über Claude in Text um. Diese Funktionen starten nur, wenn du sie anklickst.</p>
+<p class="hostc"><b>Hosting:</b> Die Seite läuft auf claude.ai. Beim Aufruf verarbeitet Anthropic technisch nötige Daten wie die IP-Adresse. Dafür gilt die <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Datenschutzerklärung von Anthropic</a>.</p>
+<p class="hostw"><b>Hosting:</b> Diese Beta-Version liegt auf GitHub Pages. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie die IP-Adresse, um die Seite auszuliefern und vor Angriffen zu schützen. Dafür gilt die <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+<p><b>Schriften:</b> Die Schriftarten liegen bei der Seite selbst. Es gibt keine Verbindung zu Google Fonts oder anderen Schrift-Diensten.</p>
+<p><b>Speicher im Browser:</b> Die Seite legt im Browser nur ab, was du selbst speicherst, und deine Einstellungen. Es gibt keine Cookies und keine Daten zu Werbung oder Statistik, darum gibt es auch kein Cookie-Banner.</p>
+<p><b>Links nach außen:</b> Trade-Suche, mobalytics, poe2db und GitHub öffnen sich nur, wenn du einen Link anklickst. Ab dann gelten die Regeln dieser Seiten.</p>
+<p><b>Kontakt:</b> Das Projekt ist ein privates, nicht kommerzielles Fan-Projekt ohne Einnahmen. Fragen, Fehler und Wünsche gehen über die <a href="https://github.com/Prolobster/poe2-crafting-assistent/issues" target="_blank" rel="noopener">Issues im GitHub-Projekt</a>. Path of Exile ist eine Marke von Grinding Gear Games, dieses Projekt ist nicht mit GGG verbunden.</p>
 </details></footer>
+<script>(function(){var c=!!window.claude||/claude/i.test(location.hostname);document.querySelectorAll(c?'.hostw':'.hostc').forEach(function(e){e.remove()})})();</script>
 
 
 <script type="application/json" id="db">
