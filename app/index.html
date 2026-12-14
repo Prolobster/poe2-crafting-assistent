@@ -193,6 +193,7 @@ th{color:var(--gold);font-weight:600}
 .form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .form2 label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
 .mode{display:flex;gap:6px;margin-bottom:10px}.mode button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.pasterow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.pasterow .small{flex:1 1 220px}
 .mrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr);gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 .mrow select,.mrow input{font-size:14px;padding:7px}
 .mrow .vals{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
@@ -246,8 +247,8 @@ details summary{cursor:pointer;color:var(--gold);min-height:32px}
 <h2>Item</h2>
 <div class="mode" role="tablist"><button class="g" data-m="paste" aria-pressed="true">Einfügen</button><button class="g" data-m="build" aria-pressed="false">Selbst zusammenstellen</button></div>
 <div id="mPaste">
-<label for="itxt" class="small">Strg+Alt+C im Spiel, dann hier Strg+V. Englischer oder deutscher Client.</label>
-<textarea id="itxt" spellcheck="false"></textarea>
+<div class="pasterow"><button id="pasteBtn" class="g">Einfügen</button><span class="small" id="pasteHint">Strg+Alt+C im Spiel, dann hier klicken oder irgendwo auf der Seite Strg+V drücken. Englischer oder deutscher Client.</span></div>
+<textarea id="itxt" spellcheck="false" aria-label="Item-Text"></textarea>
 </div>
 <div id="mBuild" hidden>
 <p class="small" id="bkState">Lade Basistypen und Mods …</p>
@@ -1825,6 +1826,26 @@ $('#onb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function onbStart(){store.set('poe2craft.onb','active');state.onbSkip.clear();document.querySelector('nav [data-v="analyse"]').click();renderOnb();$('#onb').scrollIntoView({behavior:'smooth',block:'start'})}
 $('#onbGo').addEventListener('click',onbStart);$('#gearOnb').addEventListener('click',onbStart);
 renderOnb();
+
+/* clipboard */
+function takeItem(txt){
+  if(!txt||!txt.trim())return false;
+  if(state.mode!=='paste'){const b=document.querySelector('.mode button[data-m="paste"]');if(b)b.click()}
+  const tb=document.querySelector('[role=tab][data-v="analyse"]');if(tb&&tb.getAttribute('aria-selected')!=='true')tb.click();
+  $('#itxt').value=txt.replace(/\r/g,'');state.manualSlot=false;$('#sampleNote').hidden=true;load($('#itxt').value);
+  const it=state.cur;$('#pasteHint').textContent=it?T('Item übernommen: {0}',it.name||it.base):T('Das sieht nicht nach einem Item aus. Kopiere es im Spiel mit Strg+Alt+C.');
+  return true;
+}
+$('#pasteBtn').addEventListener('click',async()=>{
+  try{if(navigator.clipboard&&navigator.clipboard.readText){const t=await navigator.clipboard.readText();if(takeItem(t))return}}catch(e){}
+  const ta=$('#itxt');ta.focus();ta.select();$('#pasteHint').textContent=T('Der Browser erlaubt hier kein direktes Lesen. Drück jetzt Strg+V (am Handy: lange tippen, Einfügen).');
+});
+$('#itxt').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(t&&/\n/.test(t)){e.preventDefault();takeItem(t)}});
+document.addEventListener('paste',e=>{
+  const tg=e.target;if(tg&&(tg.closest('input,textarea,select,[contenteditable]')))return;
+  const t=e.clipboardData&&e.clipboardData.getData('text');if(!t||!/(item class|gegenstandsklasse|rarity|seltenheit)\s*:/i.test(t))return;
+  e.preventDefault();takeItem(t);
+});
 
 /* chat */
 const log=$('#log');
