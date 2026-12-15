@@ -355,10 +355,10 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <h2>Build importieren</h2>
 <p class="small">Die Seite darf mobalytics nicht selbst laden. Öffne den Build auf mobalytics, markiere die Seite mit Strg+A, kopiere sie mit Strg+C und füge den Text hier ein. Am wichtigsten ist der Abschnitt Equipment. Andere Guides (Maxroll, Reddit, PoB-Notizen) gehen genauso.</p>
 <label for="bname-in" class="small">Name des Builds</label>
-<input id="bname-in" placeholder="z. B. Lightning Arrow Farmer (Fubgun)">
+<input id="bname-in" placeholder="z. B. Mein Bogen-Build">
 <label for="btxt" class="small" style="display:block;margin-top:8px">Build-Text</label>
 <textarea id="btxt" placeholder="Hier den kopierten Text der Build-Seite einfügen"></textarea>
-<div class="row"><button class="b" id="bimport">Mit KI auslesen</button><button class="b" id="bupdate" type="button">Aktiven Build aktualisieren</button><button class="g" id="breset">Auf Fubgun LA zurücksetzen</button></div>
+<div class="row"><button class="b" id="bimport">Mit KI auslesen</button><button class="b" id="bupdate" type="button">Aktiven Build aktualisieren</button><button class="g" id="breset">Auf Beispiel-Build zurücksetzen</button></div>
 <p class="small mute" id="bupdHint">Guide geändert? Lade den Build unter „Meine Builds“, kopiere die Guide-Seite neu, füge den Text oben ein und klick auf „Aktiven Build aktualisieren“. Name und Platz in der Liste bleiben, die Prioritäten werden neu ausgelesen. Danach siehst du, was sich geändert hat, und kannst es rückgängig machen.</p>
 <div class="row"><button class="g" id="onbGo" type="button">Ist-Stand eintragen: angelegte Ausrüstung</button></div>
 <p class="small" id="bstate"></p>
@@ -1333,7 +1333,7 @@ function renderResult(){
   <div class="verdict"><div class="score">${e.score??'–'}<small>${T('von 100')}</small></div>
   <div><strong>${esc(e.verdict)}</strong><div class="small">${esc(T(DB.slots[it.slot].name))}${it.ilvl?', '+T('Item-Level')+' '+it.ilvl:''}, ${T('{0} starke und {1} schwache Mods',e.good,e.bad)}${e.exact?'':'. '+T('* = Präfix/Suffix geraten, für exakte Angaben Strg+Alt+C nutzen')}</div>
   ${e.max?`<div class="slots" title="${T('Präfixe')}">${slots('P',e.max-e.openP)}</div><div class="slots" title="${T('Suffixe')}">${slots('S',e.max-e.openS)}</div>`:''}</div></div>
-  <h3>${T('Passt es zu {0}?',esc(state.build.name))}</h3>
+  <h3>${T('Passt es zu {0}?',esc(bnName(state.build.name)))}</h3>
   ${[['Präfixe',e.fitP],['Suffixe',e.fitS]].concat(e.fitU.fit+e.fitU.ok+e.fitU.no?[['Ohne Präfix/Suffix-Info',e.fitU]]:[]).map(([n,f])=>`<div class="small">${T(n)}</div><div class="fitrow"><div class="good"><b>${f.fit}</b>${T('passt')}</div><div style="color:#c9a640"><b>${f.ok}</b>${T('okay')}</div><div class="bad"><b>${f.no}</b>${T('passt nicht')}</div></div>`).join('')}
   <div class="small">${it.mods.filter(m=>['p','s','?'].includes(m.a)&&m.r!=='no').map(m=>esc(T(m.k))+' ('+T(m.r==='fit'?'passt':'okay')+')').join(', ')||T('Kein Mod passt zu den Prioritäten.')}</div>
   ${advHTML(it,e)}${typeof pcHTML==='function'?pcHTML(it,e):''}${eqHTML(it)}<h3>${T('Nächste Schritte')}</h3><ul class="plain">${e.tips.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
@@ -1355,7 +1355,7 @@ const STAT=[],STATA=[];
  for(const el of document.querySelectorAll('[placeholder],[aria-label],[data-q],[title]'))for(const a of ['placeholder','aria-label','data-q','title'])if(el.hasAttribute(a)&&!el.closest('#result,#bslots,#bkP,#bkS'))STATA.push([el,a,el.getAttribute(a)]);}
 function applyStatic(){document.documentElement.lang=LG==='zh'?'zh-Hans':LG;for(const [n,o] of STAT){const t=o.trim();n.nodeValue=o.replace(t,T(t))}for(const [el,a,o] of STATA)el.setAttribute(a,T(o));$('#dbstand').textContent=T('Datenbasis: Version {0}, Stand {1}.',DB.meta.version,DB.meta.stand.split('-').reverse().join('.'))}
 const RES=['Feuerresistenz','Kälteresistenz','Blitzresistenz','Alle Resistenzen'];
-const DEF_BUILD={name:'Lightning Arrow Farmer (Fubgun)',uniques:["Thief's Torment (Bosse, Mana bei Treffer)","Hand of Wisdom and Action (optional)","Polcirkeln / Apshyxia's Wrath (bei Freeze-Problemen)"],
+const DEF_BUILD={name:'Beispiel-Build: Lightning Arrow (Bogen)',uniques:["Thief's Torment (Bosse, Mana bei Treffer)","Hand of Wisdom and Action (optional)","Polcirkeln / Apshyxia's Wrath (bei Freeze-Problemen)"],
 notes:'Bogen: höchster DPS, Phys/Kälte bevorzugt, Phys/Blitz okay, Feuer am schlechtesten. +1 Pfeil optimal. Köcher: flacher Kälte/Phys-Schaden, Bogenschaden, Angriffsgeschwindigkeit, Projektil-Stufen, eine Quelle Mana bei Kill. Sonst Leben und Resistenzen, Brustteil 2000+ Ausweichen, Stiefel mit Bewegungsgeschwindigkeit. Ziel: ca. 35–40 Stärke, 95 Intelligenz, 200 Geschick, 75 % Resistenzen inkl. Chaos.',
 src:'https://mobalytics.gg/poe-2/builds/lightning-arrow-farmer-fubgun',
 slots:{
@@ -1579,9 +1579,10 @@ $$('.mode button').forEach(b=>b.addEventListener('click',()=>{
 
 /* build */
 const KEYS=MODS.map(m=>m.k);
+const DEF_OLD='Lightning Arrow Farmer (Fubgun)';function bnName(n){return n===DEF_BUILD.name?T(n):n}
 function saveBuild(){store.set('poe2craft.build',state.build);if(state.builds){const i=state.builds.findIndex(x=>x.name===state.build.name);const c=JSON.parse(JSON.stringify(state.build));if(i>=0)state.builds[i]=c;else state.builds.push(c);store.set('poe2craft.builds',state.builds);if(typeof renderLib==='function')renderLib()}renderBuild();renderResult();renderCmp()}
 function renderBuild(){
-  const b=state.build;$('#bname').textContent=b.name;$('#bname-in').value=b.name;
+  const b=state.build;$('#bname').textContent=bnName(b.name);$('#bname-in').value=bnName(b.name);
   $('#bnotes').innerHTML=`<p>${esc(T(b.notes||'Keine Notizen.'))}</p>${(b.uniques||[]).length?`<h3>Uniques</h3><ul class="plain">${b.uniques.map(u=>`<li>${esc(T(u))}</li>`).join('')}</ul>`:''}${b.src&&b.src.startsWith('https://')?`<p class="small">${T('Quelle:')} <a href="${esc(b.src)}">${esc(b.src)}</a></p>`:''}${b.upd?`<p class="small mute">${esc(T('Guide-Stand: {0}',new Date(b.upd).toLocaleDateString(LG==='zh'?'zh-CN':LG)))}</p>`:''}`;if(typeof updBtn==='function')updBtn();
   if(typeof renderLv==='function')renderLv();
   $('#bslots').innerHTML=Object.entries(DB.slots).map(([k,s])=>{const p=b.slots[k]||(b.slots[k]={fit:[],ok:[]});
@@ -1593,7 +1594,7 @@ $('#bslots').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!
   if(p.fit.includes(k)){p.fit=p.fit.filter(x=>x!==k);p.ok.push(k)}else{p.ok=p.ok.filter(x=>x!==k)}saveBuild()});
 $('#bslots').addEventListener('change',e=>{const s=e.target.dataset.add;if(!s||!e.target.value)return;state.build.slots[s].fit.push(e.target.value);saveBuild()});
 $('#bname-in').addEventListener('change',e=>{state.build.name=e.target.value.trim()||'Mein Build';saveBuild()});
-$('#breset').addEventListener('click',()=>{state.build=JSON.parse(JSON.stringify(DEF_BUILD));saveBuild();$('#bstate').textContent=T('Auf Fubgun Lightning Arrow zurückgesetzt.')});
+$('#breset').addEventListener('click',()=>{state.build=JSON.parse(JSON.stringify(DEF_BUILD));saveBuild();$('#bstate').textContent=T('Auf den Beispiel-Build zurückgesetzt.')});
 async function aiBuild(txt){
   const s=await sampler();if(!s)return null;
   const prompt=`Lies aus diesem Path-of-Exile-2-Build-Guide heraus, welche Item-Mods pro Slot zum Build passen. Antworte NUR mit JSON in genau dieser Form:
@@ -1626,7 +1627,7 @@ $('#bimport').addEventListener('click',async()=>{
   st.textContent=T('KI liest den Build aus … das dauert etwa eine halbe Minute.');$('#bimport').disabled=$('#bupdate').disabled=true;$('#bdiff').hidden=true;
   try{
     const nb=await aiBuild(txt);if(!nb){st.textContent=aiMsg(T('Der KI-Zugriff ist in dieser Ansicht nicht verfügbar.'));return}
-    const typed=$('#bname-in').value.trim();if(typed&&typed!==state.build.name)nb.name=typed;
+    const typed=$('#bname-in').value.trim();if(typed&&typed!==state.build.name&&typed!==bnName(state.build.name))nb.name=typed;
     let dup=false;if(state.builds&&state.builds.some(x=>x.name===nb.name)){dup=nb.name;let n=2;while(state.builds.some(x=>x.name===nb.name+' ('+n+')'))n++;nb.name+=' ('+n+')'}
     state.build=nb;saveBuild();st.textContent=T('Build übernommen: {0}. Prüf unten die Prioritäten und pass sie bei Bedarf an.',nb.name);if(dup)st.textContent+=' '+T('„{0}“ gab es schon, darum als neuer Eintrag gespeichert. Zum Überschreiben lade den alten Build und nutze „aktualisieren“.',dup);if(!Object.keys(state.gear).length){st.textContent+=' '+T('Als Nächstes trägst du deine angelegte Ausrüstung ein.');setTimeout(onbStart,1500)}
   }catch(err){st.textContent=aiErr(err)}
@@ -1647,7 +1648,7 @@ $('#bupdate').addEventListener('click',async()=>{
   }catch(err){st.textContent=aiErr(err)}
   finally{$('#bimport').disabled=$('#bupdate').disabled=false}
 });
-function updBtn(){const b=$('#bupdate');if(b)b.textContent=T('{0} aktualisieren',state.build.name.length>28?state.build.name.slice(0,26)+'…':state.build.name)}
+function updBtn(){const b=$('#bupdate');const n=bnName(state.build.name);if(b)b.textContent=T('{0} aktualisieren',n.length>28?n.slice(0,26)+'…':n)}
 renderBuild();
 
 /* ===== Ausrüstung ===== */
@@ -2091,8 +2092,9 @@ $('#lvAI').addEventListener('click',async()=>{const out=$('#lvAIOut'),btn=$('#lv
   catch(err){out.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Fehler:')+' '+(err?.message||'?')}
   finally{btn.disabled=false}});
 // Hinweis auf neue App-Versionen
-const APP_VER='1.4.1';
-const NEWS=[['1.4.1','2026-12-15',['Waffe und Nebenhand gelten für jeden Build: Bogen, Armbrust, Kampfstab, Speer, Zepter und mehr. Köcher, Schild und Fokus landen in der Nebenhand.']],
+const APP_VER='1.4.2';
+const NEWS=[['1.4.2','2026-12-15',['Der voreingestellte Build heißt jetzt „Beispiel-Build“. Beim ersten Start zeigt die App, wie du zuerst deinen eigenen Build anlegst.']],
+['1.4.1','2026-12-15',['Waffe und Nebenhand gelten für jeden Build: Bogen, Armbrust, Kampfstab, Speer, Zepter und mehr. Köcher, Schild und Fokus landen in der Nebenhand.']],
 ['1.4','2026-12-15',['Geführter Erststart: zeigt Schritt für Schritt, wie du deine angelegte Ausrüstung aus dem Spiel kopierst und speicherst.']],
 ['1.3','2026-12-14',['Deutscher Spielclient: Items mit deutschen Texten werden erkannt, Mods erscheinen in der ganzen App auf Deutsch.','Leveling-Begleiter im Reiter „Mein Build“: Level eintragen, sehen, welche Mods und Stufen jetzt möglich sind.','Preis-Check im Analysefenster: fertige Trade-Suche, gelockerte Suche und KI-Schätzung aus deinen Vergleichsangeboten.','Dieser Hinweis zeigt dir künftig, was sich nach einem Update geändert hat.']],
 ['1.2','2026-12-14',['Crafting-Plan im Reiter „Wahrscheinlichkeiten“: Ziel-Mod wählen, Schritte mit Chance und Preis.','Builds aktualisieren, wenn sich der Guide ändert, mit Vergleich und Rückgängig.','„Was stattdessen?“ zeigt bessere Mods für deinen Build.','Spracheingabe für Items und den KI-Chat.']]];
@@ -2359,7 +2361,7 @@ function renderOnb(){const box=$('#onb');if(!onbOn()){box.hidden=true;return}if(
   box.hidden=false;
   box.innerHTML=`<h2>${esc(T(done?'Ist-Stand eintragen':'Erster Start: deine Ausrüstung eintragen'))}</h2>
   <p class="small">${esc(T('Trag einmal deine angelegten Items ein. Danach vergleicht die App jedes neue Item automatisch mit deinem Ist-Stand und sagt dir, ob sich der Wechsel lohnt.'))}</p>
-  ${done?'':`<p class="small onbbuild">${esc(T('Bewertet wird nach deinem Build: {0}.',state.build.name||'?'))} ${esc(T('Folgst du einem anderen Guide? Dann füge zuerst unter „Mein Build“ den Guide-Text ein, damit die App weiß, welche Werte dein Build braucht.'))} <button class="g" type="button" id="onbBuild">${esc(T('Build hinterlegen'))}</button></p>`}
+  ${done?'':(()=>{const own=!!localStorage.getItem('poe2craft.build')&&state.build.name!==DEF_BUILD.name&&state.build.name!==DEF_OLD;return `<p class="small onbbuild">${own?esc(T('Bewertet wird nach deinem Build: {0}.',bnName(state.build.name)||'?')):`<b>${esc(T('Schritt 0: deinen Build anlegen.'))}</b> ${esc(T('Öffne den Guide, dem du folgst (z. B. mobalytics oder maxroll), kopiere den ganzen Text und füge ihn unter „Mein Build“ ein. So weiß die KI, welche Werte dein Build braucht. Bis dahin bewertet die App nach einem Beispiel-Build.'))}`} <button class="${own?'g':'b'}" type="button" id="onbBuild">${esc(T(own?'Anderen Build hinterlegen':'Build anlegen'))}</button></p>`})()}
   <div class="chips">${GSLOTS.map(([k,n])=>`<span class="chip ${state.gear[k]?'fit':''}${k===next[0]&&!got?' now':''}">${state.gear[k]?'✓ ':''}${esc(T(n))}</span>`).join('')}</div>
   <p><b>${esc(T('{0} von {1} Slots eingetragen. Als Nächstes: {2}.',done,GSLOTS.length,T(next[1])))}</b>${state.onbLast?` <span class="small" style="color:var(--good)">${esc(T('{0} gespeichert.',state.onbLast))}</span>`:''}</p>
   <ol class="onbsteps">
