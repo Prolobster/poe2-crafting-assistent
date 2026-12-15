@@ -16,11 +16,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # Bauen und Veröffentlichen in getrennten Jobs (Muster aus GitHubs Pages-Vorlage):
+  # Der Deploy-Job startet erst, wenn das Artefakt fertig hochgeladen ist. In einem
+  # einzigen Job fand deploy-pages das Artefakt öfter noch nicht
+  # ("Fetching artifact metadata failed" / "No artifacts named github-pages").
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Beta-Hinweis einsetzen
@@ -30,5 +31,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: app
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
