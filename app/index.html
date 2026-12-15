@@ -952,7 +952,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 ],
 "slots": {
 "bow": {
-"name": "Bogen",
+"name": "Waffe",
 "muss": [
 "Projektil-Stufen",
 "Angriffsgeschwindigkeit",
@@ -968,7 +968,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 "suf": 10
 },
 "quiver": {
-"name": "Köcher",
+"name": "Nebenhand",
 "muss": [
 "Projektil-Stufen",
 "Angriffsgeschwindigkeit"
@@ -1164,7 +1164,7 @@ const MODS=[
 {k:'Leben-Regeneration',re:/life regeneration|lebensregeneration/i,a:'s',w:3}
 ];
 
-const CLASSMAP=[[/bow|bogen|bögen/i,'bow'],[/quiver|köcher/i,'quiver'],[/helmet|helm/i,'helmet'],[/body armour|körperrüstung|brust/i,'body'],[/gloves|handschuh/i,'gloves'],[/boots|stiefel/i,'boots'],[/amulet|amulett/i,'amulet'],[/ring/i,'ring'],[/belt|gürtel/i,'belt'],[/jewel|juwel/i,'jewel']];
+const CLASSMAP=[[/quiver|köcher|shield|schild|buckler|foc(us|i)|fokus/i,'quiver'],[/bow|bogen|bögen|armbr|quartersta|kampfst|spear|speer|mace|streitkolben|wand|zauberst|staff|staves|stab|stäbe|sceptre|zepter|flail|flegel|sword|schwert|axe|axt|äxte|dagger|dolch|claw|klaue|talisman/i,'bow'],[/helmet|helm/i,'helmet'],[/body armour|körperrüstung|brust/i,'body'],[/gloves|handschuh/i,'gloves'],[/boots|stiefel/i,'boots'],[/amulet|amulett/i,'amulet'],[/ring/i,'ring'],[/belt|gürtel/i,'belt'],[/jewel|juwel/i,'jewel']];
 const RAR={rare:'rare',selten:'rare',magic:'magic',magisch:'magic',unique:'unique',einzigartig:'unique',normal:'normal'};
 
 // Deutsche Spieltexte: Mods, Basen, Uniques (Daten: de.json aus Exiled-Exchange-2, MIT)
@@ -1598,7 +1598,7 @@ async function aiBuild(txt){
   const s=await sampler();if(!s)return null;
   const prompt=`Lies aus diesem Path-of-Exile-2-Build-Guide heraus, welche Item-Mods pro Slot zum Build passen. Antworte NUR mit JSON in genau dieser Form:
 {"name":"Buildname","notes":"2-4 Sätze auf ${LANG_AI[LG]}: Kernidee, Attributziele, Besonderheiten beim Gear","uniques":["Unique (wofür)"],"slots":{"bow":{"fit":[],"ok":[]},"quiver":{"fit":[],"ok":[]},"helmet":{"fit":[],"ok":[]},"body":{"fit":[],"ok":[]},"gloves":{"fit":[],"ok":[]},"boots":{"fit":[],"ok":[]},"amulet":{"fit":[],"ok":[]},"ring":{"fit":[],"ok":[]},"belt":{"fit":[],"ok":[]},"jewel":{"fit":[],"ok":[]},"other":{"fit":[],"ok":[]}}}
-"fit" = Mods, die der Guide für den Slot ausdrücklich will oder die klar zum Schaden/Überleben des Builds passen. "ok" = brauchbar zum Mitnehmen, aber nicht Ziel. Verwende in fit/ok AUSSCHLIESSLICH diese Bezeichnungen: ${JSON.stringify(KEYS)}. Sagt der Guide zu einem Slot nichts, nimm Leben und Resistenzen als fit. Nutzt der Build keinen Bogen, lass bow und quiver leer oder fülle sie sinngemäß für seine Waffe.
+"fit" = Mods, die der Guide für den Slot ausdrücklich will oder die klar zum Schaden/Überleben des Builds passen. "ok" = brauchbar zum Mitnehmen, aber nicht Ziel. Verwende in fit/ok AUSSCHLIESSLICH diese Bezeichnungen: ${JSON.stringify(KEYS)}. Sagt der Guide zu einem Slot nichts, nimm Leben und Resistenzen als fit. "bow" ist die Hauptwaffe des Builds (Bogen, Armbrust, Kampfstab, Speer, Zepter, Zauberstab usw.), "quiver" die Nebenhand (Köcher, Schild, Fokus). Fülle beide für die Waffen, die der Guide nennt. Nutzt der Build eine Zweihandwaffe ohne Nebenhand, lass quiver leer.
 
 GUIDE-TEXT:
 ${txt.slice(0,60000)}`;
@@ -1651,7 +1651,7 @@ function updBtn(){const b=$('#bupdate');if(b)b.textContent=T('{0} aktualisieren'
 renderBuild();
 
 /* ===== Ausrüstung ===== */
-const GSLOTS=[['bow','Bogen','bow'],['quiver','Köcher','quiver'],['helmet','Helm','helmet'],['body','Brustteil','body'],['gloves','Handschuhe','gloves'],['boots','Stiefel','boots'],['amulet','Amulett','amulet'],['ring1','Ring 1','ring'],['ring2','Ring 2','ring'],['belt','Gürtel','belt']];
+const GSLOTS=[['bow','Waffe','bow'],['quiver','Nebenhand','quiver'],['helmet','Helm','helmet'],['body','Brustteil','body'],['gloves','Handschuhe','gloves'],['boots','Stiefel','boots'],['amulet','Amulett','amulet'],['ring1','Ring 1','ring'],['ring2','Ring 2','ring'],['belt','Gürtel','belt']];
 state.gear=store.get('poe2craft.gear',{});
 state.gx=store.get('poe2craft.gearx',{fire:0,cold:0,light:0,chaos:0,life:0,str:0,dex:0,int:0});
 state.tg=store.get('poe2craft.targets',{res:75,chaos:75,str:40,dex:200,int:95,ms:25});
@@ -1715,7 +1715,8 @@ $('#chSlots').addEventListener('change',e=>{const i=e.target.dataset.ch;if(i==nu
 $('#chExtra').addEventListener('input',()=>renderGear());$('#flLvl').addEventListener('input',()=>renderGear());
 
 /* ===== Trade ===== */
-const TR_CAT={bow:'weapon.bow',quiver:'armour.quiver',helmet:'armour.helmet',body:'armour.chest',gloves:'armour.gloves',boots:'armour.boots',amulet:'accessory.amulet',ring:'accessory.ring',belt:'accessory.belt',jewel:'jewel'};
+const TR_CLS={Bows:'weapon.bow',Crossbows:'weapon.crossbow',Quarterstaves:'weapon.warstaff',Spears:'weapon.spear',Wands:'weapon.wand',Staves:'weapon.staff',Sceptres:'weapon.sceptre','One Hand Maces':'weapon.onemace','Two Hand Maces':'weapon.twomace',Quivers:'armour.quiver',Shields:'armour.shield',Bucklers:'armour.buckler',Foci:'armour.focus'};
+const TR_CAT={bow:'weapon',quiver:'armour.quiver',helmet:'armour.helmet',body:'armour.chest',gloves:'armour.gloves',boots:'armour.boots',amulet:'accessory.amulet',ring:'accessory.ring',belt:'accessory.belt',jewel:'jewel'};
 state.trLeague=store.get('poe2craft.league','');
 function classOf(slot){return MD&&MD.classes.find(c=>c.id===slot)}
 function slotGroups(slot){const c=classOf(slot);if(!c)return[];const ids=new Set();c.b.forEach(b=>MD.pools[b[4]].forEach(i=>ids.add(i)));return [...ids].map(i=>MD.groups[i]).filter(g=>!g.l.includes(' / '))}
@@ -1732,7 +1733,7 @@ function tradeQuery(){
   const slot=$('#trSlot').value;const rows=state.trRows||[];const sel=[];
   $$('#trMods [data-tri]').forEach(cb=>{if(cb.checked){const i=+cb.dataset.tri,v=$(`#trMods [data-trv="${i}"]`).value;const g=rows[i].g;const id=g.th&&g.th[0]?'explicit.stat_'+g.th[0]:(trId(g.l.split(' / ')[0],slot)||{}).id;if(id)sel.push({id,value:v===''?{}:{min:+v}})}});
   const n=Math.max(1,Math.min(sel.length,+$('#trCount').value||1));
-  const q={query:{status:{option:'online'},stats:[{type:'count',value:{min:n},filters:sel}],filters:{type_filters:{filters:{category:{option:TR_CAT[slot]}}}}},sort:{price:'asc'}};
+  const q={query:{status:{option:'online'},stats:[{type:'count',value:{min:n},filters:sel}],filters:{type_filters:{filters:{category:{option:((slot==='bow'||slot==='quiver')&&state.gear[slot]&&TR_CLS[(eqItem(slot)||{}).cls])||TR_CAT[slot]}}}}},sort:{price:'asc'}};
   const il=+$('#trIlvl').value;if(il)q.query.filters.type_filters.filters.ilvl={min:il};
   return {q,sel,n};
 }
@@ -2090,8 +2091,9 @@ $('#lvAI').addEventListener('click',async()=>{const out=$('#lvAIOut'),btn=$('#lv
   catch(err){out.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Fehler:')+' '+(err?.message||'?')}
   finally{btn.disabled=false}});
 // Hinweis auf neue App-Versionen
-const APP_VER='1.4';
-const NEWS=[['1.4','2026-12-15',['Geführter Erststart: zeigt Schritt für Schritt, wie du deine angelegte Ausrüstung aus dem Spiel kopierst und speicherst.']],
+const APP_VER='1.4.1';
+const NEWS=[['1.4.1','2026-12-15',['Waffe und Nebenhand gelten für jeden Build: Bogen, Armbrust, Kampfstab, Speer, Zepter und mehr. Köcher, Schild und Fokus landen in der Nebenhand.']],
+['1.4','2026-12-15',['Geführter Erststart: zeigt Schritt für Schritt, wie du deine angelegte Ausrüstung aus dem Spiel kopierst und speicherst.']],
 ['1.3','2026-12-14',['Deutscher Spielclient: Items mit deutschen Texten werden erkannt, Mods erscheinen in der ganzen App auf Deutsch.','Leveling-Begleiter im Reiter „Mein Build“: Level eintragen, sehen, welche Mods und Stufen jetzt möglich sind.','Preis-Check im Analysefenster: fertige Trade-Suche, gelockerte Suche und KI-Schätzung aus deinen Vergleichsangeboten.','Dieser Hinweis zeigt dir künftig, was sich nach einem Update geändert hat.']],
 ['1.2','2026-12-14',['Crafting-Plan im Reiter „Wahrscheinlichkeiten“: Ziel-Mod wählen, Schritte mit Chance und Preis.','Builds aktualisieren, wenn sich der Guide ändert, mit Vergleich und Rückgängig.','„Was stattdessen?“ zeigt bessere Mods für deinen Build.','Spracheingabe für Items und den KI-Chat.']]];
 function newsHTML(list,all){return `<div class="newsin"><strong>${esc(all?T('Was ist neu'):T('Neu in der App (Version {0})',APP_VER))}</strong>`+list.map(([v,d,items])=>`${all||list.length>1?`<div class="small mute" style="margin-top:6px">${esc(T('Version {0}',v))} · ${esc(new Date(d).toLocaleDateString(LG==='zh'?'zh-CN':LG))}</div>`:''}<ul>${items.map(x=>`<li>${esc(T(x))}</li>`).join('')}</ul>`).join('')+
@@ -2121,7 +2123,7 @@ function pcQuery(it,step){const M=pcMods(it);const keep=step>=2?M.slice(0,Math.m
   const q={query:{status:{option:'online'},stats:[{type:'and',filters}]},sort:{price:'asc'}};
   if(it.rarity==='unique'&&it.name){q.query.name=it.name;q.query.type=it.base;q.query.stats=[{type:'and',filters:[]}]}
   else if(it.base&&it.base!==it.name&&!/\bof\b/i.test(it.base))q.query.type=it.base;
-  else if(typeof TR_CAT!=='undefined'&&TR_CAT[it.slot])q.query.filters={type_filters:{filters:{category:{option:TR_CAT[it.slot]}}}};
+  else if(typeof TR_CAT!=='undefined'&&(TR_CLS[it.cls]||TR_CAT[it.slot]))q.query.filters={type_filters:{filters:{category:{option:TR_CLS[it.cls]||TR_CAT[it.slot]}}}};
   const lg=store.get('poe2craft.league','')||'Standard';
   return {url:'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(lg)+'?q='+encodeURIComponent(JSON.stringify(q)),keep,all:M,lg}}
 function pcVerdict(it,e){if(it.rarity==='unique')return ['mid','Unique: Der Preis hängt nur vom Markt ab. Die Suche unten findet dasselbe Unique.'];
