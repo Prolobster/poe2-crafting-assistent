@@ -166,7 +166,7 @@ Hier siehst du, ob deine ganze Ausrüstung zusammen die Resistenzen und Attribut
 
 **Ausrüstung eintragen**
 
-1. Links steht jeder Slot (Bogen, Köcher, Helm, Brust, Handschuhe, Stiefel, Amulett, zwei Ringe, Gürtel). Wähle pro Slot das Item, das gerade in der Analyse steht, oder eines deiner gespeicherten Items.
+1. Links steht jeder Slot (Waffe, Nebenhand, Helm, Brust, Handschuhe, Stiefel, Amulett, zwei Ringe, Gürtel). „Waffe“ ist deine Hauptwaffe, egal ob Bogen, Armbrust, Kampfstab, Speer oder Zepter. In die „Nebenhand“ gehören Köcher, Schild oder Fokus. Wähle pro Slot das Item, das gerade in der Analyse steht, oder eines deiner gespeicherten Items.
 2. Rechts rechnet die App Feuer-, Kälte-, Blitz- und Chaosresistenz, Leben, Stärke, Geschick, Intelligenz, Bewegungstempo und Geist zusammen.
 3. Unter „Ziele“ stellst du ein, was du erreichen willst. Für Resistenzen sind 75 % das Maximum.
 4. Unter „Weitere Quellen“ trägst du ein, was nicht auf den Items steht: passiver Baum, Runen in Sockeln, Quest-Belohnungen. Einen Resistenz-Malus trägst du als negative Zahl ein.
@@ -221,7 +221,7 @@ Die Zahlen sind Schätzungen. Jede Mod zählt gleich, weil die echten Gewichte n
 
 Die Trade-Suche in der linken Box baut aus deinem Build einen fertigen Suchlink für die offizielle Handelsseite.
 
-1. Wähle den **Slot**, zum Beispiel Bogen oder Ring.
+1. Wähle den **Slot**, zum Beispiel Waffe oder Ring.
 2. Trage die **Liga** genau so ein, wie sie auf der Handelsseite heißt. Ohne diesen Eintrag landet die Suche in der falschen Liga. Die App merkt sich den Namen.
 3. Setze bei Bedarf ein **Mindest-Item-Level**.
 4. Die App schlägt die Mods aus deinem Build-Profil mit Mindestwerten vor. Hake an, was du willst, und passe die Werte an.
