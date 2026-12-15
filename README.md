@@ -1,84 +1,100 @@
-# PoE2 Crafting-Assistent
+# PoE2 Crafting Assistant
 
-Ein Crafting-Assistent für **Path of Exile 2 (Version 1.0)**, der komplett im Browser läuft. Items per Strg+Alt+C einfügen, gegen den eigenen Build bewerten lassen, Crafting-Chancen ausrechnen, Trade-Suchen bauen und Loot-Filter-Regeln erzeugen.
+**English** | [Deutsch](README.de.md)
 
-## Versionen
+A crafting assistant for **Path of Exile 2 (version 1.0)** that runs entirely in your browser. Copy an item in game with Ctrl+Alt+C, paste it, and see in seconds whether it fits your build, whether it beats what you are wearing and the cheapest way to improve it.
 
-| Version | Wo | KI-Funktionen |
+**Open the app:** https://prolobster.github.io/poe2-crafting-assistent/
+
+No install, no account, no tracking, no ads. Works with the English and German game client.
+
+## Versions
+
+| Version | Where | AI features |
 |---|---|---|
-| **Stabil** | [claude.ai-App](https://claude.ai/artifact/LW3s6SDatWdTwJUidu8U1p) | Ja (über Claude) |
-| **Beta** | [GitHub Pages](https://prolobster.github.io/poe2-crafting-assistent/) | Nein |
+| **Web** | [GitHub Pages](https://prolobster.github.io/poe2-crafting-assistent/) | No |
+| **claude.ai** | [claude.ai app](https://claude.ai/artifact/LW3s6SDatWdTwJUidu8U1p) | Yes (via Claude, in your own copy) |
 
-Die **Beta** wird bei jeder freigegebenen Änderung auf `main` automatisch neu veröffentlicht. Was sich dort bewährt, wird danach in die stabile Version übernommen.
+The web version is rebuilt automatically on every approved change to `main`. Everything except the AI features works there.
 
-## Funktionen
+## Features
 
-- **Mein Build:** Build-Guide (z. B. von mobalytics) einfügen, daraus entsteht ein Profil, welche Mods pro Slot passen.
-- **Analyse:** Item einfügen, per Dropdown zusammenstellen oder einsprechen. Jede Mod wird als passt, okay oder passt nicht markiert, mit Punktzahl, freien Affix-Plätzen und Crafting-Tipps.
-- **Vergleich und Ausrüstung:** Items nebeneinander, Resistenz- und Attributsummen, Charm-Planer, Flasks. Neue Items werden direkt mit dem angelegten Item verglichen.
-- **Wahrscheinlichkeiten:** Chance auf eine gewünschte Mod je Crafting-Methode (Exalted, Chaos, Essenzen, Knochen, Omen, 1.0-Methoden).
-- **Trade und Loot-Filter:** Suchlinks für die offizielle Handelsseite, Helfer für den Ingame-Markt, Filter-Regeln zum Einfügen über NeverSink.
-- **Crafting-Wissen:** 1.0-Änderungen, Orbs, Omen, Essenzen, Abyss-Knochen und bewährte Crafting-Pfade.
-- **Sprachen:** Deutsch, Englisch, Spanisch, Französisch, vereinfachtes Chinesisch.
+- **My Build:** set which mods matter per slot, or paste a build guide (e.g. from mobalytics) and let the AI read it (claude.ai version). An example Lightning Arrow bow build is preset.
+- **Item check:** paste, pick from dropdowns or dictate an item. Every mod is marked as fits, okay or useless, with a score from 0 to 100, open prefix and suffix slots and crafting tips.
+- **Compared to your gear:** save what you wear once, and every new item is compared against it (rings against your weaker ring). Resistance and attribute totals, charm planner, flasks.
+- **"What instead?":** which mods could still roll on this exact base that would be better for your build.
+- **Crafting plan and probabilities:** pick a target mod and get the steps with orbs and omens, the chance and a rough cost. Covers Exalted, Chaos, essences, bones, omens and the 1.0 methods.
+- **Price check and trade:** builds search links for the official trade site and loosens the search step by step. Helper for the in-game market.
+- **Loot filter:** rules to paste on top of NeverSink.
+- **Leveling helper:** which mods are possible at your current level.
+- **Languages:** English, German, Spanish, French, Simplified Chinese.
 
-Ausführlich: [Anleitung](docs/ANLEITUNG.md).
+Full guide (German): [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
 
-## Datenschutz
+## Limits
 
-Kein Konto, kein Login, kein Tracking. Builds, Items und Einstellungen liegen nur im Speicher des Browsers (`localStorage`). Mit dem Profil-Code lässt sich ein Profil auf ein anderes Gerät mitnehmen.
+- No live prices. The app builds the trade search and works with offers you paste.
+- Crafting chances assume equal mod weights, because the real weights are not published. Treat them as estimates.
+- The app never touches the game client. It only reads text you paste.
 
-Keine Cookies, keine Analytics, keine Verbindungen zu Drittanbietern beim Laden: die Schriften (Cinzel, Inter, SIL Open Font License) liegen in `app/fonts/`. Die vollständigen Hinweise stehen in der App unten unter „Datenschutz und Kontakt“; sie zeigen je nach Version (claude.ai oder GitHub Pages) den passenden Hosting-Abschnitt.
+## Privacy
 
-## Aufbau des Repositorys
+No account, no login, no tracking. Builds, items and settings stay in your browser (`localStorage`). A profile code moves your profile to another device.
+
+No cookies, no analytics, no third-party connections on load: the fonts (Cinzel, Inter, SIL Open Font License) live in `app/fonts/`. Full details are in the app under "Privacy and contact" at the bottom.
+
+## Repository layout
 
 ```
-app/            Die App (statische Seite, kein Build-Schritt)
-  index.html    Oberfläche, Logik und Crafting-Datenbasis (JSON-Block id="db")
-  i18n.js       UI-Texte in allen Sprachen, Schlüssel = deutscher Text
-  mods.json     Basistypen und Mod-Pools je Item-Klasse
-  thumb.jpg     Vorschaubild
-tools/          Konverter, der mods.json aus Path of Building erzeugt
-docs/           Anleitung für Spieler
+app/            The app (static page, no build step)
+  index.html    UI, logic and crafting data (JSON block id="db")
+  i18n.js       UI texts in all languages, key = German text
+  gloss.js      Beginner tooltips
+  mods.json     Base types and mod pools per item class
+  de.json       German mod texts
+  trade.json    Trade stat IDs
+  thumb.jpg     Preview image
+tools/          Converters that build mods.json, de.json and trade.json
+docs/           Player guide and third-party notices
 ```
 
-### Lokal starten
+### Run locally
 
 ```bash
 cd app
 python3 -m http.server 8000
-# dann http://localhost:8000 öffnen
+# then open http://localhost:8000
 ```
 
-Die Seite muss über einen Webserver laufen, weil `mods.json` per `fetch` geladen wird.
+The page needs a web server because `mods.json` is loaded with `fetch`.
 
-### mods.json neu erzeugen
+### Rebuild mods.json
 
-`mods.json` stammt aus den Daten von [Path of Building PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (`src/Data`). Der Konverter liest die Lua-Dateien nur als Text:
+`mods.json` comes from the data of [Path of Building PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (`src/Data`). The converter reads the Lua files as text only:
 
 ```bash
 python3 tools/conv.py <PathOfBuilding-PoE2>/src/Data app/mods.json
 ```
 
-## Mitmachen
+## Contributing
 
-Beiträge sind willkommen. Bitte zuerst [CONTRIBUTING.md](CONTRIBUTING.md) lesen. Kurz gesagt: Fehler und Wünsche als Issue melden, Änderungen als Pull Request mit Begründung einreichen. Nichts geht auf `main`, bevor der Maintainer es freigegeben hat.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first (German). In short: report bugs and ideas as an issue, submit changes as a pull request with a reason. Nothing reaches `main` before the maintainer approves it. Issues and pull requests in English are fine.
 
 ## Roadmap
 
-- [ ] Vorschläge aus der Beta in die stabile Version übernehmen
-- [ ] Trade-Suche gegen die 1.0-Handelsseite testen
-- [ ] Preis-Check mit Live-Angeboten: Angebote über einen eigenen Server von der Handelsseite holen, statt sie einzufügen
-- [ ] **Eigene Website mit KI-Anbindung** (später). Geplant sind drei Optionen, zwischen denen Spieler wählen können:
-  1. **Browser-Modell:** ein kostenloses KI-Modell, das lokal im Browser des Spielers läuft. Kein Schlüssel, kein Server, reicht für einfache Aufgaben.
-  2. **Eigener API-Schlüssel:** Spieler tragen ihren eigenen Schlüssel (z. B. Anthropic oder Google) ein und zahlen ihre Nutzung selbst. Der Schlüssel bleibt im Browser.
-  3. **Server-Proxy:** Anfragen laufen über einen Server mit dem Schlüssel des Betreibers, mit Tageslimit pro Nutzer und Missbrauchsschutz, finanziert über freiwillige Spenden. Ist das Budget leer, greift Option 1.
+- [ ] Test the trade search against the 1.0 trade site
+- [ ] Price check with live offers fetched by a small server instead of pasted
+- [ ] **Own website with AI** (later), with three options players can choose from:
+  1. **Browser model:** a free AI model running locally in the browser. No key, no server, enough for simple tasks.
+  2. **Your own API key:** players enter their own key and pay for their own use. The key stays in the browser.
+  3. **Server proxy:** requests go through a server with the operator's key, with a daily limit per user, funded by voluntary donations. When the budget is empty, option 1 takes over.
 
-## Hinweise
+## Notes
 
-Dies ist ein Fan-Projekt und steht in keiner Verbindung zu Grinding Gear Games. Path of Exile ist eine Marke von Grinding Gear Games. Mod- und Basisdaten stammen aus Path of Building PoE2 (MIT-Lizenz). Deutsche Mod-Texte und Trade-Stat-IDs stammen aus Exiled-Exchange-2 (MIT-Lizenz), siehe [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md). Die Crafting-Wahrscheinlichkeiten sind Schätzungen, da die echten Mod-Gewichte nicht veröffentlicht sind.
+This is a fan project and is not affiliated with or endorsed by Grinding Gear Games. Path of Exile is a trademark of Grinding Gear Games. Mod and base data come from Path of Building PoE2 (MIT license). German mod texts and trade stat IDs come from Exiled-Exchange-2 (MIT license), see [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md). Crafting probabilities are estimates, because the real mod weights are not published.
 
-## Lizenz
+## License
 
-Siehe [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
 
 Maintainer: [@Prolobster](https://github.com/Prolobster)

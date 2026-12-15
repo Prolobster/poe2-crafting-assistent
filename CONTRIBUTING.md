@@ -21,7 +21,7 @@ Nutze die Vorlagen unter [Issues](../../issues/new/choose):
 
 1. Forke das Repository und lege einen Branch an, z. B. `fix/ring-parser` oder `feature/neue-omen`.
 2. Halte die Änderung klein und auf ein Thema beschränkt.
-3. Teste lokal (siehe README, „Lokal starten“): App öffnen, betroffene Reiter durchklicken, Browser-Konsole auf Fehler prüfen.
+3. Teste lokal (siehe README.de.md, „Lokal starten“): App öffnen, betroffene Reiter durchklicken, Browser-Konsole auf Fehler prüfen.
 4. Öffne den Pull Request gegen `main` und fülle die Vorlage vollständig aus.
 5. Der Maintainer prüft, stellt ggf. Rückfragen und merged. Danach ist die Änderung automatisch in der Beta.
 
