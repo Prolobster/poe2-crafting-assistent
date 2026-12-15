@@ -41,7 +41,7 @@ Die Kopie geht mit jedem Claude-Konto, auch mit dem kostenlosen. Die KI-Nutzung 
 
 ## Schritt 1: Build einrichten (Reiter „Mein Build“)
 
-Ohne eigenen Build bewertet die App alles für den voreingestellten Lightning Arrow Farmer von Fubgun. Spielst du etwas anderes, richte zuerst deinen Build ein.
+Ohne eigenen Build bewertet die App alles nach einem voreingestellten Beispiel-Build (Lightning Arrow mit Bogen, nach dem Guide von Fubgun). Richte darum zuerst deinen eigenen Build ein. Beim ersten Start erinnert dich der Rundgang mit „Schritt 0: deinen Build anlegen“ daran.
 
 1. Öffne deinen Build-Guide im Browser, zum Beispiel auf mobalytics. Maxroll, Reddit-Posts oder PoB-Notizen gehen genauso.
 2. Markiere dort die ganze Seite mit Strg+A und kopiere sie mit Strg+C. Wichtig ist vor allem der Abschnitt zur Ausrüstung (Equipment).
@@ -49,7 +49,7 @@ Ohne eigenen Build bewertet die App alles für den voreingestellten Lightning Ar
 4. Klicke „Mit KI auslesen“. Die KI liest daraus, welche Mods pro Slot wichtig sind, und schreibt Build-Notizen und die Uniques rechts daneben.
 5. Prüfe unten die „Mod-Prioritäten pro Slot“. Grün heißt passt zum Build, gelb heißt okay zum Mitnehmen. Ein Klick auf einen Mod schaltet grün → gelb → entfernt. So korrigierst du, was die KI falsch verstanden hat.
 
-Die App kann mobalytics nicht selbst öffnen, deshalb der Umweg über Kopieren und Einfügen. Mit „Auf Fubgun LA zurücksetzen“ kommst du jederzeit zum Standard zurück. Das Profil gilt sofort für alle anderen Reiter.
+Die App kann mobalytics nicht selbst öffnen, deshalb der Umweg über Kopieren und Einfügen. Mit „Auf Beispiel-Build zurücksetzen“ kommst du jederzeit zum Beispiel zurück. Das Profil gilt sofort für alle anderen Reiter.
 
 ### Build aktualisieren, wenn sich der Guide ändert
 
