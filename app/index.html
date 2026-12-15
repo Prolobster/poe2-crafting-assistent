@@ -212,6 +212,13 @@ th{color:var(--gold);font-weight:600}
 .eqv{font:700 20px Inter,sans-serif;margin-bottom:4px}.eq.good .eqv{color:var(--good)}.eq.bad .eqv{color:var(--bad)}.eq.warn .eqv{color:#c9a640}
 .plain li.warn{color:#c9a640}
 .onb{border-color:var(--gold)}
+.onb ol.onbsteps{list-style:none;padding:0;margin:10px 0}.onb ol.onbsteps li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;opacity:.75}
+.onb ol.onbsteps li.now{border-color:var(--gold);opacity:1;background:rgba(201,166,64,.07)}.onb ol.onbsteps li.done{opacity:.85}.onb ol.onbsteps li.done .onbn{background:var(--good);color:#111;border-color:var(--good)}
+.onbn{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.onb .chip.now{border-color:var(--gold);color:var(--gold)}.onbbuild button{margin-left:4px}
+@keyframes onbp{0%,100%{box-shadow:0 0 0 0 rgba(201,166,64,.55)}50%{box-shadow:0 0 0 7px rgba(201,166,64,0)}}.pulse{animation:onbp 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+
 .aibtn{margin-top:6px;min-height:34px;padding:4px 10px;font-size:12px}
 .ovl{position:fixed;inset:0;background:rgba(5,3,2,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.ovl[hidden]{display:none}
 .ovbox{max-width:560px;width:100%;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#2a1d12,#17110c);border:1px solid var(--gold);border-radius:12px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -2083,8 +2090,9 @@ $('#lvAI').addEventListener('click',async()=>{const out=$('#lvAIOut'),btn=$('#lv
   catch(err){out.textContent=err?.code==='not_granted'?T('Der KI-Zugriff wurde nicht erlaubt.'):err?.code==='rate_limited'?T('Gerade zu viele Anfragen. Bitte gleich nochmal.'):T('Fehler:')+' '+(err?.message||'?')}
   finally{btn.disabled=false}});
 // Hinweis auf neue App-Versionen
-const APP_VER='1.3';
-const NEWS=[['1.3','2026-12-14',['Deutscher Spielclient: Items mit deutschen Texten werden erkannt, Mods erscheinen in der ganzen App auf Deutsch.','Leveling-Begleiter im Reiter „Mein Build“: Level eintragen, sehen, welche Mods und Stufen jetzt möglich sind.','Preis-Check im Analysefenster: fertige Trade-Suche, gelockerte Suche und KI-Schätzung aus deinen Vergleichsangeboten.','Dieser Hinweis zeigt dir künftig, was sich nach einem Update geändert hat.']],
+const APP_VER='1.4';
+const NEWS=[['1.4','2026-12-15',['Geführter Erststart: zeigt Schritt für Schritt, wie du deine angelegte Ausrüstung aus dem Spiel kopierst und speicherst.']],
+['1.3','2026-12-14',['Deutscher Spielclient: Items mit deutschen Texten werden erkannt, Mods erscheinen in der ganzen App auf Deutsch.','Leveling-Begleiter im Reiter „Mein Build“: Level eintragen, sehen, welche Mods und Stufen jetzt möglich sind.','Preis-Check im Analysefenster: fertige Trade-Suche, gelockerte Suche und KI-Schätzung aus deinen Vergleichsangeboten.','Dieser Hinweis zeigt dir künftig, was sich nach einem Update geändert hat.']],
 ['1.2','2026-12-14',['Crafting-Plan im Reiter „Wahrscheinlichkeiten“: Ziel-Mod wählen, Schritte mit Chance und Preis.','Builds aktualisieren, wenn sich der Guide ändert, mit Vergleich und Rückgängig.','„Was stattdessen?“ zeigt bessere Mods für deinen Build.','Spracheingabe für Items und den KI-Chat.']]];
 function newsHTML(list,all){return `<div class="newsin"><strong>${esc(all?T('Was ist neu'):T('Neu in der App (Version {0})',APP_VER))}</strong>`+list.map(([v,d,items])=>`${all||list.length>1?`<div class="small mute" style="margin-top:6px">${esc(T('Version {0}',v))} · ${esc(new Date(d).toLocaleDateString(LG==='zh'?'zh-CN':LG))}</div>`:''}<ul>${items.map(x=>`<li>${esc(T(x))}</li>`).join('')}</ul>`).join('')+
   `<div class="row"><button class="b" id="newsOk" type="button">${esc(T('Verstanden'))}</button>${all?'':`<button class="g" id="newsAll" type="button">${esc(T('Alle Neuerungen'))}</button>`}</div></div>`}
@@ -2343,17 +2351,26 @@ function onbOn(){const v=store.get('poe2craft.onb','');return v==='active'||(v==
 function renderOnb(){const box=$('#onb');if(!onbOn()){box.hidden=true;return}if(store.get('poe2craft.onb','')==='')store.set('poe2craft.onb','active');
   const done=GSLOTS.filter(([k])=>state.gear[k]).length;const next=GSLOTS.find(([k])=>!state.gear[k]&&!state.onbSkip.has(k));
   if(!next){store.set('poe2craft.onb','done');box.hidden=true;return}
-  const isSample=!$('#sampleNote').hidden;const it=state.cur;const t=it&&!isSample?eqTarget(it.slot):null;
+  const isSample=!$('#sampleNote').hidden;const it=state.cur&&!isSample&&state.cur!==state.onbDone?state.cur:null;const t=it?eqTarget(it.slot):null;
+  const sn=k=>T(GSLOTS.find(x=>x[0]===k)[1]);const got=!!it;const can=t&&!t.old;
+  const li=(st,n,txt,extra='')=>`<li class="${st}"><span class="onbn">${st==='done'?'✓':n}</span><div>${txt}${extra}</div></li>`;
   box.hidden=false;
-  box.innerHTML=`<h2>${T('Ist-Stand eintragen')}</h2><p class="small">${esc(T('Trag einmal deine angelegten Items ein. Danach vergleicht die App jedes neue Item automatisch mit deinem Ist-Stand und sagt dir, ob sich der Wechsel lohnt.'))}</p>
-  <div class="chips">${GSLOTS.map(([k,n])=>`<span class="chip ${state.gear[k]?'fit':''}">${state.gear[k]?'✓ ':''}${esc(T(n))}</span>`).join('')}</div>
-  <p><b>${esc(T('{0} von {1} Slots eingetragen. Als Nächstes: {2}.',done,GSLOTS.length,T(next[1])))}</b></p>
-  <p class="small">${esc(T('Kopiere das angelegte Item im Spiel mit Strg+Alt+C und füge es unten ein. Oder stelle es unter „Selbst zusammenstellen“ nach, per Dropdown oder per Sprache. Die App erkennt den Slot selbst.'))}</p>
-  <div class="row">${t&&!t.old?`<button class="b" type="button" data-equip="${t.k}">${esc(T('Als angelegt speichern ({0})',T(GSLOTS.find(x=>x[0]===t.k)[1])))}</button>`:it&&!isSample&&t&&t.old?`<span class="small">${esc(T('Für diesen Slot ist schon ein Item gespeichert. Den Vergleich siehst du in der Bewertung.'))}</span>`:`<span class="small mute">${esc(T(isSample?'Füge zuerst dein eigenes Item ein.':'Noch kein Item eingefügt.'))}</span>`}
-  <button class="g" type="button" id="onbSkip">${esc(T('{0} überspringen',T(next[1])))}</button><button class="g" type="button" id="onbLater">${esc(T('Später'))}</button></div>`;
+  box.innerHTML=`<h2>${esc(T(done?'Ist-Stand eintragen':'Erster Start: deine Ausrüstung eintragen'))}</h2>
+  <p class="small">${esc(T('Trag einmal deine angelegten Items ein. Danach vergleicht die App jedes neue Item automatisch mit deinem Ist-Stand und sagt dir, ob sich der Wechsel lohnt.'))}</p>
+  ${done?'':`<p class="small onbbuild">${esc(T('Bewertet wird nach deinem Build: {0}.',state.build.name||'?'))} ${esc(T('Folgst du einem anderen Guide? Dann füge zuerst unter „Mein Build“ den Guide-Text ein, damit die App weiß, welche Werte dein Build braucht.'))} <button class="g" type="button" id="onbBuild">${esc(T('Build hinterlegen'))}</button></p>`}
+  <div class="chips">${GSLOTS.map(([k,n])=>`<span class="chip ${state.gear[k]?'fit':''}${k===next[0]&&!got?' now':''}">${state.gear[k]?'✓ ':''}${esc(T(n))}</span>`).join('')}</div>
+  <p><b>${esc(T('{0} von {1} Slots eingetragen. Als Nächstes: {2}.',done,GSLOTS.length,T(next[1])))}</b>${state.onbLast?` <span class="small" style="color:var(--good)">${esc(T('{0} gespeichert.',state.onbLast))}</span>`:''}</p>
+  <ol class="onbsteps">
+  ${li(got?'done':'now',1,esc(T('Im Spiel: Inventar öffnen (Taste I), mit der Maus über dein angelegtes Item fahren ({0}) und Strg+Alt+C drücken.',T(next[1]))))}
+  ${li(got?'done':'',2,esc(T('Hier in der App: Strg+V drücken oder oben bei „Item“ auf „Einfügen“ klicken. Ohne Spiel geht es auch über „Selbst zusammenstellen“.')),got?` <span class="small mute">${esc(T('Erkannt: {0}',BN(it.base||it.name||'')))}${t?' · '+esc(sn(t.k)):''}</span>`:'')}
+  ${li(got?(can?'now':'done'):'',3,esc(T('Auf „Als angelegt speichern“ klicken. Fertig, das Item ist gespeichert.')),can?`<div class="row"><button class="b pulse" type="button" data-equip="${t.k}">${esc(T('Als angelegt speichern ({0})',sn(t.k)))}</button></div>`:got&&t&&t.old?`<div class="small">${esc(T('Für diesen Slot ist schon ein Item gespeichert. Den Vergleich siehst du in der Bewertung.'))}</div>`:got&&!t?`<div class="small">${esc(T('Für dieses Item gibt es keinen Ausrüstungs-Slot.'))}</div>`:'')}
+  </ol>
+  <p class="small mute">${esc(T('Gespeichert wird nur in diesem Browser, ohne Konto. Alles Eingetragene siehst und änderst du im Reiter „Ausrüstung“. Für ein anderes Gerät: Profil-Code unter „Mein Build“.'))}</p>
+  <div class="row"><button class="g" type="button" id="onbSkip">${esc(T('{0} überspringen',T(next[1])))}</button><button class="g" type="button" id="onbLater">${esc(T('Später'))}</button></div>`;
 }
 $('#onb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.equip){equipCur(b.dataset.equip);$('#itxt').value='';$('#sampleNote').hidden=true;return}
+  if(b.dataset.equip){const k=b.dataset.equip;state.onbLast=T(GSLOTS.find(x=>x[0]===k)[1]);state.onbDone=state.cur;equipCur(k);$('#itxt').value='';$('#sampleNote').hidden=true;return}
+  if(b.id==='onbBuild'){document.querySelector('nav [data-v="build"]').click();const bt=$('#btxt');if(bt){bt.scrollIntoView({behavior:'smooth',block:'center'});bt.focus({preventScroll:true})}return}
   if(b.id==='onbSkip'){const next=GSLOTS.find(([k])=>!state.gear[k]&&!state.onbSkip.has(k));if(next)state.onbSkip.add(next[0]);renderOnb()}
   if(b.id==='onbLater'){store.set('poe2craft.onb','later');renderOnb()}});
 function onbStart(){store.set('poe2craft.onb','active');state.onbSkip.clear();document.querySelector('nav [data-v="analyse"]').click();renderOnb();$('#onb').scrollIntoView({behavior:'smooth',block:'start'})}

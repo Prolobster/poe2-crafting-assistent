@@ -93,7 +93,7 @@ In deiner eigenen Kopie der App siehst du zusätzlich „Im Claude-Konto sichern
 
 ### Ist-Stand eintragen: deine angelegte Ausrüstung
 
-Direkt nach dem Build trägst du einmal ein, was du gerade trägst. Danach vergleicht die App jedes neue Item automatisch damit. Beim ersten Besuch und nach einem Build-Import öffnet sich dafür oben im Reiter „Analyse & Chat“ der Kasten „Ist-Stand eintragen“. Du startest ihn auch selbst über „Ist-Stand eintragen“ im Reiter „Mein Build“ oder „Geführt eintragen“ im Reiter „Ausrüstung“.
+Direkt nach dem Build trägst du einmal ein, was du gerade trägst. Danach vergleicht die App jedes neue Item automatisch damit. Beim ersten Besuch und nach einem Build-Import öffnet sich dafür oben im Reiter „Analyse & Chat“ der geführte Kasten „Erster Start: deine Ausrüstung eintragen“. Er zeigt drei nummerierte Schritte, hakt jeden erledigten Schritt grün ab und hebt den nächsten hervor. Der Knopf zum Speichern leuchtet, sobald ein Item erkannt ist. Folgst du einem anderen Guide als dem voreingestellten, bringt dich der Knopf „Build hinterlegen“ im selben Kasten direkt zum Feld für den Guide-Text. Du startest den Rundgang auch selbst über „Ist-Stand eintragen“ im Reiter „Mein Build“ oder „Geführt eintragen“ im Reiter „Ausrüstung“. Gespeichert wird nur in deinem Browser, ohne Konto.
 
 1. Kopiere im Spiel dein angelegtes Item mit Strg+Alt+C und füge es ein. Alternativ stellst du es unter „Selbst zusammenstellen“ nach, per Dropdown oder per Sprache.
 2. Die App erkennt den Slot. Klicke „Als angelegt speichern“.
