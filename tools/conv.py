@@ -137,7 +137,7 @@ for f in CL:
     if E: c['e']={str(k):sorted(v,key=lambda r:r[1],reverse=True) for k,v in E.items()}
 XP=[None]*len(xpools)
 for sig,i in xpools.items(): XP[i]=list(sig)
-res={'charms':charms,'flasks':flasks,'src':'Path of Building PoE2 Spieldaten (Release 0.26.0, 14.12.2026, Spielversion 1.0)','groups':list(groups.values())+xlist,'pools':P,'xpools':XP,'classes':out}
+res={'charms':charms,'flasks':flasks,'src':'Path of Building PoE2 Spieldaten (Release 0.27.0, 20.12.2026, Spielversion 1.0)','groups':list(groups.values())+xlist,'pools':P,'xpools':XP,'classes':out}
 json.dump(res,open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
 print(len(ML),'mods',len(groups),'groups',len(pools),'pools',os.path.getsize(OUT),'bytes')
 for c in out: print(c['id'],len(c['b']),end='; ')
