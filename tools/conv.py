@@ -5,6 +5,18 @@ D=sys.argv[1]; OUT=sys.argv[2]
 mods=parse_return_table(open(D+'/ModItem.lua',encoding='utf-8').read())
 CL={'bow':'Bogen','quiver':'Köcher','crossbow':'Armbrust','amulet':'Amulett','ring':'Ring','belt':'Gürtel','body':'Brustteil','helmet':'Helm','gloves':'Handschuhe','boots':'Stiefel','shield':'Schild','focus':'Fokus','jewel':'Juwel','wand':'Zauberstab','staff':'Stab','sceptre':'Zepter','spear':'Speer','sword':'Schwert','axe':'Axt','mace':'Streitkolben','dagger':'Dolch','claw':'Klaue','flail':'Flegel','talisman':'Talisman','flask':'Flask/Charm'}
 SLOT={'bow':'bow','quiver':'quiver','amulet':'amulet','ring':'ring','belt':'belt','body':'body','helmet':'helmet','gloves':'gloves','boots':'boots','jewel':'jewel'}
+# Seit PoB 0.28.0 liegen Schilde und Kampfstäbe in eigenen Dateien. Die App führt sie weiter als eine Klasse.
+FILES={'shield':['shield','towershield','crestshield','targe','buckler'],'staff':['staff','quarterstaff']}
+SUB={'Quarterstaff':'Warstaff'}  # Untergruppe in der App
+ETYPE={'Tower Shield':'TowerShield','Crest Shield':'CrestShield','Quarterstaff':'Warstaff'}  # Typnamen in Essence.lua
+def bases(f):
+    ib={}
+    for x in FILES.get(f,[f]):
+        p=f'{D}/Bases/{x}.lua'
+        if f in FILES and not os.path.exists(p): continue
+        ib.update(parse_itembases(open(p,encoding='utf-8').read()))
+    assert ib,f
+    return ib
 ML=[]
 for k,m in mods.items():
     if k=='__arr' or not isinstance(m,dict): continue
@@ -19,7 +31,7 @@ def weight(m,tags):
 def tmpl(lines): return ' / '.join(re.sub(r'(?<![\w#])\d+(\.\d+)?','#',re.sub(r'\(-?[\d.]+--?[\d.]+\)','#',l)) for l in lines)
 groups={};pools={};out=[]
 for f,de in CL.items():
-    ib=parse_itembases(open(f'{D}/Bases/{f}.lua',encoding='utf-8').read())
+    ib=bases(f)
     ob=[]
     for k,b in ib.items():
         if b.get('hidden'): continue
@@ -43,7 +55,7 @@ for f,de in CL.items():
             nm={'ArmourBaseMin':'Rüstung','EvasionBaseMin':'Ausweichen','EnergyShieldBaseMin':'ES','BlockChance':'Block %','MovementPenalty':None,'WardBaseMin':'Ward'}
             info=', '.join('%s %s'%(nm[kk],vv) for kk,vv in a.items() if nm.get(kk) and vv)
         req=b.get('req',{})
-        ob.append([b['name'],b.get('subType',''),req.get('level',0) if isinstance(req,dict) else 0,b.get('implicit',''),pools[sig][0],info])
+        ob.append([b['name'],b.get('subType','') or SUB.get(b.get('type',''),''),req.get('level',0) if isinstance(req,dict) else 0,b.get('implicit',''),pools[sig][0],info])
     ob.sort(key=lambda x:(x[2],x[0]))
     out.append({'id':f,'de':de,'slot':SLOT.get(f,'other'),'b':ob})
 gid={k:i for i,k in enumerate(groups)}
@@ -82,7 +94,7 @@ def xg(key,mk):
     if key not in xgroups: xgroups[key]=len(groups)+len(xlist); xlist.append(mk())
     return xgroups[key]
 for f in CL:
-    ib=parse_itembases(open(f'{D}/Bases/{f}.lua',encoding='utf-8').read())
+    ib=bases(f)
     c=next(x for x in out if x['id']==f); names={b[0]:b for b in c['b']}
     for k,b in ib.items():
         if b.get('hidden') or b['name'] not in names: continue
@@ -95,7 +107,7 @@ for f in CL:
             tl=sorted(tl,key=lambda m:m['lvl'])
             ids.add(xg(('des',)+key,lambda:{'t':key[2],'l':key[3],'tags':tl[0]['tags'],'th':'','x':'des','xs':key[0],'tiers':[[m['aff'],m['lvl'],' / '.join(m['lines'])] for m in tl]}))
         E={}
-        for en,mid,m in ESS.get(b.get('type',''),[]):
+        for en,mid,m in ESS.get(ETYPE.get(b.get('type',''),b.get('type','')),[]):
             E.setdefault((m['type'][0].lower(),tmpl(m['__arr'])),[]).append((en,mid,m))
         for key,el in E.items():
             def mk(key=key,el=el):
@@ -114,13 +126,13 @@ SHIELD={'Armour':'TowerShield','Armour/Energy Shield':'CrestShield','Armour/Evas
 for m in ML: gkey[m['id']]=(m['g'],m['t'],tmpl(m['lines']))
 EL=[(e['name'],e.get('mods',{})) for k,e in parse_return_table(open(D+'/Essence.lua',encoding='utf-8').read()).items() if k!='__arr' and isinstance(e,dict)]
 for f in CL:
-    ib=parse_itembases(open(f'{D}/Bases/{f}.lua',encoding='utf-8').read())
+    ib=bases(f)
     c=next(x for x in out if x['id']==f)
     keys=set()
     for b in ib.values():
         if b.get('hidden'): continue
         st=b.get('subType','') or ''
-        keys|={b.get('type',''),st,SHIELD.get(st,'') if b.get('type')=='Shield' else ''}
+        keys|={b.get('type',''),ETYPE.get(b.get('type',''),''),st,SHIELD.get(st,'') if b.get('type')=='Shield' else ''}
     E={}
     for en,ms in EL:
         for it,mid in ms.items():
@@ -137,7 +149,7 @@ for f in CL:
     if E: c['e']={str(k):sorted(v,key=lambda r:r[1],reverse=True) for k,v in E.items()}
 XP=[None]*len(xpools)
 for sig,i in xpools.items(): XP[i]=list(sig)
-res={'charms':charms,'flasks':flasks,'src':'Path of Building PoE2 Spieldaten (Release 0.26.0, 14.12.2026, Spielversion 1.0)','groups':list(groups.values())+xlist,'pools':P,'xpools':XP,'classes':out}
+res={'charms':charms,'flasks':flasks,'src':'Path of Building PoE2 Spieldaten (Release 0.28.0, 24.12.2026, Spielversion 1.0.1)','groups':list(groups.values())+xlist,'pools':P,'xpools':XP,'classes':out}
 json.dump(res,open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
 print(len(ML),'mods',len(groups),'groups',len(pools),'pools',os.path.getsize(OUT),'bytes')
 for c in out: print(c['id'],len(c['b']),end='; ')

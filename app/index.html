@@ -627,15 +627,20 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 <script type="application/json" id="db">
 {
 "meta": {
-"version": "1.0.2",
-"stand": "2026-12-14",
+"version": "1.0.3",
+"stand": "2026-12-28",
 "hinweis": "Mod-Gewichte sind nicht öffentlich. Wahrscheinlichkeiten sind Schätzungen. Präfix/Suffix-Zuordnung ohne Strg+Alt+C ist geraten.",
 "quellen": [
 "https://www.pathofexile.com/forum/view-thread/683",
 "https://www.exiledbench.com/blog/poe2-1-0-crafting-changes",
 "https://poe2db.tw/us/",
 "https://mobalytics.gg/poe-2/guides/omen-crafting",
-"https://mobalytics.gg/poe-2/guides/abyss-crafting"
+"https://mobalytics.gg/poe-2/guides/abyss-crafting",
+"https://poe2db.tw/Version_1.0.1",
+"https://poepatchnotes.com/poe2",
+"https://poe2db.tw/us/Essence",
+"https://poe2db.tw/us/Conquerors_of_Wraeclast_items",
+"https://poe2tools.net/en/guides/forgemarks"
 ]
 },
 "build": {
@@ -644,11 +649,16 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 "fokus": "Bogen mit Projektil-Stufen, Angriffsgeschwindigkeit, Krit und Blitz/Elementarschaden; Rüstung nach Ausweichen, Leben und Resistenzen."
 },
 "patch": [
+"1.0.1 (23.12.): Feuer-, Kälte-, Blitz- und Chaosschaden auf Ringen sowie Zauberschaden auf Amuletten haben bessere Werte. Alte Items übernehmen sie mit einem Divine Orb.",
+"1.0.1: Cast Speed kommt auf Ringen und Amuletten 25 % häufiger vor, Lebensregeneration 20 % seltener.",
+"1.0.1: Zwei neue Essenzen, Bloodbound Essence und Essence of the Sanguar, setzen Corrupted Blood auf Waffen.",
+"1.0.1: Die Omen of the Blackblooded, Sovereign und Liege wirken jetzt auch auf Schwerter, Fallen und Dolche (Fehler behoben).",
+"1.0.1: Runeforging entfernt keine Skills mehr, die ein Mod auf dem Item gewährt (Fehler behoben).",
 "Fracturing Orb: braucht weiterhin mindestens 4 brechbare Mods, entweihte (desecrated) Mods zählen nicht mehr mit und werden nie gebrochen.",
 "Fluxes (Chilling, Blazing, Crackling, Void) ändern jetzt genau einen zufälligen Mod in ihren Typ statt mehrere.",
 "Maximale Qualität auf Items steigt von 40 % auf 50 %.",
 "Neu: Forgemark. Markierte Mods werden beim Reforge am Forgemaster's Bench (früher Reforging Bench) zu zufälligen gebrochenen Mods.",
-"Neu: Runeforging-Währungen (z. B. Bloodvial of Rithva) lenken einen Runeforge auf eine Mod-Gruppe. Details noch dünn.",
+"Neu: Bloodvials (Komaki, Eldra, Rithva, Sevira) setzen ein Bloodmark an die Stelle eines Suffixes. Beim Reforge wird daraus ein zufälliger Bloodforged-Mod.",
 "Waystone-Omen (Chaotic Rarity, Quantity, Monsters, Effectiveness) gibt es nicht mehr. Amanamu-Void-Omen droppen nur noch mit Chance.",
 "Krit-Chance auf Kampfwaffen ist jetzt ein lokaler Prozent-Mod (T1 57–66 % erhöht) statt flat +4,41–5 %. Handschuhe können Krit-Chance, aber keinen Krit-Schadensbonus rollen.",
 "Juwelen verlieren u. a. Krit-Chance und waffenspezifische Angriffsgeschwindigkeit, Radius-Juwelen 30 % kleiner.",
@@ -714,7 +724,17 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 [
 "Forgemark",
 "Markiert Mods, die beim Reforge zu gebrochenen Mods werden",
-"Neu in 1.0. Gebrochene Items kann man nicht erneut markieren"
+"Neu in 1.0. Nur ein Reforge pro Item, also vorher alle Mods markieren. Gebrochene Items kann man nicht markieren"
+],
+[
+"Crimson Iron / Scarlet Hide / Vermilion Gold",
+"Setzt ein Forgemark an die Stelle eines gewählten Mods (Waffe und Köcher / Rüstung und Gürtel / Amulett und Ring)",
+"Nur bis Item-Level 64. Greater (Sanguine Iron, Incurable Hide, Auric Gold) ab Mod-Stufe 35, Perfect (Sovereign Iron, Undying Hide, Eternal Gold) ab Mod-Stufe 50"
+],
+[
+"Sanguar Resin / Thread / Oil",
+"Hebt einen gewählten Mod beim Reforge um eine Stufe an (Waffe und Köcher / Rüstung und Gürtel / Amulett und Ring)",
+"Nur bis Item-Level 35, also für die Kampagne"
 ],
 [
 "Artificer's Orb",
@@ -722,9 +742,9 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 "Für Runen und Soul Cores"
 ],
 [
-"Runeforging (z. B. Bloodvial of Rithva)",
-"Lenkt einen Runeforge auf eine Mod-Gruppe (unbestätigt)",
-"Neu in 1.0, Details noch dünn"
+"Bloodvial of Komaki / Eldra / Rithva / Sevira",
+"Ersetzt ein gewähltes Suffix durch ein Bloodmark, das beim Reforge ein zufälliger Bloodforged-Mod wird (Waffe / Rüstung / Amulett und Ring / Amulett und Gürtel)",
+"Mindest-Mod-Stufe 65, höchstens ein Bloodmark pro Item"
 ],
 [
 "Burg-Schatzkammer-Materialien",
@@ -855,6 +875,16 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 "Abyss",
 "Entfernt 1 Mod, setzt Mark of the Abyss für spätere Desecration",
 "Vorstufe für starke entweihte Mods"
+],
+[
+"Bloodbound Essence",
+"Entfernt 1 zufälligen Mod einer seltenen Kampfwaffe und setzt: kritische Treffer verursachen Corrupted Blood in Höhe von 21–27 % des Schadens",
+"Neu in 1.0.1. Nur für Waffen, die oft kritisch treffen"
+],
+[
+"Essence of the Sanguar",
+"Entfernt 1 zufälligen Mod eines seltenen Stabs oder Zauberstabs und setzt: verstärkte (Empowered) Zauber verursachen Corrupted Blood in Höhe von 20–30 % des Schadens",
+"Neu in 1.0.1. Für Bogen-Builds uninteressant"
 ]
 ],
 "bones": [
